@@ -359,7 +359,9 @@ export function DuelPhone({ room, duel, send, refusalId, footer }: Props) {
           )}
           {me && view.outcome === undefined && (
             <Dossier
-              me={me}
+              role={t(`duel.youAre.${me.role}`)}
+              identity={me.identity}
+              hand={me.hand}
               city={
                 <Board
                   size="phone"

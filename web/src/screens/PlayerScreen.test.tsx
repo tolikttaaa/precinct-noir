@@ -10,6 +10,8 @@ import {
   roomView,
   serve,
   shadowDuel,
+  spyRing,
+  spyView,
   stubFetch,
 } from '../test/fixtures'
 import { PlayerScreen } from './PlayerScreen'
@@ -93,7 +95,7 @@ describe('in the room', () => {
     render(<PlayerScreen code="BKTR" />)
     expect(screen.getByRole('status')).toHaveTextContent('Connecting…')
     const ws = serve(you, { t: 'room', room })
-    await screen.findByRole('switch') // the modes arrived
+    await screen.findAllByRole('switch') // the modes arrived
     return ws
   }
 
@@ -286,6 +288,62 @@ describe('in the room', () => {
     expect(screen.getByRole('contentinfo')).toContainElement(
       screen.getByRole('button', { name: 'Play again' }),
     )
+  })
+
+  it('plays Spy Ring on the phone', async () => {
+    stubFetch({ 'GET /api/modes': () => json(200, [shadowDuel, spyRing]) })
+    const members = [member(1, 'Ann'), member(2, 'Bob'), member(3, 'Cy')]
+    const ws = await enter(roomView({ mode: 'spy_games', members }))
+    push(
+      ws,
+      {
+        t: 'room',
+        room: roomView({
+          mode: 'spy_games',
+          members,
+          status: 'in_game',
+          round: 1,
+          seats: [1, 2, 3],
+        }),
+      },
+      {
+        t: 'game',
+        round: 1,
+        mode: 'spy_games',
+        seat: 0,
+        view: spyView({ me: { seat: 0, side: 0, identity: 12, partners: [] } }),
+        legal: [{ t: 'target', action: 'catch', targets: [6] }],
+      },
+    )
+    expect(screen.getByText('You are a spy')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Catch' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Dorothy' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Catch Dorothy' }))
+    expect(ws.commands()).toEqual([
+      {
+        t: 'act',
+        clientSeq: 1,
+        decisionId: 7,
+        choice: { t: 'target', action: 'catch', target: 6 },
+      },
+    ])
+  })
+
+  it('holds the start button for seven spies until the VIP turns on the rule', async () => {
+    stubFetch({ 'GET /api/modes': () => json(200, [shadowDuel, spyRing]) })
+    const members = ['Ann', 'Bob', 'Cy', 'Di', 'Ed', 'Flo', 'Gus'].map((name, i) =>
+      member(i + 1, name),
+    )
+    const ws = await enter(roomView({ mode: 'spy_games', members, config: {} }))
+    const held = await screen.findByRole('button', {
+      name: 'Seven players need the “Seven players” rule',
+    })
+    expect(held).toBeDisabled()
+    push(ws, {
+      t: 'room',
+      room: roomView({ mode: 'spy_games', members, config: { sevenPlayers: true } }),
+    })
+    expect(screen.getByRole('button', { name: 'Start game' })).toBeEnabled()
   })
 
   it('copes without its player number', async () => {

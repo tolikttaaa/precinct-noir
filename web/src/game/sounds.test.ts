@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cuesFor, duelCues } from './sounds'
+import { cuesFor, duelCues, spyCues } from './sounds'
 
 describe('duelCues', () => {
   it.each([
@@ -43,9 +43,46 @@ describe('duelCues', () => {
     expect(duelCues(event)).toEqual(cues)
   })
 
-  it('belongs to Shadow Duel only', () => {
+  it('belongs to Shadow Duel; Spy Ring has its own; other modes are silent', () => {
     expect(cuesFor('killer_inspector')).toBe(duelCues)
-    expect(cuesFor('spy_ring')).toBeUndefined()
+    expect(cuesFor('spy_games')).toBe(spyCues)
+    expect(cuesFor('heist')).toBeUndefined()
     expect(cuesFor(undefined)).toBeUndefined()
+  })
+})
+
+describe('spyCues', () => {
+  it.each([
+    [
+      { t: 'game_started', sides: [[0], [1], [2]], order: [0, 1, 2], trophiesToWin: 4 },
+      [['stamp', 0]],
+    ],
+    [
+      { t: 'caught', seat: 0, target: 3, caught: 1, trophies: 1, passedOver: [] },
+      [
+        ['slam', 0],
+        ['shot', 0.2],
+      ],
+    ],
+    [{ t: 'nobody', seat: 0, target: 3 }, [['slam', 0]]],
+    [
+      { t: 'interrogated', seat: 0, target: 3, hands: [0] },
+      [
+        ['key', 0],
+        ['key', 0.11],
+        ['key', 0.24],
+      ],
+    ],
+    [{ t: 'shifted', seat: 0, line: { axis: 'row', index: 1 }, by: 1 }, [['slide', 0]]],
+    [{ t: 'collapsed', seat: 0, direction: 'rows', removed: [1] }, [['rumble', 0]]],
+    [{ t: 'nudged', seat: 1 }, [['clock', 0]]],
+    [
+      { t: 'game_over', outcome: { winners: [1], reason: 'trophies' }, reveal: {} },
+      [['caseClosed', 0.25]],
+    ],
+    [{ t: 'your_identity', card: 1 }, []],
+    [{ t: 'partner_identity', seat: 1, card: 1 }, []],
+  ])('%o sounds like %o', (event, cues) => {
+    expect(spyCues(event)).toEqual(cues)
   })
 })

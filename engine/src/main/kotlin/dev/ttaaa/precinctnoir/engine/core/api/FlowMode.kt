@@ -92,7 +92,7 @@ abstract class FlowMode<M : Any, St : Any, E : Any, V : Any> : GameMode<M, St, E
     protected abstract fun nudged(seat: Seat): E
 
     final override fun setup(players: Int, config: JsonObject, seed: Long): ApplyResult.Accepted<GameState<M, St>, E> {
-        require(players in this.players) { "$id needs ${this.players} players, got $players" }
+        require(allowsPlayers(players, config)) { "$id can't be played by $players players with $config" }
         val rng = Rng.seeded(seed)
         val model = begin(players, config, rng)
         val tx = Tx<M, St, E>(model, rng, actionSeq = 0, Agenda())

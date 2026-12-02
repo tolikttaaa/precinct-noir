@@ -33,6 +33,7 @@ screens must read from across a room in English and Russian.
 | `--stamp-red` | `#b0262c` (`#ff9ea2` on ink) | the room-code stamp, kills, destructive actions |
 | `--evidence-blue` | `#2e5e8e` (`#9cc0e6` on ink) | connection notices, and exonerated suspects in M5 |
 | `--brass` | `#b8945a` (`#dcbb80` light) | primary buttons, focus ring, VIP |
+| `--agency-0`…`--agency-3` | `#a98bd1` `#b7bec8` `#6fc2b4` `#e08a6a` | Spy Ring agencies (Black Orchid, Grey Fedora, Silver Key, Red Ledger); always with the code name, never colour alone |
 
 The game is dark-only on purpose: it is played in living rooms and on TVs.
 
@@ -214,6 +215,16 @@ file.
   - The game's own board never marks your tile, even while the file is open.
   - Private draws never appear in the phone's visible case log.
 - **Help:** a "What can I do now?" list of your role's actions, and the "How to play" walkthrough.
+
+### 7a. Spy Ring
+- **The board** reuses Shadow Duel's city, case log, deck and discard. Beside it, one line per side: the
+  agency's colour bar and code name (or just the spy's name in a free-for-all), its members (the one
+  moving is marked), trophies as tally strokes towards the goal, and the caught suspects' names.
+- **An interrogation** outlines the 3×3 area around the suspect with a dashed brass line, and puts
+  "Hand up" by each spy who raised one. It stays 8 seconds, or until the next move; the case log keeps it.
+- **The phone** is Shadow Duel's layout. The file says "You are a spy" or "Agent of <agency>" and lists
+  your partners (their identities only with `teamsShareIdentities`). The tabs are Catch, Interrogate,
+  Shift and Collapse; it opens on Shift, so nothing lights up until the player picks an action.
 
 ## 8. How to play
 - **Pages** (`game/guides.ts`): each mode has its own walkthrough pages, in our own words. A page has a

@@ -137,11 +137,12 @@ jobs:
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
 
-      # A TV, a laptop and a phone (in Russian) play two rounds: the killer collapses the city and the
-      # inspector wins, the VIP starts a rematch, the killer's screen reloads mid-game, and the killer wins.
+      # Shadow Duel: a TV, a laptop and a phone (in Russian) play two rounds: the killer collapses the city
+      # and the inspector wins, the VIP starts a rematch, the killer's screen reloads mid-game, and the
+      # killer wins. Spy Ring: three spies hunt each other until one holds four trophies.
       - run: npx playwright test
 
-      - name: Put the TV, the laptop and the phone in one video
+      - name: Put each game's screens in one video
         if: failure() || inputs.video
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
@@ -157,7 +158,7 @@ jobs:
         with:
           name: browser-games
           path: |
-            e2e/videos/session.mp4
+            e2e/videos/*.mp4
             e2e/test-results/
           retention-days: 14
           if-no-files-found: ignore

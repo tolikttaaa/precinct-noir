@@ -12,6 +12,13 @@ class AppPropertiesTest {
     }
 
     @Test
+    fun `every mode is offered by default, and hidden modes are left out of what the server offers`() {
+        assertThat(AppProperties().hiddenModes).isEmpty()
+        assertThat(offeredModes(AppProperties()).map { it.id }).containsExactly("killer_inspector", "spy_games")
+        assertThat(offeredModes(AppProperties(hiddenModes = listOf("spy_games"))).map { it.id }).containsExactly("killer_inspector")
+    }
+
+    @Test
     fun `room and socket limits default to the documented values`() {
         assertThat(AppProperties().rooms).isEqualTo(
             RoomLimits(300, 9, Duration.ofMinutes(30), Duration.ofHours(2), Duration.ofMinutes(15), Duration.ofSeconds(5)),

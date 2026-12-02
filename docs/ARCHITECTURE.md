@@ -25,6 +25,7 @@
 | Mode order | 1 → 3 → 2 → 4 → 5 → 6 |
 | Server setup | User runs it; I prepare a runbook with copy-paste commands |
 | Shadow Duel roles | Random for the first game; "Play again" swaps them (the server passes `killerSeat`) |
+| Spy Ring agencies | Dealt at random, seeded from the room code (the server passes `teamSeed`), so a room keeps its agencies from game to game. Choosing agencies in the lobby and seat-order agencies come later |
 | Engine scope in M2 | The full shared core for all six modes, plus Shadow Duel |
 | M3 delivery | Two PRs: M3a platform (rooms, lobby, protocol, persistence, restore, shutdown, codegen, basic caps); M3b security (rate limits, Turnstile, WS token bucket and socket caps, CSP nonce) |
 | Who plays | The earliest players up to the mode's maximum; the rest watch. The VIP removes players before starting |

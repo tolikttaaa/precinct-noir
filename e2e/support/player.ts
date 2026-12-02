@@ -6,6 +6,7 @@ export type Role = 'killer' | 'inspector'
 /** A phone (390×844, touch) or a laptop (1440×900, mouse): the game's two player layouts. */
 export type Device = 'phone' | 'laptop'
 export type Action = 'kill' | 'accuse' | 'disguise' | 'exonerate' | 'shift' | 'collapse'
+export type SpyAction = 'catch' | 'interrogate'
 
 /** Pause after each move, so a recording can be followed by eye. */
 export const PACE = Number(process.env.E2E_PACE ?? (process.env.E2E_VIDEO ? 900 : 100))
@@ -285,6 +286,38 @@ export class Player {
     await this.choose('exonerate')
     await this.page.waitForTimeout(PACE)
     await this.button(this.t.duel.action.exonerate).click()
+  }
+
+  /** A Spy Ring action's tab, by its name on this device. */
+  private spyTab(action: SpyAction): Locator {
+    return this.page.getByRole('tab', { name: this.t.spy.action[action], exact: true })
+  }
+
+  /** Spy Ring: suspects lit as targets on [action]'s tab, or none when it can't be used now. */
+  async spyTargets(action: SpyAction): Promise<number[]> {
+    const tab = this.spyTab(action)
+    if ((await tab.getAttribute('data-off')) !== null) return []
+    await tab.click()
+    await this.page.waitForTimeout(PACE / 2)
+    return this.litOnBoard()
+  }
+
+  /** Spy Ring: catch or interrogate [id], from its tab. */
+  async spyStrike(action: SpyAction, id: number): Promise<void> {
+    const tab = this.spyTab(action)
+    if ((await tab.getAttribute('aria-selected')) !== 'true') {
+      await tab.click()
+      await this.page.waitForTimeout(PACE / 2)
+    }
+    await this.card(this.board, id).click()
+    await this.page.waitForTimeout(PACE)
+    const confirm = this.t.spy.confirmTarget[action]
+    await this.button(fill(confirm, { name: nameOf(id, this.language) })).click()
+  }
+
+  /** What the closed file says: "You are a spy", or the agency. */
+  async cover(): Promise<string> {
+    return this.page.locator('.dossier__role').innerText()
   }
 
   /** Close the city up: the first way offered, then a lit body in every line that has several. */

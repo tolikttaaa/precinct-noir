@@ -1,0 +1,369 @@
+{
+    "actionSeq": 40,
+    "rng": {
+        "s": -5289992513139428067
+    },
+    "agenda": {
+        "stack": [],
+        "pending": {
+            "id": 41,
+            "actor": 4,
+            "kind": "turn",
+            "prompt": "turn"
+        },
+        "nextDecisionId": 42
+    },
+    "model": {
+        "config": {
+            "teamsShareIdentities": false,
+            "sevenPlayers": false,
+            "forceFreeForAll": false,
+            "teamSeed": 20261202
+        },
+        "board": {
+            "rows": 6,
+            "cols": 6,
+            "cells": [
+                {
+                    "id": 6,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 54,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 35,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 24,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 9,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 26,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 14,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 34,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 42,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 19,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 3,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 4,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 8,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 43,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 17,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 58,
+                    "alive": false,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 37,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 21,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 48,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 28,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 39,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 13,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 55,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 36,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 18,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 46,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 16,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 44,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 33,
+                    "alive": false,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 38,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 47,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 57,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 2,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 12,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 40,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 49,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                }
+            ],
+            "removed": []
+        },
+        "deck": {
+            "cards": [
+                2,
+                6,
+                19,
+                49,
+                4,
+                34,
+                3,
+                8,
+                28,
+                16,
+                42,
+                43,
+                55,
+                12,
+                36,
+                57,
+                48,
+                38,
+                18,
+                47,
+                37,
+                24,
+                35,
+                17,
+                26,
+                46,
+                54,
+                21
+            ]
+        },
+        "sides": [
+            {
+                "seats": [
+                    1,
+                    4
+                ],
+                "trophies": []
+            },
+            {
+                "seats": [
+                    2,
+                    5
+                ],
+                "trophies": []
+            },
+            {
+                "seats": [
+                    0,
+                    3
+                ],
+                "trophies": [
+                    58,
+                    33
+                ]
+            }
+        ],
+        "order": [
+            1,
+            2,
+            0,
+            4,
+            5,
+            3
+        ],
+        "identities": [
+            13,
+            40,
+            39,
+            44,
+            14,
+            9
+        ],
+        "trophiesToWin": 3,
+        "current": 3,
+        "discard": [],
+        "turn": 41,
+        "lastShift": {
+            "line": {
+                "axis": "row",
+                "index": 1
+            },
+            "by": 1,
+            "length": 6
+        }
+    }
+}

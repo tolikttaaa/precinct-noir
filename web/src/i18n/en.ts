@@ -110,6 +110,20 @@ const en = {
       players: '3–6, 8 or 9 players',
       summary:
         'Three to nine players, each a spy hiding among the suspects. Catch the other spies to win trophies, and keep your own cover. From six players on, spies work in teams.',
+      config: {
+        teamsShareIdentities: {
+          label: 'Partners know each other',
+          hint: 'In a team game, agents see who their partners are hiding as. Off: you only know which players are on your side.',
+        },
+        sevenPlayers: {
+          label: 'Seven players',
+          hint: 'Lets seven play, each spy for themselves on the biggest city. First to 3 trophies wins.',
+        },
+        forceFreeForAll: {
+          label: 'No teams',
+          hint: 'From six players on, every spy plays alone anyway. First to 3 trophies wins.',
+        },
+      },
     },
     hitman_sleuth: {
       name: 'The Hit List',
@@ -242,6 +256,10 @@ const en = {
       identity: 'You are',
       hand: 'Evidence in your hand',
       none: 'You don’t have an identity yet.',
+      partners: 'Your partners',
+      partner: '{{player}} is your partner.',
+      partnerIs: '{{player}}, your partner, is {{name}}.',
+      partnerHidden: 'Hidden, even from you',
     },
     card: {
       dead_f: 'dead',
@@ -295,6 +313,79 @@ const en = {
       noIdentity: 'No identity',
     },
   },
+  spy: {
+    you: 'you',
+    youAreSpy: 'You are a spy',
+    youAreAgent: 'Agent of {{agency}}',
+    handUp: 'Hand up',
+    trophies: 'Trophies',
+    trophiesOf: '{{count}} of {{goal}}',
+    agency: {
+      orchid: 'Black Orchid',
+      fedora: 'Grey Fedora',
+      key: 'Silver Key',
+      ledger: 'Red Ledger',
+    },
+    prompt: {
+      turn: '{{name}} to move.',
+      collapse_more: '{{name}} may close up the city again.',
+    },
+    yourPrompt: {
+      turn: 'Your turn. Take one action.',
+      collapse_more: 'The city can close up again. Collapse once more, or stop.',
+    },
+    action: {
+      catch: 'Catch',
+      interrogate: 'Interrogate',
+      shift: 'Shift',
+      collapse: 'Collapse',
+    },
+    explain: {
+      catch:
+        'Name a living suspect in one of the eight tiles around you. If a rival spy is hiding there, they’re caught: you win a trophy and they slip into a new identity. If not, nobody answers.',
+      interrogate:
+        'Pick a suspect next to you, or yourself. Every spy on that suspect or next to them must raise a hand, you included.',
+      shift:
+        'Tap an arrow to slide that row or column one step. The suspect pushed off the end comes back on the other side.',
+      collapse:
+        'When every column, or every row, has a body in it: remove one body from each, and the city closes up.',
+    },
+    unavailable: {
+      catch:
+        'No one alive is next to you, so there’s no one to catch. Shift a row or column first.',
+      interrogate: 'No one can be interrogated right now.',
+      shift: 'No row or column can move right now.',
+      collapse: 'The city closes up only when every row, or every column, has a body in it.',
+    },
+    pickTarget: {
+      catch: 'Tap a lit suspect to catch.',
+      interrogate: 'Tap a lit suspect to interrogate.',
+    },
+    confirmTarget: { catch: 'Catch {{name}}', interrogate: 'Interrogate {{name}}' },
+    log: {
+      startedAlone: 'Every spy for themselves. First to {{goal}} trophies wins.',
+      startedTeams_one: '{{count}} agency. First to {{goal}} trophies wins.',
+      startedTeams_other: '{{count}} agencies. First to {{goal}} trophies wins.',
+      // Russian words agree with the suspect's gender (f/m); English reads the same either way.
+      caught_f:
+        '{{player}} caught {{name}}: it was {{caught}}! {{caught}} slips into a new identity.',
+      caught_m:
+        '{{player}} caught {{name}}: it was {{caught}}! {{caught}} slips into a new identity.',
+      passedOver: 'Passed over, no longer alive: {{names}}.',
+      nobody: '{{player}} tried to catch {{name}}. Nobody answered.',
+      interrogated: '{{player}} interrogated {{name}}. Hands up: {{hands}}.',
+      noOne: 'no one',
+      partnerIdentity: '{{player}}, your partner, is now {{name}}.',
+    },
+    over: {
+      winner: '{{name}} wins',
+      agencyWins: '{{agency}} wins: {{names}}',
+      reason: 'Reached {{goal}} trophies.',
+    },
+    lobby: {
+      sevenNeedsSwitch: 'Seven players need the “Seven players” rule',
+    },
+  },
   guide: {
     title: 'How to play {{mode}}',
     back: 'Back',
@@ -315,7 +406,11 @@ const en = {
       body: 'A body',
       cleared: 'Cleared',
       moving: 'A row on the move',
+      spy: 'Another spy',
+      partner: 'Your partner',
+      hand: 'Raises a hand',
     },
+    marks: { spy: 'S', partner: 'P', hand: '!' },
     killer_inspector: {
       crowd: {
         title: 'Two hunters in one crowd',
@@ -354,6 +449,48 @@ const en = {
         body: 'The killer wins by killing the inspector’s identity, or by reaching 14 kills. The inspector wins by accusing the killer.',
       },
     },
+    spy_games: {
+      ring: {
+        title: 'A city full of spies',
+        body: 'Every player is a spy, secretly one of the suspects on the board. You don’t know who the others are, and they don’t know you.',
+      },
+      secret: {
+        title: 'Your cover',
+        body: 'Your phone keeps your identity face down. Hold your file to look, and let go to hide it. In a team game the file also names your partners.',
+      },
+      near: {
+        title: 'Next to you',
+        body: 'Catching and questioning reach the eight suspects around you. The edges don’t wrap: a suspect in a corner has only three neighbours.',
+      },
+      catch: {
+        title: 'Catch',
+        body: 'Name a living suspect next to you. If a rival spy is hiding there, they’re caught. If not, everyone hears “nobody”, and you’ve given a hint about where you stand.',
+      },
+      trophy: {
+        title: 'Trophies',
+        body: 'A caught spy’s suspect dies and their card becomes your trophy. The caught spy isn’t out: they draw a new identity in secret and keep playing.',
+      },
+      interrogate: {
+        title: 'Interrogate',
+        body: 'Pick a suspect next to you, or yourself. Every spy on that suspect or next to them raises a hand, and so do you. Everyone sees who did.',
+      },
+      agencies: {
+        title: 'Agencies',
+        body: 'With 6 or 8 players spies work in pairs, with 9 in threes, and turns go round the agencies. You can’t catch a partner: it just sounds like “nobody”. All talk is out loud, so choose your words.',
+      },
+      shift: {
+        title: 'Moving the city',
+        body: 'Instead, slide any row or column one step. Everyone on it moves, you too if you’re in it. You can’t undo the move just made.',
+      },
+      collapse: {
+        title: 'Closing up',
+        body: 'When every row, or every column, has a body in it, you may remove one body from each, and the city closes up. If it qualifies again, you may go on.',
+      },
+      win: {
+        title: 'How to win',
+        body: 'Alone, the first spy to 3 trophies wins (4 with three players). Agencies of two need 3 trophies together, agencies of three need 4.',
+      },
+    },
   },
   results: {
     finished: 'The game is over.',
@@ -370,6 +507,8 @@ const en = {
     invalid_timer: 'Pick off, 60, 90 or 120 seconds.',
     invalid_target: 'That player isn’t in the room.',
     not_enough_players: 'Not enough players to start.',
+    unsupported_player_count:
+      'This game can’t be played with this many players. Change the house rules or the table.',
     game_over: 'The game is already over.',
     not_your_decision: 'It’s not your turn.',
     stale_decision: 'Too late: the game has moved on.',
