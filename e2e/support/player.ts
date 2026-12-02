@@ -7,6 +7,7 @@ export type Role = 'killer' | 'inspector'
 export type Device = 'phone' | 'laptop'
 export type Action = 'kill' | 'accuse' | 'disguise' | 'exonerate' | 'shift' | 'collapse'
 export type SpyAction = 'catch' | 'interrogate'
+export type HitAction = 'kill' | 'expose'
 
 /** Pause after each move, so a recording can be followed by eye. */
 export const PACE = Number(process.env.E2E_PACE ?? (process.env.E2E_VIDEO ? 900 : 100))
@@ -313,6 +314,45 @@ export class Player {
     await this.page.waitForTimeout(PACE)
     const confirm = this.t.spy.confirmTarget[action]
     await this.button(fill(confirm, { name: nameOf(id, this.language) })).click()
+  }
+
+  /** The Hit List: whether this player's file says they're the hitman. */
+  async isHitman(): Promise<boolean> {
+    return (await this.page.locator('.dossier__role').innerText()) === this.t.hit.youAre.hitman
+  }
+
+  /** The Hit List: the current target, as the crosshair on this player's own board shows it. */
+  async hitTarget(): Promise<number> {
+    const label = await this.board
+      .locator('.board__cell[data-target] .suspect-card')
+      .getAttribute('aria-label')
+    return idOf((label ?? '').split(', ')[0])
+  }
+
+  /** The Hit List: kill or expose [id], from its tab. */
+  async hitStrike(action: HitAction, id: number): Promise<void> {
+    const tab = this.page.getByRole('tab', { name: this.t.hit.action[action], exact: true })
+    if ((await tab.getAttribute('aria-selected')) !== 'true') {
+      await tab.click()
+      await this.page.waitForTimeout(PACE / 2)
+    }
+    await this.card(this.board, id).click()
+    await this.page.waitForTimeout(PACE)
+    const confirm = this.t.hit.confirmTarget[action]
+    await this.button(fill(confirm, { name: nameOf(id, this.language) })).click()
+  }
+
+  /** The Hit List: the Sleuth keeps the first card offered as their identity. */
+  async hitChooseIdentity(): Promise<number> {
+    const cards = this.page.locator('.pick')
+    const label = await cards.locator('button.suspect-card').first().getAttribute('aria-label')
+    const id = idOf((label ?? '').split(', ')[0])
+    await this.card(cards, id).click()
+    await this.page.waitForTimeout(PACE)
+    await this.button(
+      fill(this.t.hit.pick.choose_identity, { name: nameOf(id, this.language) }),
+    ).click()
+    return id
   }
 
   /** What the closed file says: "You are a spy", or the agency. */

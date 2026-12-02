@@ -9,6 +9,8 @@ import { GuideSheet } from '../game/Guide'
 import { hasGuide } from '../game/guides'
 import { DuelPhone } from '../game/shadowDuel/DuelPhone'
 import { duelOf } from '../game/shadowDuel/moves'
+import { hitOf } from '../game/hitList/hit'
+import { HitPhone } from '../game/hitList/HitPhone'
 import { SPY_RING, spyOf } from '../game/spyRing/spy'
 import { SpyPhone } from '../game/spyRing/SpyPhone'
 import { useModes } from '../hooks/useModes'
@@ -178,6 +180,7 @@ function PlayerRoom({
   const vipName = room.members.find((m) => m.id === room.vip)?.name ?? ''
   const duel = duelOf(state, room)
   const spy = spyOf(state, room)
+  const hit = hitOf(state, room)
   // Spy Ring takes seven players only with its "Seven players" rule (the server refuses otherwise).
   const sevenBlocked =
     room.mode === SPY_RING &&
@@ -265,6 +268,14 @@ function PlayerRoom({
         <SpyPhone
           room={room}
           spy={spy}
+          send={send}
+          refusalId={state.refusal?.id ?? 0}
+          footer={roomButtons}
+        />
+      ) : hit ? (
+        <HitPhone
+          room={room}
+          hit={hit}
           send={send}
           refusalId={state.refusal?.id ?? 0}
           footer={roomButtons}

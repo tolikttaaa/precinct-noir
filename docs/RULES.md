@@ -186,8 +186,9 @@ A **Hitman** works through a secret list; a **Sleuth** tries to unmask them.
   - Deal 4 cards face-down as the **hit list**.
   - Draw 1 card as identity.
   - Reveal the first list card publicly: that's the current target.
-- Sleuth: draw 3 cards, pick one as identity. The other 2 form the hand.
-- The Hitman moves first.
+- Sleuth: draw 3 cards, pick one as identity. The other 2 form the hand. This pick is part of
+  the setup, before the Hitman's first move.
+- The Hitman moves first. Roles are random; in a rematch ("Play again") the two players swap roles.
 
 **Hitman actions**
 - **Shift / Collapse.**
@@ -196,8 +197,9 @@ A **Hitman** works through a secret list; a **Sleuth** tries to unmask them.
   2. If the victim was the current target, discard it and reveal the next list card.
      Keep revealing past suspects that are already dead (`HS-2`).
      If the list runs out, **the Hitman wins**.
-  3. If the victim was the Sleuth's identity, the Sleuth must pick a new identity from their
-     hand. With an empty hand, **the Hitman wins**.
+  3. If the victim was the Sleuth's identity, everyone is told, the dead identity card is
+     discarded face-up, and the Sleuth must pick a new **living** identity from their hand before
+     their own turn. With no living card in hand, **the Hitman wins**.
   4. There is no questioning on kills in this case.
 - **Escape** (needs ≥ 2 cards in the deck): a Disguise (as in Shadow Duel). If it succeeds,
   the deck's top card is added face-down to the end of the hit list. `HS-3`: a failed escape adds nothing.
@@ -207,7 +209,8 @@ A **Hitman** works through a secret list; a **Sleuth** tries to unmask them.
 - **Expose:** name a living suspect in `N[Sleuth]`. If it is the Hitman, the Sleuth wins.
   Otherwise one face-down hit-list card, if any, goes to the bottom of the deck.
   `HS-1`: nobody may look at face-down list cards, so the last one is returned automatically
-  (variant `hitListVisibleToHitman` lets the Hitman see them and choose).
+  (variant `hitListVisibleToHitman` lets the Hitman see them and choose; with one card left there
+  is nothing to choose).
 - **Exonerate:**
   1. Draw 1 card if the deck isn't empty.
   2. Place one hand card on its suspect as *Exonerated*.
@@ -215,7 +218,11 @@ A **Hitman** works through a secret list; a **Sleuth** tries to unmask them.
   4. This is allowed even with an empty deck, as long as the hand isn't empty.
 
 **Edge cases**
-- `HS-6`: hand cards are never of dead suspects, because they're discarded when the suspect dies.
+- `HS-4`: a Hitman who escapes into the current target can't kill themselves (`N(X)` never holds X).
+  The list only moves on after another escape.
+- `HS-6`: hand cards are never of suspects killed while in the hand, because they're discarded then.
+  A card drawn for Exonerate may name someone already dead: it can still be placed (`HS-7`), but it
+  never becomes an identity.
 - `HS-7`: placing follows the same rule as `KI-2`.
 
 ---

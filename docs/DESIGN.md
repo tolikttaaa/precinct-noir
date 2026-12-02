@@ -226,6 +226,15 @@ file.
   your partners (their identities only with `teamsShareIdentities`). The tabs are Catch, Interrogate,
   Shift and Collapse; it opens on Shift, so nothing lights up until the player picks an action.
 
+### 7b. The Hit List
+- **The board** reuses Shadow Duel's city, seats, case log, deck and discard. The current target's tile
+  wears a red crosshair (a ring and a cross, so it doesn't rely on colour), on the TV and on the phones.
+- **The list strip** beside the board: the target face up, the face-down cards still to come as card
+  backs with a count, and the crossed-off names struck through. Nobody sees the face-down names there.
+- **The phone** is Shadow Duel's layout. The Hitman's tabs are Kill, Escape, Shift and Collapse; the
+  Sleuth's are Expose, Clear a suspect, Shift and Collapse. With `hitListVisibleToHitman`, the
+  face-down names appear only in the Hitman's held-open file.
+
 ## 8. How to play
 - **Pages** (`game/guides.ts`): each mode has its own walkthrough pages, in our own words. A page has a
   title, a few sentences and, optionally, a small picture of the city: you, your neighbours, a body, a

@@ -6,7 +6,7 @@ export interface GuidePageSpec {
   /**
    * A small picture of the city, one string per row: `.` a suspect, `n` one next to you, `Y` you,
    * `K` the killer, `I` the inspector, `x` a body, `c` a cleared suspect, `>` a row on the move,
-   * `S` another spy, `P` a partner, `h` a spy who raises a hand.
+   * `S` another spy, `P` a partner, `h` a spy who raises a hand, `H` the hitman, `T` the target.
    */
   readonly diagram?: readonly string[]
 }
@@ -34,6 +34,18 @@ export const GUIDES: Readonly<Record<string, readonly GuidePageSpec[]>> = {
     { id: 'agencies', diagram: ['.....', '.Y.P.', '.....', '.S..S', '.....'] },
     { id: 'shift', diagram: ['.....', '.....', '>>>>>', '.....', '.....'] },
     { id: 'collapse', diagram: ['x....', '..x..', '.x...', '....x', '...x.'] },
+    { id: 'win' },
+  ],
+  hitman_sleuth: [
+    { id: 'contract', diagram: ['.....', '.H...', '.....', '...Y.', '.....'] },
+    { id: 'secret' },
+    { id: 'list', diagram: ['.....', '.....', '..T..', '.....', '.....'] },
+    { id: 'near', diagram: ['.....', '.nnn.', '.nYn.', '.nnn.', '.....'] },
+    { id: 'kill', diagram: ['.....', '.nnn.', '.nHT.', '.nnn.', '.....'] },
+    { id: 'escape', diagram: ['.....', '.c...', '.....', '...H.', '.....'] },
+    { id: 'sleuth', diagram: ['.....', '.nnn.', '.nYn.', '.nnn.', '....c'] },
+    { id: 'cover', diagram: ['.....', '.....', '.Hx..', '.....', '.....'] },
+    { id: 'shift', diagram: ['.....', '.....', '>>>>>', '.....', '.....'] },
     { id: 'win' },
   ],
 }

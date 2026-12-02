@@ -1,0 +1,49 @@
+import { useTranslation } from 'react-i18next'
+import type { RoomView } from '../../protocol/generated'
+import { Board } from '../Board'
+import { suspectName } from '../suspects'
+import type { HitGame } from './hit'
+import { HitCaseLog, HitListStrip, HitOutcome, HitSeats } from './parts'
+import { hitPromptText } from './text'
+
+/** The board screen during The Hit List: the city with the target stamped, the list, and the case log. */
+export function HitTv({ room, hit, status }: { room: RoomView; hit: HitGame; status?: string }) {
+  const { t, i18n } = useTranslation()
+  const { view, events } = hit
+  return (
+    <main className="duel-tv hit-tv">
+      <section className="duel-tv__city slate">
+        <Board
+          size="tv"
+          rows={view.board.rows}
+          cols={view.board.cols}
+          tiles={view.board.tiles}
+          lastShift={view.lastShift}
+          target={view.outcome ? undefined : view.target}
+          labels
+        />
+      </section>
+      <aside className="duel-tv__side slate">
+        <HitSeats room={room} view={view} />
+        <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
+        <HitListStrip view={view} />
+        {view.outcome ? (
+          <HitOutcome room={room} view={view} outcome={view.outcome} />
+        ) : (
+          <p className="duel-tv__prompt" role="status">
+            {hitPromptText(t, room, view)}
+          </p>
+        )}
+        {status && <p className="tv__status">{status}</p>}
+        {!view.outcome && <HitCaseLog room={room} events={events} limit={6} publicOnly />}
+        <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>
+        {view.discard.length > 0 && (
+          <p className="hint">
+            {t('duel.faceUp')}:{' '}
+            {view.discard.map((id) => suspectName(id, i18n.language)).join(', ')}
+          </p>
+        )}
+      </aside>
+    </main>
+  )
+}

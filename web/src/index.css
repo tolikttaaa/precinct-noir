@@ -2320,6 +2320,91 @@ button.suspect-card:focus-visible {
   color: var(--ink);
 }
 
+/* The Hit List: the current target wears a red crosshair, in ink as well as colour (a ring and a cross). */
+.board__cell[data-target] {
+  position: relative;
+}
+
+.board__cell[data-target]::after {
+  content: '';
+  position: absolute;
+  inset: 12% 12% 30%;
+  border: 3px solid var(--stamp-red-light);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--stamp-red-light), var(--stamp-red-light)) center / 3px 100% no-repeat,
+    linear-gradient(var(--stamp-red-light), var(--stamp-red-light)) center / 100% 3px no-repeat;
+  box-shadow: 0 0 0 2px rgb(11 15 21 / 0.55);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* The list beside the board: the face-up target, the face-down cards still to come, the crossed-off names. */
+.hit-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hit-list__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: end;
+}
+
+.hit-list__target {
+  display: grid;
+  gap: 0.3rem;
+  width: clamp(4.5rem, 7vw, 7rem);
+}
+
+.hit-list__label {
+  color: var(--stamp-red-light);
+  font: 700 var(--step--1) / 1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hit-list__down {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.hit-list__back {
+  width: 1.6rem;
+  height: 2.2rem;
+  border: 1px solid var(--manila-back);
+  border-radius: 3px;
+  background: repeating-linear-gradient(45deg, var(--manila-back) 0 4px, var(--manila) 4px 8px);
+}
+
+.hit-list__count {
+  color: var(--smoke-light);
+}
+
+.hit-list__struck {
+  color: var(--smoke-light);
+}
+
+.hit-list__struck s {
+  text-decoration-color: var(--stamp-red-light);
+  text-decoration-thickness: 2px;
+}
+
+/* The Hit List's marks in the pictures of the rules. */
+.diagram__cell[data-cell='hitman'] {
+  background: var(--stamp-red);
+  color: #fff;
+}
+
+.diagram__cell[data-cell='target'] {
+  background: var(--manila);
+  box-shadow: inset 0 0 0 2px var(--stamp-red);
+  color: var(--stamp-red);
+}
+
 @media (max-width: 900px) {
   .duel-tv {
     grid-template-columns: 1fr;

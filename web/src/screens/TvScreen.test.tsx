@@ -11,6 +11,7 @@ import {
   serve,
   shadowDuel,
   spyView,
+  hitView,
   stubFetch,
 } from '../test/fixtures'
 import { TvScreen } from './TvScreen'
@@ -144,6 +145,26 @@ describe('TvScreen', () => {
     )
     expect(screen.getByText('Cy wins')).toBeInTheDocument()
     expect(screen.getByText('Waiting for Ann to start the next round')).toBeInTheDocument()
+  })
+
+  it('shows a Hit List game on the board, with the target stamped', () => {
+    saveCredentials('BKTR', 'host', { token: 'h', clientSeq: 0 })
+    render(<TvScreen code="BKTR" />)
+    const members = [member(1, 'Ann'), member(2, 'Bob')]
+    const ws = serve(host, {
+      t: 'room',
+      room: roomView({
+        mode: 'hitman_sleuth',
+        members,
+        status: 'in_game',
+        round: 1,
+        seats: [1, 2],
+      }),
+    })
+    push(ws, { t: 'game', round: 1, mode: 'hitman_sleuth', view: hitView(), legal: [] })
+    expect(screen.getByRole('group', { name: 'The city' })).toBeInTheDocument()
+    expect(screen.getByText('The hit list')).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-target]')).toHaveLength(1)
   })
 
   it('offers a new room when this one closes', () => {

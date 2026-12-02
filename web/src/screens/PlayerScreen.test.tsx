@@ -12,6 +12,8 @@ import {
   shadowDuel,
   spyRing,
   spyView,
+  hitList,
+  hitView,
   stubFetch,
 } from '../test/fixtures'
 import { PlayerScreen } from './PlayerScreen'
@@ -325,6 +327,45 @@ describe('in the room', () => {
         clientSeq: 1,
         decisionId: 7,
         choice: { t: 'target', action: 'catch', target: 6 },
+      },
+    ])
+  })
+
+  it('plays The Hit List on the phone', async () => {
+    stubFetch({ 'GET /api/modes': () => json(200, [shadowDuel, spyRing, hitList]) })
+    const members = [member(1, 'Ann'), member(2, 'Bob')]
+    const ws = await enter(roomView({ mode: 'hitman_sleuth', members }))
+    push(
+      ws,
+      {
+        t: 'room',
+        room: roomView({
+          mode: 'hitman_sleuth',
+          members,
+          status: 'in_game',
+          round: 1,
+          seats: [1, 2],
+        }),
+      },
+      {
+        t: 'game',
+        round: 1,
+        mode: 'hitman_sleuth',
+        seat: 0,
+        view: hitView({ me: { seat: 0, role: 'hitman', identity: 12, hand: [] } }),
+        legal: [{ t: 'target', action: 'kill', targets: [13] }],
+      },
+    )
+    expect(screen.getByText('You’re the hitman')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Kill' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Gus' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Kill Gus' }))
+    expect(ws.commands()).toEqual([
+      {
+        t: 'act',
+        clientSeq: 1,
+        decisionId: 7,
+        choice: { t: 'target', action: 'kill', target: 13 },
       },
     ])
   })

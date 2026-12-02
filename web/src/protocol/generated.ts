@@ -748,3 +748,170 @@ export interface SpyRingEventYourIdentity {
   t: 'your_identity'
   card: SuspectId
 }
+
+export interface HitListView {
+  board: BoardView
+  deckCount: number
+  discard: SuspectId[]
+  outOfPlay: SuspectId[]
+  seats: HitSeatView[]
+  target?: SuspectId
+  listCount: number
+  struck: SuspectId[]
+  hitList?: SuspectId[]
+  turn: number
+  lastShift?: ShiftRecord
+  interrogateDeadOnBoard: boolean
+  hitListVisibleToHitman: boolean
+  pending?: PendingView
+  outcome?: Outcome
+  me?: HitMeView
+  reveal?: HitReveal
+}
+
+export interface HitSeatView {
+  seat: Seat
+  role: HitListRole
+  handCount: number
+}
+
+export type HitListRole = 'hitman' | 'sleuth'
+
+export interface HitMeView {
+  seat: Seat
+  role: HitListRole
+  identity?: SuspectId
+  hand: SuspectId[]
+}
+
+export interface HitReveal {
+  seats: HitSeatReveal[]
+  hitList: SuspectId[]
+}
+
+export interface HitSeatReveal {
+  seat: Seat
+  role: HitListRole
+  identity?: SuspectId
+  hand: SuspectId[]
+}
+
+export type HitListEvent =
+  | HitListEventCardsDrawn
+  | HitListEventCollapsed
+  | HitListEventEscaped
+  | HitListEventExonerated
+  | HitListEventExposed
+  | HitListEventGameOver
+  | HitListEventGameStarted
+  | HitListEventIdentityChosen
+  | HitListEventKilled
+  | HitListEventListCardReturned
+  | HitListEventNudged
+  | HitListEventShifted
+  | HitListEventTargetRevealed
+  | HitListEventTurnStarted
+  | HitListEventYouDrew
+  | HitListEventYourIdentity
+
+export interface HitListEventCardsDrawn {
+  t: 'cards_drawn'
+  seat: Seat
+  count: number
+}
+
+export interface HitListEventCollapsed {
+  t: 'collapsed'
+  seat: Seat
+  direction: CollapseDirection
+  removed: SuspectId[]
+}
+
+export interface HitListEventEscaped {
+  t: 'escaped'
+  seat: Seat
+  exonerated?: SuspectId
+  discarded?: SuspectId
+}
+
+export interface HitListEventExonerated {
+  t: 'exonerated'
+  seat: Seat
+  card: SuspectId
+  placed: boolean
+  hitmanAdjacent?: boolean
+}
+
+export interface HitListEventExposed {
+  t: 'exposed'
+  seat: Seat
+  target: SuspectId
+  correct: boolean
+}
+
+export interface HitListEventGameOver {
+  t: 'game_over'
+  outcome: Outcome
+  reveal: HitReveal
+}
+
+export interface HitListEventGameStarted {
+  t: 'game_started'
+  hitman: Seat
+  sleuth: Seat
+  listSize: number
+}
+
+export interface HitListEventIdentityChosen {
+  t: 'identity_chosen'
+  seat: Seat
+}
+
+export interface HitListEventKilled {
+  t: 'killed'
+  seat: Seat
+  victim: SuspectId
+  fromHand: boolean
+  wasTarget: boolean
+  sleuthHit: boolean
+}
+
+export interface HitListEventListCardReturned {
+  t: 'list_card_returned'
+  left: number
+}
+
+export interface HitListEventNudged {
+  t: 'nudged'
+  seat: Seat
+}
+
+export interface HitListEventShifted {
+  t: 'shifted'
+  seat: Seat
+  line: Line
+  by: number
+}
+
+export interface HitListEventTargetRevealed {
+  t: 'target_revealed'
+  target?: SuspectId
+  skipped: SuspectId[]
+  left: number
+}
+
+export interface HitListEventTurnStarted {
+  t: 'turn_started'
+  seat: Seat
+  turn: number
+}
+
+export interface HitListEventYouDrew {
+  t: 'you_drew'
+  cards: SuspectId[]
+}
+
+export interface HitListEventYourIdentity {
+  t: 'your_identity'
+  card: SuspectId
+}

@@ -1,5 +1,6 @@
-import type { ShadowDuelEvent, SpyRingEvent } from '../protocol/generated'
+import type { HitListEvent, ShadowDuelEvent, SpyRingEvent } from '../protocol/generated'
 import type { Cue, Cues } from '../sound/useEventSounds'
+import { HIT_LIST } from './hitList/hit'
 import { SHADOW_DUEL } from './shadowDuel/moves'
 import { SPY_RING } from './spyRing/spy'
 
@@ -79,8 +80,59 @@ export function spyCues(event: unknown): readonly Cue[] {
   }
 }
 
+/**
+ * What the room hears in The Hit List. A kill is a shot; a target crossed off is stamped too. An escape is
+ * a coat thrown on; an exposure, a door slammed open. Private news (cards and identities) stays silent.
+ */
+export function hitCues(event: unknown): readonly Cue[] {
+  const e = event as HitListEvent
+  switch (e.t) {
+    case 'game_started':
+      return [['stamp', 0]]
+    case 'killed':
+      return e.wasTarget
+        ? [
+            ['shot', 0],
+            ['stamp', 0.4],
+          ]
+        : [['shot', 0]]
+    case 'escaped':
+      return e.exonerated === undefined
+        ? [['coat', 0]]
+        : [
+            ['coat', 0],
+            ['stamp', 0.45],
+          ]
+    case 'exposed':
+      return [['slam', 0]]
+    case 'list_card_returned':
+      return [['deal', 0]]
+    case 'exonerated':
+      return e.placed ? [['stamp', 0]] : [['deal', 0]]
+    case 'cards_drawn':
+      return Array.from({ length: Math.min(e.count, 3) }, (_, i): Cue => ['deal', i * 0.12])
+    case 'identity_chosen':
+      return [['deal', 0]]
+    case 'shifted':
+      return [['slide', 0]]
+    case 'collapsed':
+      return [['rumble', 0]]
+    case 'nudged':
+      return [['clock', 0]]
+    case 'game_over':
+      return [[e.outcome.reason === 'hitman_exposed' ? 'caseClosed' : 'killerWins', 0.25]]
+    default:
+      return []
+  }
+}
+
+const CUES: Readonly<Record<string, Cues>> = {
+  [SHADOW_DUEL]: duelCues,
+  [SPY_RING]: spyCues,
+  [HIT_LIST]: hitCues,
+}
+
 /** The event sounds for [mode], if it has any. */
 export function cuesFor(mode: string | undefined): Cues | undefined {
-  if (mode === SHADOW_DUEL) return duelCues
-  return mode === SPY_RING ? spyCues : undefined
+  return mode === undefined ? undefined : CUES[mode]
 }

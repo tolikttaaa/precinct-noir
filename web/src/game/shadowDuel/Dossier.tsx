@@ -19,6 +19,8 @@ interface Props {
   readonly hand?: readonly number[]
   /** Partners in the same agency. */
   readonly partners?: readonly FilePartner[]
+  /** The Hit List's face-down cards, in order, when the Hitman may see them. */
+  readonly list?: readonly number[]
   /** The city with the player's own tile marked, shown inside the open file. */
   readonly city?: ReactNode
 }
@@ -29,7 +31,7 @@ interface Props {
  * and it closes on release, so a glance at the phone gives nothing away. The open file is part of the
  * strip, so the finger that holds it never leaves it.
  */
-export function Dossier({ role, identity, hand = [], partners = [], city }: Props) {
+export function Dossier({ role, identity, hand = [], partners = [], list = [], city }: Props) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
   const keyDown = (e: KeyboardEvent) => {
@@ -48,6 +50,7 @@ export function Dossier({ role, identity, hand = [], partners = [], city }: Prop
       : [
           t('duel.log.yourIdentity', { name: name(identity) }),
           hand.length > 0 && `${t('duel.file.hand')}: ${hand.map(name).join(', ')}.`,
+          list.length > 0 && `${t('duel.file.list')}: ${list.map(name).join(', ')}.`,
           ...partners.map((p) =>
             p.identity === undefined
               ? t('duel.file.partner', { player: p.name })
@@ -125,6 +128,21 @@ export function Dossier({ role, identity, hand = [], partners = [], city }: Prop
                     style={{ '--per-row': Math.min(hand.length, 4) } as CSSProperties}
                   >
                     {hand.map((id) => (
+                      <SuspectCard key={id} id={id} />
+                    ))}
+                  </span>
+                </div>
+              )}
+              {list.length > 0 && (
+                <div className="dossier__group">
+                  <span className="dossier__label dossier__label--evidence">
+                    {t('duel.file.list')}
+                  </span>
+                  <span
+                    className="dossier__hand"
+                    style={{ '--per-row': Math.min(list.length, 4) } as CSSProperties}
+                  >
+                    {list.map((id) => (
                       <SuspectCard key={id} id={id} />
                     ))}
                   </span>

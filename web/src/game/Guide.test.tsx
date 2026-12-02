@@ -61,6 +61,18 @@ describe('GuideSheet', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
+  it('draws The Hit List’s marks: the hitman and the target, each in the key', () => {
+    const { rerender } = render(<GuideBoard mode="hitman_sleuth" page={4} code="BKTR" />)
+    expect(screen.getByRole('heading', { name: 'The hitman kills' })).toBeInTheDocument()
+    expect([...top().querySelectorAll('.legend li')].map((li) => li.textContent)).toEqual([
+      'HThe hitman',
+      '◎The target',
+      'Next to you',
+    ])
+    rerender(<GuideBoard mode="hitman_sleuth" page={99} code="BKTR" />)
+    expect(screen.getByText('10 of 10')).toBeInTheDocument()
+  })
+
   it('shows nothing for a mode without a walkthrough', () => {
     const { container } = render(<GuideSheet mode="heist" onClose={() => {}} />)
     expect(container).toBeEmptyDOMElement()
@@ -104,6 +116,18 @@ describe('GuideBoard', () => {
       'PYour partner',
     ])
     rerender(<GuideBoard mode="spy_games" page={99} code="BKTR" />)
+    expect(screen.getByText('10 of 10')).toBeInTheDocument()
+  })
+
+  it('draws The Hit List’s marks: the hitman and the target, each in the key', () => {
+    const { rerender } = render(<GuideBoard mode="hitman_sleuth" page={4} code="BKTR" />)
+    expect(screen.getByRole('heading', { name: 'The hitman kills' })).toBeInTheDocument()
+    expect([...top().querySelectorAll('.legend li')].map((li) => li.textContent)).toEqual([
+      'HThe hitman',
+      '◎The target',
+      'Next to you',
+    ])
+    rerender(<GuideBoard mode="hitman_sleuth" page={99} code="BKTR" />)
     expect(screen.getByText('10 of 10')).toBeInTheDocument()
   })
 

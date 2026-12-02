@@ -10,6 +10,8 @@ import { GuideBoard } from '../game/Guide'
 import { hasGuide } from '../game/guides'
 import { DuelTv } from '../game/shadowDuel/DuelTv'
 import { duelOf } from '../game/shadowDuel/moves'
+import { hitOf } from '../game/hitList/hit'
+import { HitTv } from '../game/hitList/HitTv'
 import { spyOf } from '../game/spyRing/spy'
 import { SpyTv } from '../game/spyRing/SpyTv'
 import { cuesFor } from '../game/sounds'
@@ -89,6 +91,16 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
         <Masthead music />
         <ConnectionNotice connection={state.connection} />
         <SpyTv room={room} spy={spy} status={room.status === 'finished' ? rematch : undefined} />
+      </div>
+    )
+  }
+  const hit = hitOf(state, room)
+  if (hit) {
+    return (
+      <div className="screen screen--tv">
+        <Masthead music />
+        <ConnectionNotice connection={state.connection} />
+        <HitTv room={room} hit={hit} status={room.status === 'finished' ? rematch : undefined} />
       </div>
     )
   }

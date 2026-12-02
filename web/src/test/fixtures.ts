@@ -7,6 +7,7 @@ import type {
   ServerMessage,
   ShadowDuelView,
   SpyRingView,
+  HitListView,
   TileView,
   You,
 } from '../protocol/generated'
@@ -159,6 +160,48 @@ export function spyView(patch: Partial<SpyRingView> = {}): SpyRingView {
     trophiesToWin: 4,
     turn: 3,
     teamsShareIdentities: false,
+    pending: { id: 7, actor: 0, kind: 'turn', prompt: 'turn' },
+    ...patch,
+  }
+}
+
+export const hitList: ModeInfo = {
+  id: 'hitman_sleuth',
+  minPlayers: 2,
+  maxPlayers: 2,
+  config: {
+    options: [
+      { t: 'toggle', key: 'interrogateDeadOnBoard', default: true },
+      { t: 'toggle', key: 'hitListVisibleToHitman', default: false },
+    ],
+  },
+}
+
+/**
+ * A 5×5 Hit List view over suspects 0–24: seat 0 is the Hitman, seat 1 the Sleuth (with two cards in hand),
+ * the target is Nora (24) with two names face down, and seat 0 is to move.
+ */
+export function hitView(patch: Partial<HitListView> = {}): HitListView {
+  return {
+    board: {
+      rows: 5,
+      cols: 5,
+      tiles: Array.from({ length: 25 }, (_, id) => tile(id)),
+      removed: [],
+    },
+    deckCount: 14,
+    discard: [],
+    outOfPlay: [],
+    seats: [
+      { seat: 0, role: 'hitman', handCount: 0 },
+      { seat: 1, role: 'sleuth', handCount: 2 },
+    ],
+    target: 24,
+    listCount: 2,
+    struck: [],
+    turn: 3,
+    interrogateDeadOnBoard: true,
+    hitListVisibleToHitman: false,
     pending: { id: 7, actor: 0, kind: 'turn', prompt: 'turn' },
     ...patch,
   }

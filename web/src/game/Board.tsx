@@ -21,6 +21,8 @@ interface Props {
   readonly mine?: number
   /** Outlined for everyone to see, like the square around a suspect just interrogated (TV). */
   readonly marked?: ReadonlySet<number>
+  /** The Hit List's current target, stamped with a crosshair for everyone to see. */
+  readonly target?: number
   /** The viewer's evidence cards, marked where they stand (the open file). */
   readonly evidence?: ReadonlySet<number>
   /** Called for lit tiles only. */
@@ -49,6 +51,7 @@ export function Board(props: Props) {
     chosen,
     mine,
     marked,
+    target,
     evidence,
     onTile,
     shift,
@@ -86,6 +89,7 @@ export function Board(props: Props) {
       key={tile.id}
       className="board__cell"
       data-marked={marked?.has(tile.id) || undefined}
+      data-target={target === tile.id || undefined}
       ref={(node) => {
         // With a cleanup function returned, React never calls this with null.
         nodes.current.set(tile.id, node as HTMLDivElement)
