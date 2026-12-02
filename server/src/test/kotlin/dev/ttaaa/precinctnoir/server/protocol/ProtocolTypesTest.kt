@@ -1,5 +1,7 @@
 package dev.ttaaa.precinctnoir.server.protocol
 
+import dev.ttaaa.precinctnoir.engine.modes.hitmansleuth.HitListEvent
+import dev.ttaaa.precinctnoir.engine.modes.hitmansleuth.HitListView
 import dev.ttaaa.precinctnoir.engine.modes.killerinspector.ShadowDuelEvent
 import dev.ttaaa.precinctnoir.engine.modes.killerinspector.ShadowDuelView
 import dev.ttaaa.precinctnoir.engine.modes.spygames.SpyRingEvent
@@ -100,6 +102,8 @@ class ProtocolTypesTest {
             ShadowDuelEvent::class,
             SpyRingView::class,
             SpyRingEvent::class,
+            HitListView::class,
+            HitListEvent::class,
         )
     }
 }
