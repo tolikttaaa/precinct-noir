@@ -9,6 +9,8 @@ import { GuideSheet } from '../game/Guide'
 import { hasGuide } from '../game/guides'
 import { DuelPhone } from '../game/shadowDuel/DuelPhone'
 import { duelOf } from '../game/shadowDuel/moves'
+import { SPY_RING, spyOf } from '../game/spyRing/spy'
+import { SpyPhone } from '../game/spyRing/SpyPhone'
 import { useModes } from '../hooks/useModes'
 import { cuesFor } from '../game/sounds'
 import { useRoom } from '../hooks/useRoom'
@@ -175,6 +177,12 @@ function PlayerRoom({
   const missing = Math.max(0, (mode?.minPlayers ?? 0) - Math.min(room.members.length, max))
   const vipName = room.members.find((m) => m.id === room.vip)?.name ?? ''
   const duel = duelOf(state, room)
+  const spy = spyOf(state, room)
+  // Spy Ring takes seven players only with its "Seven players" rule (the server refuses otherwise).
+  const sevenBlocked =
+    room.mode === SPY_RING &&
+    Math.min(room.members.length, max) === 7 &&
+    room.config.sevenPlayers !== true
   const roomButtons = (
     <>
       {room.status === 'in_game' && isVip && (
@@ -253,6 +261,14 @@ function PlayerRoom({
           refusalId={state.refusal?.id ?? 0}
           footer={roomButtons}
         />
+      ) : spy ? (
+        <SpyPhone
+          room={room}
+          spy={spy}
+          send={send}
+          refusalId={state.refusal?.id ?? 0}
+          footer={roomButtons}
+        />
       ) : (
         <>
           <main className="room">
@@ -270,10 +286,14 @@ function PlayerRoom({
                   <button
                     type="button"
                     className="button"
-                    disabled={missing > 0}
+                    disabled={missing > 0 || sevenBlocked}
                     onClick={() => send({ t: 'start' })}
                   >
-                    {missing > 0 ? t('lobby.needMore', { count: missing }) : t('lobby.start')}
+                    {missing > 0
+                      ? t('lobby.needMore', { count: missing })
+                      : sevenBlocked
+                        ? t('spy.lobby.sevenNeedsSwitch')
+                        : t('lobby.start')}
                   </button>
                 ) : (
                   <p className="action-bar__status">

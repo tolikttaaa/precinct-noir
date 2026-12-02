@@ -6,6 +6,7 @@ import type {
   RoomView,
   ServerMessage,
   ShadowDuelView,
+  SpyRingView,
   TileView,
   You,
 } from '../protocol/generated'
@@ -121,5 +122,44 @@ export function withTiles(
       ...view.board,
       tiles: view.board.tiles.map((t) => (ids.includes(t.id) ? { ...t, ...patch } : t)),
     },
+  }
+}
+
+export const spyRing: ModeInfo = {
+  id: 'spy_games',
+  minPlayers: 3,
+  maxPlayers: 9,
+  config: {
+    options: [
+      { t: 'toggle', key: 'teamsShareIdentities', default: false },
+      { t: 'toggle', key: 'sevenPlayers', default: false },
+      { t: 'toggle', key: 'forceFreeForAll', default: false },
+    ],
+  },
+}
+
+/** A 5×5 Spy Ring view over suspects 0–24, three spies alone (seats 0–2), seat 0 to move. */
+export function spyView(patch: Partial<SpyRingView> = {}): SpyRingView {
+  return {
+    board: {
+      rows: 5,
+      cols: 5,
+      tiles: Array.from({ length: 25 }, (_, id) => tile(id)),
+      removed: [],
+    },
+    deckCount: 22,
+    discard: [],
+    sides: [
+      { seats: [0], trophies: [] },
+      { seats: [1], trophies: [] },
+      { seats: [2], trophies: [] },
+    ],
+    teamPlay: false,
+    order: [0, 1, 2],
+    trophiesToWin: 4,
+    turn: 3,
+    teamsShareIdentities: false,
+    pending: { id: 7, actor: 0, kind: 'turn', prompt: 'turn' },
+    ...patch,
   }
 }

@@ -1,6 +1,7 @@
-import type { ShadowDuelEvent } from '../protocol/generated'
+import type { ShadowDuelEvent, SpyRingEvent } from '../protocol/generated'
 import type { Cue, Cues } from '../sound/useEventSounds'
 import { SHADOW_DUEL } from './shadowDuel/moves'
+import { SPY_RING } from './spyRing/spy'
 
 /**
  * What the room hears for each public Shadow Duel event. The sounds follow only what everyone can see;
@@ -43,7 +44,43 @@ export function duelCues(event: unknown): readonly Cue[] {
   }
 }
 
+/**
+ * What the room hears in Spy Ring. A catch is a door slammed open; a hit adds the shot, a miss stays at the
+ * slam. An interrogation is typed into the record. Private news (a new identity) stays silent.
+ */
+export function spyCues(event: unknown): readonly Cue[] {
+  const e = event as SpyRingEvent
+  switch (e.t) {
+    case 'game_started':
+      return [['stamp', 0]]
+    case 'caught':
+      return [
+        ['slam', 0],
+        ['shot', 0.2],
+      ]
+    case 'nobody':
+      return [['slam', 0]]
+    case 'interrogated':
+      return [
+        ['key', 0],
+        ['key', 0.11],
+        ['key', 0.24],
+      ]
+    case 'shifted':
+      return [['slide', 0]]
+    case 'collapsed':
+      return [['rumble', 0]]
+    case 'nudged':
+      return [['clock', 0]]
+    case 'game_over':
+      return [['caseClosed', 0.25]]
+    default:
+      return []
+  }
+}
+
 /** The event sounds for [mode], if it has any. */
 export function cuesFor(mode: string | undefined): Cues | undefined {
-  return mode === SHADOW_DUEL ? duelCues : undefined
+  if (mode === SHADOW_DUEL) return duelCues
+  return mode === SPY_RING ? spyCues : undefined
 }

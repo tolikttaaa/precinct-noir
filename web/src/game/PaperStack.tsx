@@ -21,6 +21,9 @@ const CELLS: Readonly<Record<string, string>> = {
   x: 'body',
   c: 'cleared',
   '>': 'moving',
+  S: 'spy',
+  P: 'partner',
+  h: 'hand',
 }
 
 /** How long a page takes to turn; keep in step with `--turn-ms` in paper.css. */
@@ -36,7 +39,18 @@ const SWIPE_PX = 48
 const EDGES = 3
 
 /** The order the key lists a picture's marks in. */
-const KEY = ['you', 'killer', 'inspector', 'near', 'body', 'cleared', 'moving'] as const
+const KEY = [
+  'you',
+  'killer',
+  'inspector',
+  'spy',
+  'partner',
+  'hand',
+  'near',
+  'body',
+  'cleared',
+  'moving',
+] as const
 
 /** What each kind of square carries, so none is told apart by colour alone. */
 function useMarks(): Readonly<Record<string, string>> {
@@ -45,6 +59,9 @@ function useMarks(): Readonly<Record<string, string>> {
     you: t('guide.you'),
     killer: t('duel.role.killer').charAt(0),
     inspector: t('duel.role.inspector').charAt(0),
+    spy: t('guide.marks.spy'),
+    partner: t('guide.marks.partner'),
+    hand: t('guide.marks.hand'),
     body: '✕',
     cleared: '✓',
     moving: '→',

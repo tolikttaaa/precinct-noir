@@ -19,7 +19,7 @@ How browsers talk to the server. The Kotlin `@Serializable` types in
 | `POST /api/rooms` `{turnstileToken, mode?}` | `201 {code, hostToken}`. The room starts in `mode` (the host's pick on the home screen), or the first mode without one; the VIP can still change it in the lobby | `422 unknown_mode` (checked before the bot check), `403 captcha_failed`, `503 captcha_unavailable`, `503 capacity` (300 rooms), `503 unavailable` (shutting down), `400 malformed` |
 | `POST /api/rooms/{code}/players` `{name}` | `201 {playerId, playerToken}` | `404 room_not_found`, `409 room_locked` (game running), `409 room_full` (9 players), `409 name_taken`, `422 invalid_name`, `400 malformed`, `503 unavailable` |
 | `GET /api/rooms/{code}` | `200 {code, status, players, maxPlayers, mode}` | `404 room_not_found` |
-| `GET /api/modes` | `200 [{id, minPlayers, maxPlayers, config}]`: the modes this server offers. Modes whose screens aren't built yet are held back by `app.hidden-modes` (Spy Ring until M6b) | |
+| `GET /api/modes` | `200 [{id, minPlayers, maxPlayers, config}]`: the modes this server offers. A mode whose screens aren't built yet can be held back with `app.hidden-modes` (empty by default) | |
 | `GET /api/config` | `200 {turnstileSiteKey?, version?, commit?}` (public settings for the web client; `version` is the running release, like `0.1.0`, absent in builds between releases; `commit` is the full commit hash) | |
 
 Any API request can also be refused with `429 rate_limited` (with `Retry-After` in seconds), and a

@@ -34,10 +34,14 @@ async function expectTvKeepsSecrets(session: Session): Promise<void> {
 test('a living-room session: a TV, a laptop and a phone play two rounds of Shadow Duel', async ({
   browser,
 }) => {
-  const session = await Session.open(browser, [
-    ['Ann', 'en', 'laptop'],
-    ['Борис', 'ru', 'phone'],
-  ])
+  const session = await Session.open(
+    browser,
+    [
+      ['Ann', 'en', 'laptop'],
+      ['Борис', 'ru', 'phone'],
+    ],
+    'shadow-duel',
+  )
   const [ann, boris] = session.players
   try {
     await test.step('the TV opens a room; a laptop and a phone join it, the phone in Russian', async () => {
