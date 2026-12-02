@@ -144,6 +144,9 @@ Everyone is a **spy**. Catch rival spies to collect trophies.
 - **Free-for-all** with 3–5 players.
 - **Agencies (teams)** with 6 or 8 players (teams of 2) and with 9 players (teams of 3).
   Turn order alternates between agencies.
+- Agencies are dealt at random. The deal is seeded from the room, so the same room keeps the same agencies
+  from game to game. Agencies sit interleaved around the table (A, B, C, A, B, C…), so the turn order
+  alternates between them; a random spy starts.
 - By default agents do **not** see their partners' identities (variant `teamsShareIdentities`).
 - All table talk must be audible to everyone, so there is no private team chat.
 
@@ -160,10 +163,12 @@ Everyone is a **spy**. Catch rival spies to collect trophies.
 - **Catch:** choose a living suspect in `N(you)`.
   - If a **rival** spy has that identity: the suspect dies, you (or your agency) take the card
     as a trophy, and the caught spy immediately draws a new identity in secret, redrawing
-    past dead suspects.
+    past dead suspects (those cards go face-up to the discard pile). Everyone learns who was caught.
+  - The deck never runs out: only caught spies die and their cards become trophies, so every card left
+    in the deck is a living suspect, and even the longest game needs fewer cards than the deck holds.
   - Otherwise everyone just hears "nobody". `SP-2`: a partner is never caught; the result looks
     exactly like a miss, and your menu never hides partner tiles.
-- **Interrogate:** choose any suspect T in `N[you]`; yourself is allowed. The server lists every
+- **Interrogate:** choose any suspect T in `N[you]`, dead or alive; yourself is allowed. The server lists every
   player whose identity is in `N[T]`, which always includes you.
 
 **Edge cases**

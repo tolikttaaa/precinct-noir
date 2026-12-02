@@ -4,7 +4,7 @@
 > built, and what is next, so development can resume from any point (a new session, a new agent,
 > or after a break). Update it in every milestone PR.
 >
-> **Last updated:** 2026-11-09. **`v0.1.0` is released and live:** Shadow Duel (M5–M5c), versioning (V) and the new home screen (H). P3 (the rules as typed pages in a file, and sound) and P4 (music and game sounds) are in review. Next up: Spy Ring (M6).
+> **Last updated:** 2026-12-02. **`v0.1.1` is released and live:** Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), and music and game sounds (P4). **Spy Ring (M6)** is under way in two PRs: M6a (engine and server) is in review, M6b (its screens) is next.
 >
 > **Legend:** ✅ done and merged · 🟡 done on a branch / PR open · ⬜ not started · ⚠️ known issue or follow-up
 
@@ -79,16 +79,17 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | P2b | The 60 approved portrait pictures, and the drawing fixed to match | ✅ (live) | #17 |
 | V | Versioning: the deployed version on screen; releases (tags on GitHub) are the only deploys | ✅ (live, v0.1.0) | #22 |
 | H | Home: host and join folders the same size, and a game-type choice (owner's request) | ✅ (live, v0.1.0) | #23 |
-| P3 | The rules as typed pages in a case file, turned one by one with animation, and sound (owner's request) | 🟡 PR open | #24 |
-| P4 | Noir background music on the board and the home screen, a sound for each action in the game, volume sliders and a language dropdown (owner's requests) | 🟡 PR open | #25 |
-| M6 | Spy Ring | ⬜ | – |
+| P3 | The rules as typed pages in a case file, turned one by one with animation, and sound (owner's request) | ✅ (live, v0.1.1) | #24 |
+| P4 | Noir background music on the board and the home screen, a sound for each action in the game, volume sliders and a language dropdown (owner's requests) | ✅ (live, v0.1.1) | #25 |
+| M6a | Spy Ring: engine rules, projections, server support (hidden from the home screen) | 🟡 PR open | M6a PR |
+| M6b | Spy Ring: board and phone screens, guide EN/RU, browser games; then selectable → `v0.2.0` | ⬜ | – |
 | M7 | The Hit List | ⬜ | – |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** the owner reviews P3 (screenshots on phones, a tablet, laptops and the TV) and P4 (a recorded round with its sound) and merges them, P3 first, then publishes `v0.1.1`. Then a real session on the TV, and Spy Ring (M6), which starts with questions to the owner.
+**Next action:** the owner reviews and merges M6a (no release needed: Spy Ring stays hidden). Then M6b builds the Spy Ring screens and removes `spy_games` from `app.hidden-modes`, and the owner publishes `v0.2.0`.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
 
@@ -351,6 +352,24 @@ The owner asked for background music with a noir atmosphere, and during the game
 - [x] Checked by recording a round on a TV, a laptop and a phone with the TV's audio captured on the audio clock: no
   gaps in the music, the game sounds stand clear of it, and each lands with what the board shows.
 
+### M6: Spy Ring 🟡 (two PRs, owner's choice 2026-12-02)
+**M6a: engine and server 🟡**
+- [x] `modes/spygames/SpyRing.kt` (`spy_games`): 3–6, 8, 9 spies (7 with `sevenPlayers`); 5×5 / 6×6 / 7×7; free-for-all or agencies of 2 or 3; trophies 4 / 3 / 3 per agency / 4 per agency.
+- [x] Actions: shift, collapse (repeatable), catch (a rival dies, becomes a trophy, the caught spy redraws in secret; a partner looks like a miss, `SP-2`), interrogate (every spy in N[T] raises a hand).
+- [x] Agencies dealt at random from a `teamSeed` the server derives from the room code (64-bit FNV-1a), so a room keeps its agencies; turns interleave the agencies.
+- [x] Variants as lobby switches: `teamsShareIdentities`, `sevenPlayers`, `forceFreeForAll`.
+- [x] Tests: rules per action and per `SP-1`, `SP-2`, `SP-3`, `SP-6`; scenarios; random playouts at every table size; leak tests (identities, deck, RNG); golden v1 snapshot; the deck-can't-run-dry bound.
+- [x] Server: `unsupported_player_count` refusal; `GameMode.allowsPlayers` / `tableConfig`; `app.hidden-modes` (default `spy_games`) keeps the mode off `/api/modes` and the home screen until M6b.
+
+**M6b: screens ⬜**
+- [ ] Board on the TV for 6×6 and 7×7 and up to 9 players; agency colours; trophies per side; "caught" / "nobody" / raised hands announced.
+- [ ] Phone: your identity (hold to reveal), partners (and their identities with the switch), catch and interrogate on the mini-board.
+- [ ] Lobby: the three switches; a clear message for 7 players without `sevenPlayers`.
+- [ ] Guide pages and rules pages (EN/RU), sounds for catch / nobody / interrogate.
+- [ ] Browser games with 3 and 6 players; remove `spy_games` from `app.hidden-modes`; release `v0.2.0`.
+
+**Later (owner's request 2026-12-02): how agencies are formed.** Three options for the VIP: random (today's seeded deal), the VIP arranges agencies in the lobby, or by seat order.
+
 ### M6–M10: remaining modes ⬜
 Each mode follows the same recipe: engine rules + tests (every pinned ID) → projections → UI panels + tutorial (EN/RU) → E2E → deploy. Follow `CLAUDE.md` → *Engine conventions*.
 
@@ -468,3 +487,6 @@ The owner wants to see which version is deployed, and versions tagged on GitHub.
 | 2026-11-09 | The home screen's game choice is a top-secret page pulled out of the Host folder (every game, what it's about), not a list or a drop-down |
 | 2026-11-09 | The rules are typed sheets in a case file, turned one by one; sound is synthesised in the browser, on by default, with a switch per device |
 | 2026-11-09 | Music is original and synthesised in the browser; it plays on the board and the home screen only, with its own switch. Game sounds play from the board; phones play them only when no board is connected |
+| 2026-12-02 | Spy Ring ships as two PRs: M6a engine + server (hidden from the home screen), M6b screens → `v0.2.0` |
+| 2026-12-02 | Spy Ring agencies: a seeded random deal keyed by the room code for now; later the VIP chooses between random, arranging agencies in the lobby, and seat order |
+| 2026-12-02 | All three Spy Ring variants (`teamsShareIdentities`, `sevenPlayers`, `forceFreeForAll`) are VIP switches in the lobby, off by default |
