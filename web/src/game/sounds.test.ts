@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cuesFor, duelCues, spyCues } from './sounds'
+import { cuesFor, duelCues, hitCues, spyCues } from './sounds'
 
 describe('duelCues', () => {
   it.each([
@@ -46,6 +46,7 @@ describe('duelCues', () => {
   it('belongs to Shadow Duel; Spy Ring has its own; other modes are silent', () => {
     expect(cuesFor('killer_inspector')).toBe(duelCues)
     expect(cuesFor('spy_games')).toBe(spyCues)
+    expect(cuesFor('hitman_sleuth')).toBe(hitCues)
     expect(cuesFor('heist')).toBeUndefined()
     expect(cuesFor(undefined)).toBeUndefined()
   })
@@ -84,5 +85,57 @@ describe('spyCues', () => {
     [{ t: 'partner_identity', seat: 1, card: 1 }, []],
   ])('%o sounds like %o', (event, cues) => {
     expect(spyCues(event)).toEqual(cues)
+  })
+})
+
+describe('hitCues', () => {
+  it.each([
+    [{ t: 'game_started', hitman: 0, sleuth: 1, listSize: 4 }, [['stamp', 0]]],
+    [
+      { t: 'killed', seat: 0, victim: 3, fromHand: false, wasTarget: false, sleuthHit: false },
+      [['shot', 0]],
+    ],
+    [
+      { t: 'killed', seat: 0, victim: 3, fromHand: false, wasTarget: true, sleuthHit: false },
+      [
+        ['shot', 0],
+        ['stamp', 0.4],
+      ],
+    ],
+    [{ t: 'escaped', seat: 0, discarded: 4 }, [['coat', 0]]],
+    [
+      { t: 'escaped', seat: 0, exonerated: 4 },
+      [
+        ['coat', 0],
+        ['stamp', 0.45],
+      ],
+    ],
+    [{ t: 'exposed', seat: 1, target: 3, correct: false }, [['slam', 0]]],
+    [{ t: 'list_card_returned', left: 1 }, [['deal', 0]]],
+    [{ t: 'exonerated', seat: 1, card: 4, placed: true }, [['stamp', 0]]],
+    [{ t: 'exonerated', seat: 1, card: 4, placed: false }, [['deal', 0]]],
+    [
+      { t: 'cards_drawn', seat: 1, count: 3 },
+      [
+        ['deal', 0],
+        ['deal', 0.12],
+        ['deal', 0.24],
+      ],
+    ],
+    [{ t: 'identity_chosen', seat: 1 }, [['deal', 0]]],
+    [{ t: 'shifted', seat: 0, line: { axis: 'row', index: 1 }, by: 1 }, [['slide', 0]]],
+    [{ t: 'collapsed', seat: 0, direction: 'rows', removed: [1] }, [['rumble', 0]]],
+    [{ t: 'nudged', seat: 1 }, [['clock', 0]]],
+    [
+      { t: 'game_over', outcome: { winners: [1], reason: 'hitman_exposed' }, reveal: {} },
+      [['caseClosed', 0.25]],
+    ],
+    [
+      { t: 'game_over', outcome: { winners: [0], reason: 'list_complete' }, reveal: {} },
+      [['killerWins', 0.25]],
+    ],
+    [{ t: 'your_identity', card: 1 }, []],
+  ])('%o sounds like %o', (event, cues) => {
+    expect(hitCues(event)).toEqual(cues)
   })
 })

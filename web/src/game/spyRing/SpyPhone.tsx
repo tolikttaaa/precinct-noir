@@ -132,7 +132,7 @@ export function SpyPhone({ room, spy, send, refusalId, footer }: Props) {
       onTile = (id) => setMode({ ...acting, target: id })
     } else if (tab === 'shift') {
       shift = {
-        can: (line, by) => canShift({ shifts: moves.shifts, simple: [] }, line, by),
+        can: (line, by) => canShift(moves, line, by),
         onShift: (line, by) => setMode({ ...acting, shift: { line, by } }),
         chosen: acting.shift,
       }

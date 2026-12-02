@@ -63,7 +63,7 @@ export function readMoves(legal: readonly Opt[]): Moves {
   return { target, shifts, collapse, simple, pick }
 }
 
-export function canShift(moves: Moves, line: Line, by: number): boolean {
+export function canShift(moves: Pick<Moves, 'shifts'>, line: Line, by: number): boolean {
   return moves.shifts.some(
     (m) => m.line.axis === line.axis && m.line.index === line.index && m.by === by,
   )

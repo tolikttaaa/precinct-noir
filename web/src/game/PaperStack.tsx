@@ -24,6 +24,8 @@ const CELLS: Readonly<Record<string, string>> = {
   S: 'spy',
   P: 'partner',
   h: 'hand',
+  H: 'hitman',
+  T: 'target',
 }
 
 /** How long a page takes to turn; keep in step with `--turn-ms` in paper.css. */
@@ -46,6 +48,8 @@ const KEY = [
   'spy',
   'partner',
   'hand',
+  'hitman',
+  'target',
   'near',
   'body',
   'cleared',
@@ -62,6 +66,8 @@ function useMarks(): Readonly<Record<string, string>> {
     spy: t('guide.marks.spy'),
     partner: t('guide.marks.partner'),
     hand: t('guide.marks.hand'),
+    hitman: t('hit.role.hitman').charAt(0),
+    target: t('guide.marks.target'),
     body: '✕',
     cleared: '✓',
     moving: '→',

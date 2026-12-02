@@ -130,6 +130,16 @@ const en = {
       players: '2 players',
       summary:
         'Two players. A hitman works down a secret list of targets; a sleuth has to unmask them before the list runs out.',
+      config: {
+        interrogateDeadOnBoard: {
+          label: 'Clues from the dead',
+          hint: 'When the sleuth clears a suspect who is dead but still on the board, everyone still learns whether the hitman is next to them.',
+        },
+        hitListVisibleToHitman: {
+          label: 'The hitman reads the list',
+          hint: 'The hitman may look at the face-down names on the list, and picks which one leaves after a wrong guess. Off: nobody sees them, and the last one leaves.',
+        },
+      },
     },
     master_thief: {
       name: 'Cat Burglar',
@@ -260,6 +270,7 @@ const en = {
       partner: '{{player}} is your partner.',
       partnerIs: '{{player}}, your partner, is {{name}}.',
       partnerHidden: 'Hidden, even from you',
+      list: 'Your list, face down',
     },
     card: {
       dead_f: 'dead',
@@ -386,6 +397,100 @@ const en = {
       sevenNeedsSwitch: 'Seven players need the “Seven players” rule',
     },
   },
+  hit: {
+    role: { hitman: 'Hitman', sleuth: 'Sleuth' },
+    youAre: { hitman: 'You’re the hitman', sleuth: 'You’re the sleuth' },
+    prompt: {
+      choose_identity: '{{name}}, the sleuth, is choosing who to be.',
+      new_identity: '{{name}}, the sleuth, lost their cover and is choosing a new one.',
+      turn: '{{name}} to move.',
+      exonerate_place: '{{name}} is choosing a card to clear.',
+      return_card: '{{name}}, the hitman, is choosing which name leaves the list.',
+      collapse_more: '{{name}} may close up the city again.',
+    },
+    yourPrompt: {
+      choose_identity:
+        'You drew three suspects. Pick the one you’ll be. The other two stay in your hand as evidence.',
+      new_identity: 'Your cover was killed. Pick a new identity from your hand.',
+      turn: 'Your turn. Take one action.',
+      exonerate_place: 'Pick the card to put face up. That suspect is cleared.',
+      return_card: 'The sleuth guessed wrong. Pick the face-down name that leaves your list.',
+      collapse_more: 'The city can close up again. Collapse once more, or stop.',
+    },
+    action: {
+      kill: 'Kill',
+      escape: 'Escape',
+      expose: 'Expose',
+      exonerate: 'Clear a suspect',
+      shift: 'Shift',
+      collapse: 'Collapse',
+    },
+    explain: {
+      kill: 'Kill a living suspect in one of the eight tiles around you. Killing the face-up target moves you down your list.',
+      escape:
+        'Draw a new identity. If that suspect is alive, your old one is cleared in public, you become the new one, and one more name joins your list face down. If not, the card is wasted.',
+      expose:
+        'Name a suspect in one of the eight tiles around you, or yourself as a bluff. If it’s the hitman, you win. If not, one face-down name leaves the list.',
+      exonerate:
+        'Draw a card if the deck has one, then put a card from your hand face up. That suspect is cleared, and everyone learns whether the hitman is next to them.',
+      shift:
+        'Tap an arrow to slide that row or column one step. The suspect pushed off the end comes back on the other side.',
+      collapse:
+        'When every column, or every row, has a body in it: remove one body from each, and the city closes up.',
+    },
+    unavailable: {
+      kill: 'No one alive is next to you, so there’s no one to kill. Shift a row or column first.',
+      escape: 'Escaping needs two cards in the deck.',
+      expose: 'No one can be exposed right now.',
+      exonerate: 'You have no card to clear, and the deck is empty.',
+      shift: 'No row or column can move right now.',
+      collapse: 'The city closes up only when every row, or every column, has a body in it.',
+    },
+    pickTarget: { kill: 'Tap a lit suspect to kill.', expose: 'Tap a lit suspect to expose.' },
+    confirmTarget: { kill: 'Kill {{name}}', expose: 'Expose {{name}}' },
+    pick: {
+      choose_identity: 'Be {{name}}',
+      exonerate_place: 'Clear {{name}}',
+      return_card: 'Send {{name}} back',
+    },
+    list: {
+      title: 'The hit list',
+      target: 'Target',
+      left_one: '{{count}} name to come',
+      left_other: '{{count}} names to come',
+      done: 'No names left.',
+      struck: 'Crossed off',
+    },
+    log: {
+      started:
+        '{{hitman}} is the hitman. {{sleuth}} is the sleuth. The list holds {{count}} names.',
+      target_one: 'Next target: {{name}}. {{count}} name still face down.',
+      target_other: 'Next target: {{name}}. {{count}} names still face down.',
+      listDone: 'The list is done.',
+      skipped: 'Crossed off, already dead: {{names}}.',
+      targetDown: 'A target is crossed off the list.',
+      fromHand: '{{name}} was in the sleuth’s hand and is discarded.',
+      sleuthHit: 'That was the sleuth’s cover! {{player}} must pick a new identity.',
+      escaped:
+        'The hitman slipped into a new identity. {{name}} is cleared, and one more name joins the list.',
+      escapeFailed_f: 'The hitman tried to slip away, but {{name}} is no longer alive.',
+      escapeFailed_m: 'The hitman tried to slip away, but {{name}} is no longer alive.',
+      exposed: '{{player}} exposed {{name}}: that’s the hitman!',
+      wrong: '{{player}} pointed at {{name}}: not the hitman.',
+      returned_one: 'A face-down name leaves the list. {{count}} is still face down.',
+      returned_other: 'A face-down name leaves the list. {{count}} are still face down.',
+      hitmanNear: 'The hitman is next to {{name}}.',
+      hitmanFar: 'The hitman is not next to {{name}}.',
+    },
+    over: {
+      reason: {
+        list_complete: 'The hitman finished the list.',
+        sleuth_eliminated: 'The sleuth ran out of covers.',
+        hitman_exposed: 'The sleuth exposed the hitman.',
+      },
+      rest: 'Still face down',
+    },
+  },
   guide: {
     title: 'How to play {{mode}}',
     back: 'Back',
@@ -409,8 +514,10 @@ const en = {
       spy: 'Another spy',
       partner: 'Your partner',
       hand: 'Raises a hand',
+      hitman: 'The hitman',
+      target: 'The target',
     },
-    marks: { spy: 'S', partner: 'P', hand: '!' },
+    marks: { spy: 'S', partner: 'P', hand: '!', target: '◎' },
     killer_inspector: {
       crowd: {
         title: 'Two hunters in one crowd',
@@ -489,6 +596,48 @@ const en = {
       win: {
         title: 'How to win',
         body: 'Alone, the first spy to 3 trophies wins (4 with three players). Agencies of two need 3 trophies together, agencies of three need 4.',
+      },
+    },
+    hitman_sleuth: {
+      contract: {
+        title: 'A contract in the crowd',
+        body: 'The board is a city of 25 suspects. One of you is the hitman, the other the sleuth, and each of you secretly is one of the suspects.',
+      },
+      secret: {
+        title: 'Your secret',
+        body: 'Your phone keeps your identity face down. Hold your file to look, and let go to hide it. The sleuth also keeps a hand of evidence there.',
+      },
+      list: {
+        title: 'The hit list',
+        body: 'The hitman’s contract is a list of four names. Only the first is face up: that’s the target, and the board marks it for everyone. The rest wait face down, unseen even by the hitman.',
+      },
+      near: {
+        title: 'Next to you',
+        body: 'Kills and accusations reach only the suspects touching your identity, diagonals included. The edges don’t wrap around.',
+      },
+      kill: {
+        title: 'The hitman kills',
+        body: 'Kill a suspect next to you. Kill the target and the next name turns face up; names already dead are crossed off on the way. Any kill is fine, but only targets move the list.',
+      },
+      escape: {
+        title: 'Escape',
+        body: 'Feeling watched? Draw a new identity. If that suspect is alive, your old one is cleared and you become the new one, but one more name joins the end of your list.',
+      },
+      sleuth: {
+        title: 'The sleuth hunts',
+        body: 'Expose a suspect next to you, or yourself as a bluff. Right, and you win; wrong, and a face-down name leaves the list. Or clear a suspect from your hand, and everyone learns whether the hitman is next to them.',
+      },
+      cover: {
+        title: 'Losing your cover',
+        body: 'If the hitman kills the sleuth’s identity, everyone hears it, and the sleuth picks a new one from their hand. A suspect in that hand who dies is discarded.',
+      },
+      shift: {
+        title: 'Move the city',
+        body: 'Instead of acting, slide any row or column one step. Everyone on it moves with their card. You can’t undo the last shift straight away. When every row, or every column, has a body, the city may close up instead.',
+      },
+      win: {
+        title: 'How it ends',
+        body: 'The hitman wins by finishing the list, or when the sleuth has no cover left to take. The sleuth wins by exposing the hitman.',
       },
     },
   },
