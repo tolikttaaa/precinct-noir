@@ -4,6 +4,10 @@ A Jackbox-style hidden-identity deduction party game. The TV shows the board; pl
 
 **Read first**
 - [docs/STATUS.md](docs/STATUS.md): what's done, what's next, and how to resume. Update it in every milestone PR.
+- [CHANGELOG.md](CHANGELOG.md): what each release changed, for players, with pictures. Every user-visible PR adds
+  its lines under **Unreleased**, with screenshots in `docs/changelog/unreleased/` (JPEG, at most 1600 px wide). On
+  release the owner, or an agent asked to release, renames the section to the version and the folder with it, and
+  attaches the browser-game videos (`e2e/videos/*.mp4`, from `npm run video`) to the GitHub release.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): decisions, architecture, milestones M0–M11, engine design.
 - [docs/RULES.md](docs/RULES.md): the rules, which are also the engine spec. Edge-case IDs (`KI-2`, `FM-6`…) are pinned by tests.
 - [docs/PROTOCOL.md](docs/PROTOCOL.md): the HTTP API and WebSocket protocol, close codes and room rules.
