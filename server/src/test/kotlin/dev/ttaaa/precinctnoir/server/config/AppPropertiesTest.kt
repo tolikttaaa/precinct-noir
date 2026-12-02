@@ -12,10 +12,10 @@ class AppPropertiesTest {
     }
 
     @Test
-    fun `Spy Ring stays hidden until its screens ship, and hidden modes are left out of what the server offers`() {
-        assertThat(AppProperties().hiddenModes).containsExactly("spy_games")
-        assertThat(offeredModes(AppProperties()).map { it.id }).containsExactly("killer_inspector")
-        assertThat(offeredModes(AppProperties(hiddenModes = emptyList())).map { it.id }).containsExactly("killer_inspector", "spy_games")
+    fun `every mode is offered by default, and hidden modes are left out of what the server offers`() {
+        assertThat(AppProperties().hiddenModes).isEmpty()
+        assertThat(offeredModes(AppProperties()).map { it.id }).containsExactly("killer_inspector", "spy_games")
+        assertThat(offeredModes(AppProperties(hiddenModes = listOf("spy_games"))).map { it.id }).containsExactly("killer_inspector")
     }
 
     @Test

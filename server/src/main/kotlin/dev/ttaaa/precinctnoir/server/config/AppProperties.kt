@@ -20,7 +20,7 @@ data class AppProperties(
     val allowedOrigins: List<String> = listOf("https://precinctnoir.ttaaa.dev"),
     val version: String = "",
     val commit: String = "",
-    val hiddenModes: List<String> = listOf("spy_games"),
+    val hiddenModes: List<String> = emptyList(),
     val rooms: RoomLimits = RoomLimits(),
     val ws: WsSettings = WsSettings(),
     val limits: AbuseLimits = AbuseLimits(),
