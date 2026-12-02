@@ -62,7 +62,7 @@ describe('GuideSheet', () => {
   })
 
   it('shows nothing for a mode without a walkthrough', () => {
-    const { container } = render(<GuideSheet mode="spy_ring" onClose={() => {}} />)
+    const { container } = render(<GuideSheet mode="heist" onClose={() => {}} />)
     expect(container).toBeEmptyDOMElement()
   })
 })
@@ -88,8 +88,27 @@ describe('GuideBoard', () => {
     expect(screen.getByText('1 of 9')).toBeInTheDocument()
   })
 
+  it('draws Spy Ring’s marks: other spies, raised hands and partners, each in the key', () => {
+    const { rerender } = render(<GuideBoard mode="spy_games" page={5} code="BKTR" />)
+    expect(screen.getByRole('heading', { name: 'Interrogate' })).toBeInTheDocument()
+    expect([...top().querySelectorAll('.legend li')].map((li) => li.textContent)).toEqual([
+      'YouYou',
+      'SAnother spy',
+      '!Raises a hand',
+      'Next to you',
+    ])
+    rerender(<GuideBoard mode="spy_games" page={6} code="BKTR" />)
+    expect([...top().querySelectorAll('.legend li')].map((li) => li.textContent)).toEqual([
+      'YouYou',
+      'SAnother spy',
+      'PYour partner',
+    ])
+    rerender(<GuideBoard mode="spy_games" page={99} code="BKTR" />)
+    expect(screen.getByText('10 of 10')).toBeInTheDocument()
+  })
+
   it('shows nothing for a mode without a walkthrough', () => {
-    const { container } = render(<GuideBoard mode="spy_ring" page={0} code="BKTR" />)
+    const { container } = render(<GuideBoard mode="heist" page={0} code="BKTR" />)
     expect(container).toBeEmptyDOMElement()
   })
 })

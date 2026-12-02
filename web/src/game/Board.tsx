@@ -19,6 +19,8 @@ interface Props {
   readonly lit?: ReadonlySet<number>
   readonly chosen?: ReadonlySet<number>
   readonly mine?: number
+  /** Outlined for everyone to see, like the square around a suspect just interrogated (TV). */
+  readonly marked?: ReadonlySet<number>
   /** The viewer's evidence cards, marked where they stand (the open file). */
   readonly evidence?: ReadonlySet<number>
   /** Called for lit tiles only. */
@@ -38,8 +40,21 @@ const GLIDE_MS = 420
  * collapse glides each card from where it was (a card that wrapped around slides in from the edge).
  */
 export function Board(props: Props) {
-  const { rows, cols, tiles, size, lit, chosen, mine, evidence, onTile, shift, lastShift, labels } =
-    props
+  const {
+    rows,
+    cols,
+    tiles,
+    size,
+    lit,
+    chosen,
+    mine,
+    marked,
+    evidence,
+    onTile,
+    shift,
+    lastShift,
+    labels,
+  } = props
   const { t } = useTranslation()
   const nodes = useRef(new Map<number, HTMLElement>())
   const rects = useRef(new Map<number, DOMRect>())
@@ -70,6 +85,7 @@ export function Board(props: Props) {
     <div
       key={tile.id}
       className="board__cell"
+      data-marked={marked?.has(tile.id) || undefined}
       ref={(node) => {
         // With a cleanup function returned, React never calls this with null.
         nodes.current.set(tile.id, node as HTMLDivElement)

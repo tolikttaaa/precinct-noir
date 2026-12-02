@@ -2,7 +2,17 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadCredentials, saveCredentials } from '../net/credentials'
 import { FakeWebSocket } from '../test/fakeWebSocket'
-import { duelView, json, push, roomView, serve, shadowDuel, stubFetch } from '../test/fixtures'
+import {
+  duelView,
+  json,
+  member,
+  push,
+  roomView,
+  serve,
+  shadowDuel,
+  spyView,
+  stubFetch,
+} from '../test/fixtures'
 import { TvScreen } from './TvScreen'
 
 const host = { role: 'host' } as const
@@ -99,6 +109,41 @@ describe('TvScreen', () => {
       room: roomView({ status: 'finished', round: 1, seats: [1, 2], vip: undefined, members: [] }),
     })
     expect(screen.queryByText('Waiting for Ann to start the next round')).toBeNull()
+  })
+
+  it('shows a Spy Ring game on the board, and its verdict with what happens next', () => {
+    saveCredentials('BKTR', 'host', { token: 'h', clientSeq: 0 })
+    render(<TvScreen code="BKTR" />)
+    const members = [member(1, 'Ann'), member(2, 'Bob'), member(3, 'Cy')]
+    const ws = serve(host, {
+      t: 'room',
+      room: roomView({ mode: 'spy_games', members, status: 'in_game', round: 1, seats: [1, 2, 3] }),
+    })
+    push(ws, { t: 'game', round: 1, mode: 'spy_games', view: spyView(), legal: [] })
+    expect(screen.getByRole('group', { name: 'The city' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Ann to move.')
+    push(
+      ws,
+      {
+        t: 'room',
+        room: roomView({
+          mode: 'spy_games',
+          members,
+          status: 'finished',
+          round: 1,
+          seats: [1, 2, 3],
+        }),
+      },
+      {
+        t: 'game',
+        round: 1,
+        mode: 'spy_games',
+        view: spyView({ pending: undefined, outcome: { winners: [2], reason: 'trophies' } }),
+        legal: [],
+      },
+    )
+    expect(screen.getByText('Cy wins')).toBeInTheDocument()
+    expect(screen.getByText('Waiting for Ann to start the next round')).toBeInTheDocument()
   })
 
   it('offers a new room when this one closes', () => {

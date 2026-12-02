@@ -5,7 +5,8 @@ export interface GuidePageSpec {
   readonly id: string
   /**
    * A small picture of the city, one string per row: `.` a suspect, `n` one next to you, `Y` you,
-   * `K` the killer, `I` the inspector, `x` a body, `c` a cleared suspect, `>` a row on the move.
+   * `K` the killer, `I` the inspector, `x` a body, `c` a cleared suspect, `>` a row on the move,
+   * `S` another spy, `P` a partner, `h` a spy who raises a hand.
    */
   readonly diagram?: readonly string[]
 }
@@ -20,6 +21,18 @@ export const GUIDES: Readonly<Record<string, readonly GuidePageSpec[]>> = {
     { id: 'shift', diagram: ['.....', '.....', '>>>>>', '.....', '.....'] },
     { id: 'killer', diagram: ['.....', '.nnn.', '.nKx.', '.nnn.', '.....'] },
     { id: 'inspector', diagram: ['.....', '.nnn.', '.nIn.', '.nnn.', '....c'] },
+    { id: 'collapse', diagram: ['x....', '..x..', '.x...', '....x', '...x.'] },
+    { id: 'win' },
+  ],
+  spy_games: [
+    { id: 'ring', diagram: ['S....', '...S.', '.Y...', '....S', '..S..'] },
+    { id: 'secret' },
+    { id: 'near', diagram: ['.....', '.nnn.', '.nYn.', '.nnn.', '.....'] },
+    { id: 'catch', diagram: ['.....', '.....', '.YS..', '.....', '.....'] },
+    { id: 'trophy', diagram: ['.....', '.....', '.Yx..', '.....', '...S.'] },
+    { id: 'interrogate', diagram: ['.....', '.hnn.', 'Ynnh.', '.nnn.', '..S..'] },
+    { id: 'agencies', diagram: ['.....', '.Y.P.', '.....', '.S..S', '.....'] },
+    { id: 'shift', diagram: ['.....', '.....', '>>>>>', '.....', '.....'] },
     { id: 'collapse', diagram: ['x....', '..x..', '.x...', '....x', '...x.'] },
     { id: 'win' },
   ],
