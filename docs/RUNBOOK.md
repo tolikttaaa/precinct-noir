@@ -143,6 +143,24 @@ Versions are `vMAJOR.MINOR.PATCH`:
 ```bash
 gh release create v0.1.0 --target main --generate-notes
 ```
+
+**With videos and notes (the changelog).** The release notes are the changelog. A release that brings
+a new game opens with a short "What's new" section and links one video per game, recorded by the
+browser tests. The videos go on the release, never into the repo (`e2e/videos/` is git-ignored).
+```bash
+git switch main && git pull
+cd e2e && npm ci && npm run stack:up        # E2E_PORT=8090 if something else holds 8080
+E2E_CHANNEL=chrome npm run video             # BASE_URL=http://localhost:8090 with E2E_PORT=8090
+npm run stack:down && cd ..
+# One file per game: e2e/videos/shadow-duel.mp4, spy-ring.mp4, hit-list.mp4, …
+# Write release-notes.md: "## What's new: <game>", two or three sentences, then the video links:
+#   https://github.com/tolikttaaa/precinct-noir/releases/download/v0.3.0/<game>.mp4
+gh release create v0.3.0 --target main --generate-notes --notes-file release-notes.md \
+  e2e/videos/*.mp4
+```
+`--notes-file` goes above the generated list of PRs, and the files after the tag are attached.
+Stills for the notes can be cut from a video:
+`ffmpeg -ss 10 -i e2e/videos/hit-list.mp4 -frames:v 1 hit-list.png`.
 Or on GitHub: **Releases → Draft a new release → Choose a tag**: type `v0.1.0` and pick *Create new tag on
 publish*, target `main` → **Generate release notes** → **Publish release**.
 
