@@ -459,6 +459,7 @@ const en = {
       left_one: '{{count}} name to come',
       left_other: '{{count}} names to come',
       done: 'No names left.',
+      last: 'The last name on the list.',
       struck: 'Crossed off',
     },
     log: {

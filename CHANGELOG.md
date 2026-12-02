@@ -11,6 +11,11 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 Nothing yet.
 
+## [v0.3.1](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.3.1): a tidier hit list (2026-12-02)
+
+- **The Hit List:** once the list is done, it just says "No names left." (it no longer adds "0 names to
+  come"). While the last target is up, the list says "The last name on the list."
+
 ## [v0.3.0](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.3.0): The Hit List (2026-12-02)
 
 **New game: The Hit List**, for 2 players. A hitman works down a secret list of four targets; a sleuth has to
