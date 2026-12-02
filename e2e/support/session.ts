@@ -4,13 +4,15 @@ import { join } from 'node:path'
 import { PACE, Player, type Device } from './player'
 import { Recorder, writeTimeline } from './recorder'
 import { showTaps } from './taps'
-import { TEXTS, type Language } from './texts'
+import { fill, TEXTS, type Language } from './texts'
 
-/** Where the recordings go: a folder of frames per screen, timeline.json, and session.mp4 from stitch.mjs. */
+/**
+ * Where the recordings go: a folder per session (a folder of frames per screen, and timeline.json), and
+ * `<session>.mp4` beside it from stitch.mjs.
+ */
 export const VIDEO_DIR = join(__dirname, '..', 'videos')
 
 const TV = { width: 1920, height: 1080 }
-const SCREENS = ['tv', 'player-1', 'player-2']
 
 /** How each kind of screen is set up: its size, pixel density and whether it has touch. */
 const DEVICES = {
@@ -32,11 +34,19 @@ export class Session {
     private readonly recorders: Recorder[],
     readonly tv: Page,
     readonly players: Player[],
+    private readonly dir: string,
+    private readonly names: string[],
   ) {}
 
-  static async open(browser: Browser, players: [string, Language, Device][]): Promise<Session> {
-    rmSync(VIDEO_DIR, { recursive: true, force: true })
-    mkdirSync(VIDEO_DIR, { recursive: true })
+  static async open(
+    browser: Browser,
+    players: [string, Language, Device][],
+    name = 'session',
+  ): Promise<Session> {
+    const dir = join(VIDEO_DIR, name)
+    rmSync(dir, { recursive: true, force: true })
+    mkdirSync(dir, { recursive: true })
+    const names = ['tv', ...players.map((_, i) => `player-${i + 1}`)]
     const screens = [
       { language: 'en', ...DEVICES.tv },
       ...players.map(([, language, device]) => ({ language, ...DEVICES[device] })),
@@ -61,7 +71,7 @@ export class Session {
       pages.map((page, i) =>
         Recorder.start(
           page,
-          join(VIDEO_DIR, SCREENS[i]),
+          join(dir, names[i]),
           i === 0 ? { width: 1600, height: 900 } : screens[i].viewport,
         ),
       ),
@@ -69,7 +79,7 @@ export class Session {
     const seated = players.map(
       ([name, language, device], i) => new Player(pages[i + 1], name, language, device),
     )
-    const session = new Session(contexts, recorders, pages[0], seated)
+    const session = new Session(contexts, recorders, pages[0], seated, dir, names)
     pages.forEach((page, i) => {
       const who = i === 0 ? 'TV' : players[i - 1][0]
       page.on('pageerror', (e) => session.errors.push(`${who}: ${e.message}`))
@@ -81,28 +91,39 @@ export class Session {
   }
 
   /**
-   * The TV looks through the secret page of games, sees the others greyed out as "Coming later", keeps Shadow
-   * Duel and opens a room; returns its code.
+   * The TV looks through the secret page of games, sees the ones still to come greyed out as "Coming later",
+   * picks [mode] (Shadow Duel is already chosen) and opens a room; returns its code.
    */
-  async openRoom(): Promise<string> {
+  async openRoom(mode: 'killer_inspector' | 'spy_games' = 'killer_inspector'): Promise<string> {
     const t = TEXTS.en
     const duel = t.modes.killer_inspector.name
+    const wanted = t.modes[mode].name
     await this.tv.goto('/')
     const game = this.tv.getByRole('button', { name: `${t.home.host.game} ${duel}` })
     await expect(game).toBeEnabled()
     await game.click()
     const secret = this.tv.getByRole('dialog', { name: t.home.cases.title })
     await expect(secret).toBeVisible()
-    const spies = secret.getByRole('listitem').filter({ hasText: t.modes.spy_games.name })
-    await expect(spies.getByText(t.home.host.later)).toBeVisible()
-    await expect(spies.getByRole('button')).toHaveCount(0)
+    const later = secret.getByRole('listitem').filter({ hasText: t.modes.hitman_sleuth.name })
+    await expect(later.getByText(t.home.host.later)).toBeVisible()
+    await expect(later.getByRole('button')).toHaveCount(0)
     await expect(
       secret.getByRole('listitem').filter({ hasText: duel }).getByText(t.home.cases.chosen),
     ).toBeVisible()
     await this.tv.waitForTimeout(PACE * 2)
-    await secret.getByRole('button', { name: t.home.cases.close }).first().click()
-    await expect(secret).toBeHidden()
-    await expect(game).toBeFocused()
+    if (mode === 'killer_inspector') {
+      await secret.getByRole('button', { name: t.home.cases.close }).first().click()
+      await expect(secret).toBeHidden()
+      await expect(game).toBeFocused()
+    } else {
+      await secret
+        .getByRole('button', { name: fill(t.home.cases.chooseNamed, { name: wanted }) })
+        .click()
+      await expect(secret).toBeHidden()
+      await expect(
+        this.tv.getByRole('button', { name: `${t.home.host.game} ${wanted}` }),
+      ).toBeVisible()
+    }
     await this.tv.waitForTimeout(PACE)
     await this.tv.getByRole('button', { name: t.home.host.action }).click()
     await this.tv.waitForURL(/\/tv\/[A-Z]{4}$/)
@@ -155,10 +176,10 @@ export class Session {
     const end = Date.now()
     const frames = await Promise.all(this.recorders.map((r) => r.stop()))
     writeTimeline(
-      VIDEO_DIR,
+      this.dir,
       this.start,
       end,
-      this.recorders.map((r, i) => ({ name: SCREENS[i], size: r.size, frames: frames[i] })),
+      this.recorders.map((r, i) => ({ name: this.names[i], size: r.size, frames: frames[i] })),
     )
     await Promise.all(this.contexts.map((c) => c.close()))
   }
