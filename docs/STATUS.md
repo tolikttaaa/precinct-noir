@@ -4,7 +4,7 @@
 > built, and what is next, so development can resume from any point (a new session, a new agent,
 > or after a break). Update it in every milestone PR.
 >
-> **Last updated:** 2026-12-02. **`v0.2.0` is released and live** (2026-12-02): Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), and **Spy Ring** (M6a #34, M6b #35). **The Hit List (M7)** is in review as one PR, then `v0.3.0`.
+> **Last updated:** 2026-12-02. **`v0.3.0` is released and live** (2026-12-02): Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39). Next: M8, Cat Burglar.
 >
 > **Legend:** ✅ done and merged · 🟡 done on a branch / PR open · ⬜ not started · ⚠️ known issue or follow-up
 
@@ -83,13 +83,13 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | P4 | Noir background music on the board and the home screen, a sound for each action in the game, volume sliders and a language dropdown (owner's requests) | ✅ (live, v0.1.1) | #25 |
 | M6a | Spy Ring: engine rules, projections, server support (hidden from the home screen) | ✅ (hidden until M6b) | #34 |
 | M6b | Spy Ring: board and phone screens, guide EN/RU, browser games; then selectable → `v0.2.0` | ✅ (live, v0.2.0) | #35 |
-| M7 | The Hit List: engine, server, screens, guide EN/RU, browser game → `v0.3.0` | 🟡 PR open | – |
+| M7 | The Hit List: engine, server, screens, guide EN/RU, browser game → `v0.3.0` | ✅ (live, v0.3.0) | #39 |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** the owner reviews and merges M7, then publishes `v0.3.0` (The Hit List on the home screen). Then M8, Cat Burglar.
+**Next action:** M8, Cat Burglar: grill first, then one PR.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
 
@@ -376,7 +376,7 @@ The owner asked for background music with a noir atmosphere, and during the game
 - **How agencies are formed:** three options for the VIP: random (today's seeded deal), the VIP arranges agencies in the lobby, or by seat order.
 - **Private notes, for every mode:** a player can mark suspects on their own phone (cleared, suspicious…). Nobody else sees them.
 
-### M7: The Hit List 🟡 (one PR, owner's choice 2026-12-02; branch `m7/hit-list`)
+### M7: The Hit List ✅ (one PR, owner's choice 2026-12-02; PR #39, merged 2026-12-02)
 - [x] Engine `modes/hitmansleuth/HitList.kt` (`hitman_sleuth`): 2 players, 5×5; a list of 4 with the first face up; the Sleuth picks an identity from 3 during setup; Kill (HS-5 order: hand card discarded, list moves on with dead names crossed off, then the Sleuth's cover), Escape (needs 2 cards; adds a face-down name on success, `HS-3`), Expose (wrong: a face-down name goes to the bottom of the deck, `HS-1`), Exonerate (works with an empty deck while the hand has a card).
 - [x] Decisions pinned as IDs: `HS-4` (a Hitman who escapes into the target must escape again), `HS-6` (a dead card drawn for Exonerate can be placed but never becomes an identity); the Sleuth's killed identity is announced and discarded face-up.
 - [x] Variants as lobby switches: `interrogateDeadOnBoard` (`HS-7`), `hitListVisibleToHitman` (the Hitman sees the list in their file and picks the card that goes back).
@@ -384,7 +384,7 @@ The owner asked for background music with a noir atmosphere, and during the game
 - [x] TV (`web/src/game/hitList/HitTv.tsx`): the target's tile wears a red crosshair; beside the board, the list strip (the target face up, the face-down cards with a count, crossed-off names), roles, the case log.
 - [x] Phone (`HitPhone.tsx`): tabs Kill / Escape / Shift / Collapse for the Hitman and Expose / Clear / Shift / Collapse for the Sleuth, with reasons; picks for the identity, the card to clear and the card to send back; the file holds the identity, the hand, and (with the switch) the list.
 - [x] Guide (10 pages, EN/RU, marks for the hitman and the target); sounds; browser game `e2e/tests/hit-list.spec.ts` (the hitman works down the list while the sleuth bluffs).
-- [ ] Release `v0.3.0` (the owner).
+- [x] Released as `v0.3.0` on 2026-12-02, with its changelog section and the browser-game videos.
 
 ### M8–M10: remaining modes ⬜
 Each mode follows the same recipe: engine rules + tests (every pinned ID) → projections → UI panels + tutorial (EN/RU) → E2E → deploy. Follow `CLAUDE.md` → *Engine conventions*.

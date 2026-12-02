@@ -144,23 +144,25 @@ Versions are `vMAJOR.MINOR.PATCH`:
 gh release create v0.1.0 --target main --generate-notes
 ```
 
-**With videos and notes (the changelog).** The release notes are the changelog. A release that brings
-a new game opens with a short "What's new" section and links one video per game, recorded by the
-browser tests. The videos go on the release, never into the repo (`e2e/videos/` is git-ignored).
-```bash
-git switch main && git pull
-cd e2e && npm ci && npm run stack:up        # E2E_PORT=8090 if something else holds 8080
-E2E_CHANNEL=chrome npm run video             # BASE_URL=http://localhost:8090 with E2E_PORT=8090
-npm run stack:down && cd ..
-# One file per game: e2e/videos/shadow-duel.mp4, spy-ring.mp4, hit-list.mp4, …
-# Write release-notes.md: "## What's new: <game>", two or three sentences, then the video links:
-#   https://github.com/tolikttaaa/precinct-noir/releases/download/v0.3.0/<game>.mp4
-gh release create v0.3.0 --target main --generate-notes --notes-file release-notes.md \
-  e2e/videos/*.mp4
-```
-`--notes-file` goes above the generated list of PRs, and the files after the tag are attached.
-Stills for the notes can be cut from a video:
-`ffmpeg -ss 10 -i e2e/videos/hit-list.mp4 -frames:v 1 hit-list.png`.
+**With the changelog and videos.** [CHANGELOG.md](../CHANGELOG.md) is the changelog: PRs add their lines
+under **Unreleased**, with pictures in `docs/changelog/unreleased/` (see `CLAUDE.md`). To release:
+1. In a small PR, rename **Unreleased** to the version (`## [v0.3.0](…/releases/tag/v0.3.0): <title> (<date>)`),
+   rename `docs/changelog/unreleased/` to `docs/changelog/v0.3.0/` and fix the image paths, and start a new
+   empty **Unreleased**. Merge it.
+2. Record one video per game from `main`. They are attached to the release, never committed
+   (`e2e/videos/` is git-ignored).
+   ```bash
+   git switch main && git pull
+   cd e2e && npm ci && npm run stack:up        # E2E_PORT=8090 if something else holds 8080
+   E2E_CHANNEL=chrome npm run video             # BASE_URL=http://localhost:8090 with E2E_PORT=8090
+   npm run stack:down && cd ..
+   ```
+3. Publish, with the version's changelog section as the notes (image paths made absolute, so they show on
+   GitHub) above the generated list of PRs, and the videos attached:
+   ```bash
+   gh release create v0.3.0 --target main --generate-notes --notes-file release-notes.md e2e/videos/*.mp4
+   ```
+Stills can be cut from a video: `ffmpeg -ss 10 -i e2e/videos/hit-list.mp4 -frames:v 1 -vf scale=1600:-1 still.jpg`.
 Or on GitHub: **Releases → Draft a new release → Choose a tag**: type `v0.1.0` and pick *Create new tag on
 publish*, target `main` → **Generate release notes** → **Publish release**.
 
