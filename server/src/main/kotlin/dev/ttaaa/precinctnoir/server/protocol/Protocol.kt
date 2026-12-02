@@ -150,6 +150,10 @@ enum class Refusal {
     @SerialName("not_enough_players")
     NOT_ENOUGH_PLAYERS,
 
+    /** The mode can't be played by this many players with the room's switches (Spy Ring's 7 without `sevenPlayers`). */
+    @SerialName("unsupported_player_count")
+    UNSUPPORTED_PLAYER_COUNT,
+
     @SerialName("game_over")
     GAME_OVER,
 

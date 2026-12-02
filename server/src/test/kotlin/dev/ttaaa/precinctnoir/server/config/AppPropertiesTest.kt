@@ -12,6 +12,13 @@ class AppPropertiesTest {
     }
 
     @Test
+    fun `Spy Ring stays hidden until its screens ship, and hidden modes are left out of what the server offers`() {
+        assertThat(AppProperties().hiddenModes).containsExactly("spy_games")
+        assertThat(offeredModes(AppProperties()).map { it.id }).containsExactly("killer_inspector")
+        assertThat(offeredModes(AppProperties(hiddenModes = emptyList())).map { it.id }).containsExactly("killer_inspector", "spy_games")
+    }
+
+    @Test
     fun `room and socket limits default to the documented values`() {
         assertThat(AppProperties().rooms).isEqualTo(
             RoomLimits(300, 9, Duration.ofMinutes(30), Duration.ofHours(2), Duration.ofMinutes(15), Duration.ofSeconds(5)),

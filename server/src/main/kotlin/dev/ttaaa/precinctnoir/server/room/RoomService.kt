@@ -331,9 +331,11 @@ class RoomService(
         if (snap.members.size < mode.players.first) return Refusal.NOT_ENOUGH_PLAYERS
         val seats = snap.members.map(Member::id).take(mode.players.last)
         val hint = snap.rematch?.takeIf { it.mode == mode.id && it.seats == seats }?.config ?: JsonObject(emptyMap())
+        val config = JsonObject(mode.tableConfig(tableKey(snap.code)) + snap.config + hint)
+        if (!mode.allowsPlayers(seats.size, config)) return Refusal.UNSUPPORTED_PLAYER_COUNT
         val seed = random.nextLong()
         val setup = try {
-            mode.setup(seats.size, JsonObject(snap.config + hint), seed)
+            mode.setup(seats.size, config, seed)
         } catch (e: IllegalArgumentException) {
             log.warn("Room {} could not start {}: {}", snap.code, mode.id, e.message)
             return Refusal.INVALID_CONFIG
@@ -540,6 +542,15 @@ class RoomService(
         private val BETWEEN_GAMES = setOf(RoomStatus.LOBBY, RoomStatus.FINISHED)
 
         /** The lobby's starting switches: every option of the mode at its default. */
+        /**
+         * A stable number for a room (64-bit FNV-1a of its code), so things a mode deals per table, like Spy Ring's
+         * agencies, stay the same for every game in the room.
+         */
+        fun tableKey(code: String): Long = code.fold(FNV_OFFSET) { hash, c -> (hash xor c.code.toLong()) * FNV_PRIME }
+
+        private const val FNV_OFFSET = -0x340d631b7bdddcdbL
+        private const val FNV_PRIME = 0x100000001b3L
+
         fun defaults(mode: AnyMode): JsonObject = JsonObject(
             mode.configSpec.options.associate {
                 it.key to when (it) {

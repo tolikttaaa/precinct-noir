@@ -7,6 +7,7 @@ import dev.ttaaa.precinctnoir.engine.core.api.Rejection
 import dev.ttaaa.precinctnoir.engine.core.legal.SimpleChoice
 import dev.ttaaa.precinctnoir.engine.core.rng.Rng
 import dev.ttaaa.precinctnoir.engine.modes.killerinspector.ShadowDuel
+import dev.ttaaa.precinctnoir.engine.modes.spygames.SpyRing
 import dev.ttaaa.precinctnoir.engine.testing.CounterMode
 import dev.ttaaa.precinctnoir.engine.testing.sample
 import dev.ttaaa.precinctnoir.server.config.RoomLimits
@@ -614,6 +615,44 @@ class RoomServiceTest {
         val tv3 = FakeConnection("tv3")
         newer.attach(tv3, Hello(other.code, other.created.hostToken))
         assertThat(tv3.last<ServerMessage.Room>().room.lastResult).isEqualTo(RoundResult(1, ResultKind.RESTORE_FAILED))
+    }
+
+    // --- Spy Ring at the table ---
+
+    private val withSpies: List<AnyMode> = modes + ErasedMode(SpyRing)
+
+    @Test
+    fun `seven spies are refused without the sevenPlayers switch, and play with it`() {
+        val t = Table(service(modeList = withSpies), players = (1..7).map { "P$it" })
+        t.send(t.vip) { SetMode(it, SpyRing.id) }
+        assertThat(t.start()).isEqualTo(t.refused(Refusal.UNSUPPORTED_PLAYER_COUNT))
+        assertThat(t.room().status).isEqualTo(RoomStatus.LOBBY)
+        assertThat(t.send(t.vip) { SetConfig(it, buildJsonObject { put("sevenPlayers", JsonPrimitive(true)) }) }).isEqualTo(t.ack())
+        assertThat(t.start()).isEqualTo(t.ack())
+        assertThat(t.room().status).isEqualTo(RoomStatus.IN_GAME)
+    }
+
+    @Test
+    fun `a room deals the same agencies every game, seeded from its code, and clients can't pick the seed`() {
+        val recorder = SpyMode(ErasedMode(SpyRing))
+        val t = Table(service(modeList = modes + recorder), players = (1..6).map { "P$it" })
+        t.send(t.vip) { SetMode(it, SpyRing.id) }
+        assertThat(t.send(t.vip) { SetConfig(it, buildJsonObject { put("teamSeed", JsonPrimitive(1)) }) })
+            .isEqualTo(t.refused(Refusal.INVALID_CONFIG))
+        fun sides() = t.game(t.player(1)).view.jsonObject["sides"]
+        assertThat(t.start()).isEqualTo(t.ack())
+        val first = sides()
+        t.send(t.vip) { EndGame(it) }
+        assertThat(t.start()).isEqualTo(t.ack())
+        assertThat(sides()).isEqualTo(first)
+        assertThat(recorder.configs.map { it["teamSeed"]?.jsonPrimitive?.content?.toLong() }).containsOnly(RoomService.tableKey(t.code))
+    }
+
+    @Test
+    fun `the table key is 64-bit FNV-1a of the room code`() {
+        assertThat(RoomService.tableKey("")).isEqualTo(0xcbf29ce484222325uL.toLong())
+        assertThat(RoomService.tableKey("a")).isEqualTo(0xaf63dc4c8601ec8cuL.toLong())
+        assertThat(RoomService.tableKey("BCDF")).isNotEqualTo(RoomService.tableKey("BCDG"))
     }
 
     @Test
