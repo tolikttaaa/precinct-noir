@@ -81,7 +81,7 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | H | Home: host and join folders the same size, and a game-type choice (owner's request) | ✅ (live, v0.1.0) | #23 |
 | P3 | The rules as typed pages in a case file, turned one by one with animation, and sound (owner's request) | ✅ (live, v0.1.1) | #24 |
 | P4 | Noir background music on the board and the home screen, a sound for each action in the game, volume sliders and a language dropdown (owner's requests) | ✅ (live, v0.1.1) | #25 |
-| M6a | Spy Ring: engine rules, projections, server support (hidden from the home screen) | 🟡 PR open | M6a PR |
+| M6a | Spy Ring: engine rules, projections, server support (hidden from the home screen) | 🟡 PR open | #34 |
 | M6b | Spy Ring: board and phone screens, guide EN/RU, browser games; then selectable → `v0.2.0` | ⬜ | – |
 | M7 | The Hit List | ⬜ | – |
 | M8 | Cat Burglar | ⬜ | – |
@@ -353,7 +353,7 @@ The owner asked for background music with a noir atmosphere, and during the game
   gaps in the music, the game sounds stand clear of it, and each lands with what the board shows.
 
 ### M6: Spy Ring 🟡 (two PRs, owner's choice 2026-12-02)
-**M6a: engine and server 🟡**
+**M6a: engine and server 🟡 (PR #34)**
 - [x] `modes/spygames/SpyRing.kt` (`spy_games`): 3–6, 8, 9 spies (7 with `sevenPlayers`); 5×5 / 6×6 / 7×7; free-for-all or agencies of 2 or 3; trophies 4 / 3 / 3 per agency / 4 per agency.
 - [x] Actions: shift, collapse (repeatable), catch (a rival dies, becomes a trophy, the caught spy redraws in secret; a partner looks like a miss, `SP-2`), interrogate (every spy in N[T] raises a hand).
 - [x] Agencies dealt at random from a `teamSeed` the server derives from the room code (64-bit FNV-1a), so a room keeps its agencies; turns interleave the agencies.
