@@ -43,7 +43,15 @@ describe('HitTv', () => {
     tv(hitView({ target: undefined, listCount: 0 }))
     expect(crosshair()).toHaveLength(0)
     expect(screen.getByText('No names left.')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '0 names to come' })).toBeInTheDocument()
+    expect(screen.queryByText('Target')).toBeNull()
+    expect(screen.queryByText(/names? to come/)).toBeNull()
+  })
+
+  it('says when the target is the last name on the list', () => {
+    tv(hitView({ listCount: 0 }))
+    expect(screen.getByText('Target')).toBeInTheDocument()
+    expect(screen.getByText('The last name on the list.')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /to come/ })).toBeNull()
   })
 
   it('ends with the verdict, everyone revealed and the names never reached', () => {

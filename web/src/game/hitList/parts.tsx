@@ -35,28 +35,32 @@ export function HitListStrip({ view }: { view: HitListView }) {
       <h2 id={titleId} className="section-title section-title--minor">
         {t('hit.list.title')}
       </h2>
-      <div className="hit-list__cards">
-        {view.target === undefined ? (
-          <p className="hint">{t('hit.list.done')}</p>
-        ) : (
+      {view.target === undefined ? (
+        <p className="hint">{t('hit.list.done')}</p>
+      ) : (
+        <div className="hit-list__cards">
           <div className="hit-list__target">
             <span className="hit-list__label">{t('hit.list.target')}</span>
             <SuspectCard id={view.target} />
           </div>
-        )}
-        <div
-          className="hit-list__down"
-          role="img"
-          aria-label={t('hit.list.left', { count: view.listCount })}
-        >
-          {Array.from({ length: view.listCount }, (_, i) => (
-            <span key={i} className="hit-list__back" aria-hidden="true" />
-          ))}
-          <span className="hit-list__count" aria-hidden="true">
-            {t('hit.list.left', { count: view.listCount })}
-          </span>
+          {view.listCount > 0 ? (
+            <div
+              className="hit-list__down"
+              role="img"
+              aria-label={t('hit.list.left', { count: view.listCount })}
+            >
+              {Array.from({ length: view.listCount }, (_, i) => (
+                <span key={i} className="hit-list__back" aria-hidden="true" />
+              ))}
+              <span className="hit-list__count" aria-hidden="true">
+                {t('hit.list.left', { count: view.listCount })}
+              </span>
+            </div>
+          ) : (
+            <p className="hint">{t('hit.list.last')}</p>
+          )}
         </div>
-      </div>
+      )}
       {view.struck.length > 0 && (
         <p className="hit-list__struck">
           {t('hit.list.struck')}:{' '}
