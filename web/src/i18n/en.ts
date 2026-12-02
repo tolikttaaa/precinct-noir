@@ -370,6 +370,8 @@ const en = {
     invalid_timer: 'Pick off, 60, 90 or 120 seconds.',
     invalid_target: 'That player isn’t in the room.',
     not_enough_players: 'Not enough players to start.',
+    unsupported_player_count:
+      'This game can’t be played with this many players. Change the house rules or the table.',
     game_over: 'The game is already over.',
     not_your_decision: 'It’s not your turn.',
     stale_decision: 'Too late: the game has moved on.',

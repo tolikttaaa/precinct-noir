@@ -320,7 +320,7 @@ export interface ServerMessageRejected {
   reason: Refusal
 }
 
-export type Refusal = 'not_vip' | 'not_a_player' | 'wrong_status' | 'unknown_mode' | 'invalid_config' | 'invalid_timer' | 'invalid_target' | 'not_enough_players' | 'game_over' | 'not_your_decision' | 'stale_decision' | 'illegal_input' | 'malformed'
+export type Refusal = 'not_vip' | 'not_a_player' | 'wrong_status' | 'unknown_mode' | 'invalid_config' | 'invalid_timer' | 'invalid_target' | 'not_enough_players' | 'unsupported_player_count' | 'game_over' | 'not_your_decision' | 'stale_decision' | 'illegal_input' | 'malformed'
 
 export interface ServerMessageRoom {
   t: 'room'
@@ -623,6 +623,128 @@ export interface ShadowDuelEventYouDrew {
 }
 
 export interface ShadowDuelEventYourIdentity {
+  t: 'your_identity'
+  card: SuspectId
+}
+
+export interface SpyRingView {
+  board: BoardView
+  deckCount: number
+  discard: SuspectId[]
+  sides: SpySideView[]
+  teamPlay: boolean
+  order: Seat[]
+  trophiesToWin: number
+  turn: number
+  lastShift?: ShiftRecord
+  teamsShareIdentities: boolean
+  pending?: PendingView
+  outcome?: Outcome
+  me?: SpyMeView
+  reveal?: SpyReveal
+}
+
+export interface SpySideView {
+  seats: Seat[]
+  trophies: SuspectId[]
+}
+
+export interface SpyMeView {
+  seat: Seat
+  side: number
+  identity: SuspectId
+  partners: SpyPartnerView[]
+}
+
+export interface SpyPartnerView {
+  seat: Seat
+  identity?: SuspectId
+}
+
+export interface SpyReveal {
+  identities: SuspectId[]
+}
+
+export type SpyRingEvent =
+  | SpyRingEventCaught
+  | SpyRingEventCollapsed
+  | SpyRingEventGameOver
+  | SpyRingEventGameStarted
+  | SpyRingEventInterrogated
+  | SpyRingEventNobody
+  | SpyRingEventNudged
+  | SpyRingEventPartnerIdentity
+  | SpyRingEventShifted
+  | SpyRingEventTurnStarted
+  | SpyRingEventYourIdentity
+
+export interface SpyRingEventCaught {
+  t: 'caught'
+  seat: Seat
+  target: SuspectId
+  caught: Seat
+  trophies: number
+  passedOver: SuspectId[]
+}
+
+export interface SpyRingEventCollapsed {
+  t: 'collapsed'
+  seat: Seat
+  direction: CollapseDirection
+  removed: SuspectId[]
+}
+
+export interface SpyRingEventGameOver {
+  t: 'game_over'
+  outcome: Outcome
+  reveal: SpyReveal
+}
+
+export interface SpyRingEventGameStarted {
+  t: 'game_started'
+  sides: Seat[][]
+  order: Seat[]
+  trophiesToWin: number
+}
+
+export interface SpyRingEventInterrogated {
+  t: 'interrogated'
+  seat: Seat
+  target: SuspectId
+  hands: Seat[]
+}
+
+export interface SpyRingEventNobody {
+  t: 'nobody'
+  seat: Seat
+  target: SuspectId
+}
+
+export interface SpyRingEventNudged {
+  t: 'nudged'
+  seat: Seat
+}
+
+export interface SpyRingEventPartnerIdentity {
+  t: 'partner_identity'
+  seat: Seat
+  card: SuspectId
+}
+
+export interface SpyRingEventShifted {
+  t: 'shifted'
+  seat: Seat
+  line: Line
+  by: number
+}
+
+export interface SpyRingEventTurnStarted {
+  t: 'turn_started'
+  seat: Seat
+  turn: number
+}
+
+export interface SpyRingEventYourIdentity {
   t: 'your_identity'
   card: SuspectId
 }

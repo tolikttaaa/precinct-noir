@@ -12,12 +12,15 @@ import java.time.Duration
  * @property version the release this build is, like `0.1.0`; blank between releases. The release workflow
  *   bakes it into the image as `APP_VERSION` (docs/RUNBOOK.md §5).
  * @property commit the full commit hash the build was made from (`APP_COMMIT`); blank for local builds.
+ * @property hiddenModes modes the engine has but this server doesn't offer yet, because their screens aren't built.
+ *   Hidden modes can't be picked, and a room restored in one falls back to the first offered mode.
  */
 @ConfigurationProperties("app")
 data class AppProperties(
     val allowedOrigins: List<String> = listOf("https://precinctnoir.ttaaa.dev"),
     val version: String = "",
     val commit: String = "",
+    val hiddenModes: List<String> = listOf("spy_games"),
     val rooms: RoomLimits = RoomLimits(),
     val ws: WsSettings = WsSettings(),
     val limits: AbuseLimits = AbuseLimits(),

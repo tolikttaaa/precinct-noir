@@ -2,6 +2,8 @@ package dev.ttaaa.precinctnoir.server.protocol
 
 import dev.ttaaa.precinctnoir.engine.modes.killerinspector.ShadowDuelEvent
 import dev.ttaaa.precinctnoir.engine.modes.killerinspector.ShadowDuelView
+import dev.ttaaa.precinctnoir.engine.modes.spygames.SpyRingEvent
+import dev.ttaaa.precinctnoir.engine.modes.spygames.SpyRingView
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -96,6 +98,8 @@ class ProtocolTypesTest {
             ClientConfig::class,
             ShadowDuelView::class,
             ShadowDuelEvent::class,
+            SpyRingView::class,
+            SpyRingEvent::class,
         )
     }
 }

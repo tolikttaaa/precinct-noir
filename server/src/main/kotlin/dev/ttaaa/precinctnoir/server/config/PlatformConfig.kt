@@ -1,5 +1,7 @@
 package dev.ttaaa.precinctnoir.server.config
 
+import dev.ttaaa.precinctnoir.engine.ModeRegistry
+import dev.ttaaa.precinctnoir.engine.core.api.AnyMode
 import dev.ttaaa.precinctnoir.server.room.RoomRepository
 import dev.ttaaa.precinctnoir.server.room.RoomService
 import dev.ttaaa.precinctnoir.server.room.SecureRandomness
@@ -15,6 +17,9 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
+/** The engine's modes minus the ones [AppProperties.hiddenModes] keeps back, in release order. */
+fun offeredModes(props: AppProperties): List<AnyMode> = ModeRegistry.modes.filter { it.id !in props.hiddenModes }
+
 @Configuration
 class PlatformConfig {
 
@@ -27,7 +32,7 @@ class PlatformConfig {
     /** Rooms are restored from Postgres before the web server accepts any connection. */
     @Bean
     fun roomService(repository: RoomRepository, clock: Clock, props: AppProperties): RoomService =
-        RoomService(repository, clock, SecureRandomness(), props.rooms).also(RoomService::restore)
+        RoomService(repository, clock, SecureRandomness(), props.rooms, offeredModes(props)).also(RoomService::restore)
 
     @Bean
     fun gameWebSocketHandler(rooms: RoomService, platformScheduler: ScheduledExecutorService, props: AppProperties, clock: Clock) =
