@@ -11,6 +11,32 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 Nothing yet.
 
+## [v0.3.0](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.3.0): The Hit List (2026-12-02)
+
+**New game: The Hit List**, for 2 players. A hitman works down a secret list of four targets; a sleuth has to
+unmask them before the list runs out.
+
+🎬 [Watch a hitman work through the list](https://github.com/tolikttaaa/precinct-noir/releases/download/v0.3.0/hit-list.mp4) (TV, a laptop and a Russian phone).
+
+![The Hit List on the TV, a laptop and a phone: the target wears a crosshair](docs/changelog/v0.3.0/hit-session.jpg)
+
+- **Pick it when hosting:** The Hit List is the third game in the "Choose a game" list.
+- **The target** wears a red crosshair on the board, on the TV and on every phone. Beside the board, the
+  list shows the target face up, the names still to come face down, and the ones crossed off.
+- **The hitman** kills (only targets move the list on) or escapes into a new identity, which adds one more
+  name to the list.
+- **The sleuth** exposes a suspect next to them: right, and they win; wrong, and a face-down name leaves the
+  list. Or they clear a suspect from their hand, and everyone learns whether the hitman is next to them.
+- **Losing your cover:** if the hitman kills the sleuth's identity, everyone hears it, and the sleuth picks a
+  new one from their hand.
+- **House rules for the VIP:** "Clues from the dead", and "The hitman reads the list" (the hitman sees the
+  face-down names in their file and picks which one leaves after a wrong guess).
+- **How to play** has 10 pages for The Hit List in English and Russian.
+- **The end:** the winner is named on every screen, with everyone's identity revealed and the names that
+  never came up.
+
+  ![Case closed: the hitman finished the list](docs/changelog/v0.3.0/win.jpg)
+
 ## [v0.2.0](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.2.0): Spy Ring (2026-12-02)
 
 **New game: Spy Ring**, for 3 to 9 players (7 with a house rule). Everyone is a spy hiding as one of the
