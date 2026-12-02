@@ -4,7 +4,7 @@
 > built, and what is next, so development can resume from any point (a new session, a new agent,
 > or after a break). Update it in every milestone PR.
 >
-> **Last updated:** 2026-12-02. **`v0.1.1` is released and live:** Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), and music and game sounds (P4). **Spy Ring (M6)**: M6a (engine and server) is merged (#34); M6b (its screens, and the mode on the home screen) is in review, then `v0.2.0`.
+> **Last updated:** 2026-12-02. **`v0.2.0` is released and live** (2026-12-02): Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), and **Spy Ring** (M6a #34, M6b #35). **The Hit List (M7)** is in review as one PR, then `v0.3.0`.
 >
 > **Legend:** ✅ done and merged · 🟡 done on a branch / PR open · ⬜ not started · ⚠️ known issue or follow-up
 
@@ -82,14 +82,14 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | P3 | The rules as typed pages in a case file, turned one by one with animation, and sound (owner's request) | ✅ (live, v0.1.1) | #24 |
 | P4 | Noir background music on the board and the home screen, a sound for each action in the game, volume sliders and a language dropdown (owner's requests) | ✅ (live, v0.1.1) | #25 |
 | M6a | Spy Ring: engine rules, projections, server support (hidden from the home screen) | ✅ (hidden until M6b) | #34 |
-| M6b | Spy Ring: board and phone screens, guide EN/RU, browser games; then selectable → `v0.2.0` | 🟡 PR open | – |
-| M7 | The Hit List | ⬜ | – |
+| M6b | Spy Ring: board and phone screens, guide EN/RU, browser games; then selectable → `v0.2.0` | ✅ (live, v0.2.0) | #35 |
+| M7 | The Hit List: engine, server, screens, guide EN/RU, browser game → `v0.3.0` | 🟡 PR open | – |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** the owner reviews and merges M6b, then publishes `v0.2.0` (Spy Ring on the home screen). Then M7, The Hit List.
+**Next action:** the owner reviews and merges M7, then publishes `v0.3.0` (The Hit List on the home screen). Then M8, Cat Burglar.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
 
@@ -361,7 +361,7 @@ The owner asked for background music with a noir atmosphere, and during the game
 - [x] Tests: rules per action and per `SP-1`, `SP-2`, `SP-3`, `SP-6`; scenarios; random playouts at every table size; leak tests (identities, deck, RNG); golden v1 snapshot; the deck-can't-run-dry bound.
 - [x] Server: `unsupported_player_count` refusal; `GameMode.allowsPlayers` / `tableConfig`; `app.hidden-modes` (default `spy_games`) keeps the mode off `/api/modes` and the home screen until M6b.
 
-**M6b: screens 🟡 (branch `m6b/spy-ring-screens`)**
+**M6b: screens ✅ (PR #35, merged 2026-12-02; live in `v0.2.0`)**
 - [x] Board on the TV (`web/src/game/spyRing/SpyTv.tsx`): the city at any size, a line per side with its agency's colour and code name (Black Orchid, Grey Fedora, Silver Key, Red Ledger), trophies as tally strokes plus the caught suspects' names, the case log, the deck and the discard.
 - [x] Interrogation on the TV: the 3×3 area around the suspect is outlined and "Hand up" shows by each spy who raised one, for 8 seconds or until the next move; the case log keeps it.
 - [x] Phone (`SpyPhone.tsx`): the file (hold to look) says "You are a spy" or "Agent of …", with your partners and, with `teamsShareIdentities`, their identities; tabs Catch / Interrogate / Shift / Collapse with a reason when one can't be used; "Collapse again" and Stop.
@@ -369,20 +369,30 @@ The owner asked for background music with a noir atmosphere, and during the game
 - [x] Guide (10 pages, EN/RU, new diagram marks for a spy, a partner and a raised hand); sounds for start, catch, nobody, interrogate, shift, collapse, nudge and the end.
 - [x] `app.hidden-modes` is empty by default: Spy Ring is offered on the home screen.
 - [x] Browser game with 3 spies (`e2e/tests/spy-ring.spec.ts`; an interrogation and catches until four trophies). Each game records its own video, `e2e/videos/<game>.mp4`.
-- [ ] Release `v0.2.0` (the owner).
+- [x] Released as `v0.2.0` on 2026-12-02, with the dependency updates #36, #37, #28 and #29.
 - ⚠️ Follow-up: a 6-player browser game with agencies.
 
 **Later (owner's requests 2026-12-02):**
 - **How agencies are formed:** three options for the VIP: random (today's seeded deal), the VIP arranges agencies in the lobby, or by seat order.
 - **Private notes, for every mode:** a player can mark suspects on their own phone (cleared, suspicious…). Nobody else sees them.
 
-### M6–M10: remaining modes ⬜
+### M7: The Hit List 🟡 (one PR, owner's choice 2026-12-02; branch `m7/hit-list`)
+- [x] Engine `modes/hitmansleuth/HitList.kt` (`hitman_sleuth`): 2 players, 5×5; a list of 4 with the first face up; the Sleuth picks an identity from 3 during setup; Kill (HS-5 order: hand card discarded, list moves on with dead names crossed off, then the Sleuth's cover), Escape (needs 2 cards; adds a face-down name on success, `HS-3`), Expose (wrong: a face-down name goes to the bottom of the deck, `HS-1`), Exonerate (works with an empty deck while the hand has a card).
+- [x] Decisions pinned as IDs: `HS-4` (a Hitman who escapes into the target must escape again), `HS-6` (a dead card drawn for Exonerate can be placed but never becomes an identity); the Sleuth's killed identity is announced and discarded face-up.
+- [x] Variants as lobby switches: `interrogateDeadOnBoard` (`HS-7`), `hitListVisibleToHitman` (the Hitman sees the list in their file and picks the card that goes back).
+- [x] Tests: rules per action and per `HS-1`…`HS-7`; scenarios; random playouts (every way of winning happens); leak tests (identities, hand, face-down list, deck, RNG; the switch); golden v1 snapshot.
+- [x] TV (`web/src/game/hitList/HitTv.tsx`): the target's tile wears a red crosshair; beside the board, the list strip (the target face up, the face-down cards with a count, crossed-off names), roles, the case log.
+- [x] Phone (`HitPhone.tsx`): tabs Kill / Escape / Shift / Collapse for the Hitman and Expose / Clear / Shift / Collapse for the Sleuth, with reasons; picks for the identity, the card to clear and the card to send back; the file holds the identity, the hand, and (with the switch) the list.
+- [x] Guide (10 pages, EN/RU, marks for the hitman and the target); sounds; browser game `e2e/tests/hit-list.spec.ts` (the hitman works down the list while the sleuth bluffs).
+- [ ] Release `v0.3.0` (the owner).
+
+### M8–M10: remaining modes ⬜
 Each mode follows the same recipe: engine rules + tests (every pinned ID) → projections → UI panels + tutorial (EN/RU) → E2E → deploy. Follow `CLAUDE.md` → *Engine conventions*.
 
 | Milestone | Mode (id) | Players / city | Spec | Pinned IDs | New engine needs |
 |---|---|---|---|---|---|
 | M6 | Spy Ring (`spy_games`) | 3–6, 8, 9; 5×5 / 6×6 / 7×7 | RULES §3 | `SP-1`, `SP-2`, `SP-3`, `SP-6`; variants `teamsShareIdentities`, `sevenPlayers`, `forceFreeForAll` | agencies (teams), trophies, catch + redraw (`IdentityDraw`), interrogate N[T] |
-| M7 | The Hit List (`hitman_sleuth`) | 2; 5×5 | RULES §4 | `HS-1`…`HS-3`, `HS-5`…`HS-7`; variant `hitListVisibleToHitman` | face-down hit list (never projected), escape, expose |
+| M7 ✅ | The Hit List (`hitman_sleuth`) | 2; 5×5 | RULES §4 | `HS-1`…`HS-7`; variant `hitListVisibleToHitman` | face-down hit list (never projected), escape, expose |
 | M8 | Cat Burglar (`master_thief`) | 2; 5×5 | RULES §5 | `MT-1`…`MT-3`; variant `chiefChoosesOfficers` | treasure tokens, officer markers, quick disguise, FORCED free grab, optional match play |
 | M9 | Feds vs. Mob (`fbi_mafia`) | 6 or 8; 6×6 / 7×7 | RULES §6 | `FM-1`…`FM-4`, `FM-6`, `FM-8`…`FM-14`; variants `fedsNeedOneMore`, `protectionConsumedOnUse` | 8 roles, team identities, arrests, bomb chains (`ChainNext`), threats, the Protect REACTION, deferred cleanup |
 | M10 | Casino Heist (`heist`) | 5–7; 7×7 | RULES §7 | `HX-1`…`HX-12`; variants `officerCount`, `hiddenThiefRoles`, `shareIdentityUpdates`, `stunBlocksLineShift` | vault/theft-token state, overt/covert cadence, tiered role deck, Security Chief |
@@ -499,3 +509,6 @@ The owner wants to see which version is deployed, and versions tagged on GitHub.
 | 2026-12-02 | Spy Ring agencies are shown by colour plus a code name (Black Orchid, Grey Fedora, Silver Key, Red Ledger) |
 | 2026-12-02 | An interrogation shows on the TV as the outlined 3×3 area plus "Hand up" by each name, for a few seconds; the case log keeps it |
 | 2026-12-02 | Private notes on suspects: not now; later, for every mode |
+| 2026-12-02 | The Hit List ships as one PR (engine, server and screens), then `v0.3.0` |
+| 2026-12-02 | The Hit List on the TV: a red crosshair on the target's tile, and a list strip beside the board (face-down cards with a count, crossed-off names) |
+| 2026-12-02 | When the Hitman kills the Sleuth's identity, it is announced in public; the Sleuth then picks a new one from their hand |
