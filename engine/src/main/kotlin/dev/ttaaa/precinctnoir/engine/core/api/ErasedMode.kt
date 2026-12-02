@@ -36,6 +36,10 @@ interface AnyMode {
     val players: IntRange
     val configSpec: ConfigSpec
 
+    fun allowsPlayers(players: Int, config: JsonObject): Boolean
+
+    fun tableConfig(tableKey: Long): JsonObject
+
     /** Throws [IllegalArgumentException] for a bad player count or config. */
     fun setup(players: Int, config: JsonObject, seed: Long): AnyResult.Accepted
 
@@ -65,6 +69,10 @@ class ErasedMode<M : Any, St : Any, E : Any, V : Any>(private val mode: GameMode
     override val schemaVersion: Int get() = mode.schemaVersion
     override val players: IntRange get() = mode.players
     override val configSpec: ConfigSpec get() = mode.configSpec
+
+    override fun allowsPlayers(players: Int, config: JsonObject): Boolean = mode.allowsPlayers(players, config)
+
+    override fun tableConfig(tableKey: Long): JsonObject = mode.tableConfig(tableKey)
 
     override fun setup(players: Int, config: JsonObject, seed: Long): AnyResult.Accepted =
         accepted(mode.setup(players, config, seed))

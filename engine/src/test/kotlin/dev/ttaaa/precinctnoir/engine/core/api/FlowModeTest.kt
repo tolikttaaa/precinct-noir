@@ -153,6 +153,6 @@ class FlowModeTest : FunSpec({
     test("the registry finds modes by id") {
         ModeRegistry.byId("killer_inspector")!!.players shouldBe 2..2
         ModeRegistry.byId("nope").shouldBeNull()
-        ModeRegistry.modes.map { it.id } shouldBe listOf("killer_inspector")
+        ModeRegistry.modes.map { it.id } shouldBe listOf("killer_inspector", "spy_games")
     }
 })

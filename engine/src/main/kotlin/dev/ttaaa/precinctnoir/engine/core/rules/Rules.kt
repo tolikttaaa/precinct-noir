@@ -50,4 +50,10 @@ object Queries {
         val around = board.neighbors(suspect).toSet()
         return identities.filter { (_, id) -> id != null && id in around }.map { it.first }.sortedBy(Seat::index)
     }
+
+    /** Seats whose identity is in `N[suspect]`: next to it, or it (Spy Ring's interrogation), in seat order. */
+    fun seatsAround(board: Board, identities: List<Pair<Seat, SuspectId>>, suspect: SuspectId): List<Seat> {
+        val around = board.closedNeighbors(suspect).toSet()
+        return identities.filter { (_, id) -> id in around }.map { it.first }.sortedBy(Seat::index)
+    }
 }

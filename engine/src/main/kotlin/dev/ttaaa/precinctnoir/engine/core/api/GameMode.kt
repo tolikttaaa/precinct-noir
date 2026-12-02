@@ -86,6 +86,15 @@ interface GameMode<M : Any, St : Any, E : Any, V : Any> {
 
     val players: IntRange
 
+    /** Whether [players] can play with this lobby [config]; some counts in [players] need a variant (Spy Ring's 7). */
+    fun allowsPlayers(players: Int, config: JsonObject): Boolean = players in this.players
+
+    /**
+     * Server-set config derived from the table (the room), merged under the lobby config, so a room keeps things
+     * like its agencies from game to game. [tableKey] is the same for every game in one room.
+     */
+    fun tableConfig(tableKey: Long): JsonObject = JsonObject(emptyMap())
+
     /** Lobby switches. The config object may also carry server-set keys that aren't listed here. */
     val configSpec: ConfigSpec
 
