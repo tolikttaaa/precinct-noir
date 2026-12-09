@@ -33,6 +33,8 @@ interface Props {
   readonly lastShift?: ShiftRecord
   /** Row and column numbers on the edges (TV), so the case log's "row 3" can be found. */
   readonly labels?: boolean
+  /** Who is hiding as which suspect: a name tag on the card. Only an observer's board has them. */
+  readonly tags?: ReadonlyMap<number, string>
 }
 
 const GLIDE_MS = 420
@@ -57,6 +59,7 @@ export function Board(props: Props) {
     shift,
     lastShift,
     labels,
+    tags,
   } = props
   const { t } = useTranslation()
   const nodes = useRef(new Map<number, HTMLElement>())
@@ -109,6 +112,7 @@ export function Board(props: Props) {
         evidence={evidence?.has(tile.id)}
         onPick={onTile && lit?.has(tile.id) ? () => onTile(tile.id) : undefined}
       />
+      {tags?.has(tile.id) && <span className="board__tag">{tags.get(tile.id)}</span>}
     </div>
   ))
 

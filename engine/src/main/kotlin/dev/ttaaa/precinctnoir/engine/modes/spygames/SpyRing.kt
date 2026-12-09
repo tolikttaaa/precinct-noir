@@ -207,6 +207,7 @@ object SpyRing : FlowMode<SpyRingModel, SpyRingStep, SpyRingEvent, SpyRingView>(
             outcome = state.outcome,
             me = mine?.let { me(m, it) },
             reveal = state.outcome?.let { SpyReveal(m.identities) },
+            xray = if (viewer == Viewer.Observer) SpyXray(m.identities, m.deck.cards) else null,
         )
     }
 

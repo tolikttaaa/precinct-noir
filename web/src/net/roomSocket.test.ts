@@ -157,6 +157,7 @@ describe('RoomSocket', () => {
     [4001, 'bad_token'],
     [4003, 'kicked'],
     [4004, 'room_closed'],
+    [4006, 'observers_off'],
   ] as const)('stops for good after close code %i (%s)', (code, ending) => {
     vi.useFakeTimers()
     const { socket, ws } = connect()

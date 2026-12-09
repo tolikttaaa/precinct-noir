@@ -7,7 +7,18 @@ import { HitCaseLog, HitListStrip, HitOutcome, HitSeats } from './parts'
 import { hitPromptText } from './text'
 
 /** The board screen during The Hit List: the city with the target stamped, the list, and the case log. */
-export function HitTv({ room, hit, status }: { room: RoomView; hit: HitGame; status?: string }) {
+export function HitTv({
+  room,
+  hit,
+  status,
+  tags,
+}: {
+  room: RoomView
+  hit: HitGame
+  status?: string
+  /** The observer's name tags (see Board). */
+  tags?: ReadonlyMap<number, string>
+}) {
   const { t, i18n } = useTranslation()
   const { view, events } = hit
   return (
@@ -19,6 +30,7 @@ export function HitTv({ room, hit, status }: { room: RoomView; hit: HitGame; sta
           cols={view.board.cols}
           tiles={view.board.tiles}
           lastShift={view.lastShift}
+          tags={tags}
           target={view.outcome ? undefined : view.target}
           labels
         />

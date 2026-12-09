@@ -9,6 +9,7 @@ import dev.ttaaa.precinctnoir.server.protocol.ClientMessage
 import dev.ttaaa.precinctnoir.server.protocol.CloseReason
 import dev.ttaaa.precinctnoir.server.protocol.CreateRoomResponse
 import dev.ttaaa.precinctnoir.server.protocol.JoinResponse
+import dev.ttaaa.precinctnoir.server.protocol.ObserveResponse
 import dev.ttaaa.precinctnoir.server.protocol.ModeInfo
 import dev.ttaaa.precinctnoir.server.protocol.ProtocolJson
 import dev.ttaaa.precinctnoir.server.protocol.Role
@@ -118,6 +119,24 @@ class PlatformIT {
         assertThat(error(post("/api/rooms/ZZZZ/players", """{"name":"Bo"}"""))).isEqualTo(404 to "room_not_found")
         assertThat(error(get("/api/rooms/nope"))).isEqualTo(404 to "room_not_found")
         assertThat(error(post("/api/rooms", """{"turnstileToken":"${TurnstileStub.PASS}","mode":"chess"}"""))).isEqualTo(422 to "unknown_mode")
+        assertThat(error(post("/api/rooms/$code/observers", ""))).isEqualTo(403 to "observers_off")
+        assertThat(error(post("/api/rooms/ZZZZ/observers", ""))).isEqualTo(404 to "room_not_found")
+    }
+
+    @Test
+    fun `once the VIP allows observers, one joins over HTTP and watches over the socket`() {
+        val code = createRoom().code
+        val vip = Client(port).apply { send(ClientMessage.Hello(code, join(code, "Ann").playerToken)) }
+        vip.await<ServerMessage.Welcome>()
+        vip.send(ClientMessage.SetObservers(1, true))
+        assertThat(vip.await<ServerMessage.Ack>()).isEqualTo(ServerMessage.Ack(1))
+        val res = post("/api/rooms/$code/observers", "")
+        assertThat(res.statusCode()).isEqualTo(201)
+        val token = ProtocolJson.decodeFromString(ObserveResponse.serializer(), res.body()).observerToken
+        val eye = Client(port).apply { send(ClientMessage.Hello(code, token)) }
+        assertThat(eye.await<ServerMessage.Welcome>().you).isEqualTo(You(Role.OBSERVER))
+        assertThat(generateSequence { vip.await<ServerMessage.Room>().room }.first { it.watching > 0 }.watching).isEqualTo(1)
+        listOf(vip, eye).forEach(Client::close)
     }
 
     @Test

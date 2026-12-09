@@ -177,6 +177,7 @@ object ShadowDuel : FlowMode<ShadowDuelModel, ShadowDuelStep, ShadowDuelEvent, S
             outcome = state.outcome,
             me = mine?.let { MeView(it, m.roleOf(it), m.secret(it).identity, m.secret(it).hand) },
             reveal = state.outcome?.let { reveal(m) },
+            xray = if (viewer == Viewer.Observer) DuelXray(reveal(m).seats, m.deck.cards) else null,
         )
     }
 

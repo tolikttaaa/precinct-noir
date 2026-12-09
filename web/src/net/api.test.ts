@@ -10,6 +10,7 @@ describe('api', () => {
       'GET /api/rooms/BKTR': () => json(200, { code: 'BKTR' }),
       'POST /api/rooms': () => json(201, { code: 'BKTR', hostToken: 'h' }),
       'POST /api/rooms/BKTR/players': () => json(201, { playerId: 1, playerToken: 'p' }),
+      'POST /api/rooms/BKTR/observers': () => json(201, { observerToken: 'o' }),
     })
     expect(await api.config()).toEqual({ turnstileSiteKey: 'site' })
     expect(await api.modes()).toEqual([])
@@ -20,6 +21,7 @@ describe('api', () => {
     expect(join.body).toBe('{"name":"Ann"}')
     expect(join.headers).toEqual({ 'Content-Type': 'application/json' })
     expect(fetchMock.mock.calls[3][1]!.body).toBe('{"turnstileToken":"tok"}')
+    expect(await api.observe('BKTR')).toEqual({ observerToken: 'o' })
   })
 
   it('turns refusals into errors with the server code and any wait', async () => {

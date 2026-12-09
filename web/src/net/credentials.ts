@@ -1,5 +1,5 @@
-/** Which screen a device is in a room as: the TV, or a player's phone. One browser can be both. */
-export type Role = 'host' | 'player'
+/** Which screen a device is in a room as: the TV, a player's phone, or an observer. One browser can be all three. */
+export type Role = 'host' | 'player' | 'observer'
 
 /** What a device needs to get back into a room: its token, and the last command number it used. */
 export interface Credentials {

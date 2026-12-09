@@ -8,6 +8,7 @@ import dev.ttaaa.precinctnoir.server.protocol.CreateRoomResponse
 import dev.ttaaa.precinctnoir.server.protocol.JoinRequest
 import dev.ttaaa.precinctnoir.server.protocol.JoinResponse
 import dev.ttaaa.precinctnoir.server.protocol.ModeInfo
+import dev.ttaaa.precinctnoir.server.protocol.ObserveResponse
 import dev.ttaaa.precinctnoir.server.protocol.ProtocolJson
 import dev.ttaaa.precinctnoir.server.protocol.RoomSummary
 import dev.ttaaa.precinctnoir.server.room.ApiException
@@ -59,6 +60,12 @@ class RoomController(private val rooms: RoomService, private val humans: HumanCh
         val joined = rooms.join(code, request.name)
         return json(CREATED, JoinResponse.serializer(), JoinResponse(joined.playerId, joined.playerToken))
     }
+
+    /** Observers send no body: they have no name, and the room must allow them. */
+    @Guarded(Guard.JOIN_ROOM)
+    @PostMapping("/rooms/{code}/observers")
+    fun observe(@PathVariable code: String): ResponseEntity<String> =
+        json(CREATED, ObserveResponse.serializer(), ObserveResponse(rooms.observe(code)))
 
     @Guarded(Guard.LOOKUP_ROOM)
     @GetMapping("/rooms/{code}")

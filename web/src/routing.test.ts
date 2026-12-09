@@ -7,7 +7,17 @@ describe('routing', () => {
     expect(parseRoute('/')).toEqual({ page: 'home' })
     expect(parseRoute('/bktr')).toEqual({ page: 'player', code: 'BKTR' })
     expect(parseRoute('/tv/BKTR/')).toEqual({ page: 'tv', code: 'BKTR' })
-    for (const path of ['/ABCD', '/tv', '/tv/AB', '/x/BKTR', '/BKTR/extra', '/tv/BKTR/x']) {
+    expect(parseRoute('/watch/bktr')).toEqual({ page: 'observer', code: 'BKTR' })
+    for (const path of [
+      '/ABCD',
+      '/tv',
+      '/tv/AB',
+      '/x/BKTR',
+      '/BKTR/extra',
+      '/tv/BKTR/x',
+      '/watch',
+      '/watch/AB',
+    ]) {
       expect(parseRoute(path)).toEqual({ page: 'missing' })
     }
   })
