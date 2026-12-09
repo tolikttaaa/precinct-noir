@@ -48,6 +48,13 @@ describe('Masthead', () => {
     expect(screen.getByRole('slider', { name: 'Эффекты' })).toBeInTheDocument()
   })
 
+  it('says when observers are watching, and stays quiet when nobody is', () => {
+    const { rerender } = render(<Masthead code="BKTR" watching={0} />)
+    expect(screen.queryByText(/observer/)).toBeNull()
+    rerender(<Masthead code="BKTR" watching={3} />)
+    expect(screen.getByText('3 observers watching')).toBeInTheDocument()
+  })
+
   it('can leave out the name, and adds the music where it plays', () => {
     render(<Masthead named={false} music />)
     expect(screen.queryByRole('link')).toBeNull()
@@ -172,6 +179,30 @@ describe('RoomRules', () => {
     expect(send).toHaveBeenCalledWith({ t: 'set_config', config: { rounds: 3 } })
   })
 
+  it('lets the VIP let observers in, and then says where they go', () => {
+    const send = vi.fn()
+    const { rerender } = render(
+      <RoomRules room={roomView()} modes={[shadowDuel]} editable send={send} />,
+    )
+    const observers = screen.getByRole('switch', { name: 'Let observers watch' })
+    expect(observers).not.toBeChecked()
+    expect(screen.queryByText(/Observers open/)).toBeNull()
+    fireEvent.click(observers)
+    expect(send).toHaveBeenCalledWith({ t: 'set_observers', allowed: true })
+    rerender(
+      <RoomRules
+        room={roomView({ observersAllowed: true })}
+        modes={[shadowDuel]}
+        editable
+        send={send}
+      />,
+    )
+    expect(screen.getByRole('switch', { name: 'Let observers watch' })).toBeChecked()
+    expect(
+      screen.getByText(new RegExp(`Observers open ${window.location.host}/watch/BKTR`)),
+    ).toBeInTheDocument()
+  })
+
   it('shows the rules read-only to everyone else, and copes with an unknown mode', () => {
     render(
       <RoomRules
@@ -182,7 +213,10 @@ describe('RoomRules', () => {
       />,
     )
     expect(screen.getByRole('combobox', { name: 'Game' })).toBeDisabled()
-    expect(screen.queryByRole('switch')).toBeNull()
+    expect(screen.getAllByRole('switch')).toEqual([
+      screen.getByRole('switch', { name: 'Let observers watch' }),
+    ])
+    expect(screen.getByRole('switch', { name: 'Let observers watch' })).toBeDisabled()
     expect(screen.getByRole('radio', { name: 'Off' })).toBeDisabled()
   })
 })

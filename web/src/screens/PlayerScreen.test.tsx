@@ -136,7 +136,8 @@ describe('in the room', () => {
   it('shows everyone else whom they are waiting for, and lets them leave', async () => {
     const ws = await enter(roomView({ vip: 2, members: [member(2, 'Bob'), member(1, 'Ann')] }))
     expect(screen.getByText('Waiting for Bob to start the game')).toBeInTheDocument()
-    expect(screen.getByRole('switch')).toBeDisabled()
+    expect(screen.getByRole('switch', { name: 'Clues from the dead' })).toBeDisabled()
+    expect(screen.getByRole('switch', { name: 'Let observers watch' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Leave room' }))
     fireEvent.click(screen.getByRole('button', { name: 'Tap again to leave' }))
     expect(ws.commands()).toEqual([{ t: 'leave', clientSeq: 1 }])
@@ -164,6 +165,18 @@ describe('in the room', () => {
     expect(screen.getByText('Time’s up for this turn.')).toBeInTheDocument()
     expect(screen.getByText('You’re watching this round.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'End game' })).toBeNull()
+  })
+
+  it('shows everyone that observers are watching, and lets the VIP send them away mid-game', async () => {
+    const ws = await enter()
+    const room = roomView({ status: 'in_game', round: 1, seats: [1, 2] })
+    push(ws, { t: 'room', room })
+    expect(screen.queryByRole('button', { name: 'Send observers away' })).toBeNull()
+    push(ws, { t: 'room', room: { ...room, observersAllowed: true, watching: 1 } })
+    expect(screen.getByText('1 observer watching')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Send observers away' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tap again to close their view' }))
+    expect(ws.commands()).toEqual([{ t: 'set_observers', clientSeq: 1, allowed: false }])
   })
 
   it('shows how a game ended and lets the VIP play again', async () => {

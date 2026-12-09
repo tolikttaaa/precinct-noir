@@ -42,6 +42,8 @@ const KNOWN_ERRORS = new Set([
   'name_taken',
   'invalid_name',
   'unknown_mode',
+  'observers_off',
+  'observers_full',
 ])
 
 /** What to tell a person about a failed request. */

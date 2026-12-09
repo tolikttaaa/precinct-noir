@@ -31,6 +31,8 @@ export function roomView(patch: Partial<RoomView> = {}): RoomView {
     mode: 'killer_inspector',
     config: { interrogateDeadOnBoard: true },
     seats: [],
+    observersAllowed: false,
+    watching: 0,
     ...patch,
   }
 }

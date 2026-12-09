@@ -195,6 +195,13 @@ function PlayerRoom({
           onConfirm={() => send({ t: 'end_game' })}
         />
       )}
+      {room.status !== 'lobby' && isVip && room.observersAllowed && (
+        <ConfirmButton
+          label={t('game.sendObserversAway')}
+          confirmLabel={t('game.sendObserversConfirm')}
+          onConfirm={() => send({ t: 'set_observers', allowed: false })}
+        />
+      )}
       {room.status === 'finished' &&
         (isVip ? (
           <button type="button" className="button" onClick={() => send({ t: 'play_again' })}>
@@ -254,7 +261,7 @@ function PlayerRoom({
 
   return (
     <div className="screen screen--phone">
-      <Masthead code={code} />
+      <Masthead code={code} watching={room.watching} />
       <ConnectionNotice connection={state.connection} />
       {duel ? (
         <DuelPhone
