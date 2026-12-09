@@ -20,6 +20,7 @@ export type ClientMessageRoomCommand =
   | ClientMessagePlayAgain
   | ClientMessageSetConfig
   | ClientMessageSetMode
+  | ClientMessageSetObservers
   | ClientMessageSetTimer
   | ClientMessageShowGuide
   | ClientMessageStart
@@ -153,6 +154,12 @@ export interface ClientMessageSetMode {
   mode: string
 }
 
+export interface ClientMessageSetObservers {
+  t: 'set_observers'
+  clientSeq: number
+  allowed: boolean
+}
+
 export interface ClientMessageSetTimer {
   t: 'set_timer'
   clientSeq: number
@@ -191,7 +198,7 @@ export interface ServerMessageClosing {
   reason: CloseReason
 }
 
-export type CloseReason = 'bad_token' | 'auth_timeout' | 'kicked' | 'room_closed' | 'hello_required' | 'left' | 'restarting'
+export type CloseReason = 'bad_token' | 'auth_timeout' | 'kicked' | 'room_closed' | 'hello_required' | 'observers_off' | 'left' | 'restarting'
 
 export interface ServerMessageError {
   t: 'error'
@@ -210,6 +217,8 @@ export interface ServerMessageEvents {
 export interface EventView {
   seq: number
   event: unknown
+  to?: number
+  team?: number
 }
 
 export interface ServerMessageGame {
@@ -341,6 +350,8 @@ export interface RoomView {
   seats: number[]
   lastResult?: RoundResult
   guide?: number
+  observersAllowed: boolean
+  watching: number
 }
 
 export type RoomStatus = 'lobby' | 'in_game' | 'finished'
@@ -377,7 +388,7 @@ export interface You {
   playerId?: number
 }
 
-export type Role = 'host' | 'player'
+export type Role = 'host' | 'player' | 'observer'
 
 export interface CreateRoomRequest {
   turnstileToken: string
@@ -396,6 +407,10 @@ export interface JoinRequest {
 export interface JoinResponse {
   playerId: number
   playerToken: string
+}
+
+export interface ObserveResponse {
+  observerToken: string
 }
 
 export interface RoomSummary {
@@ -460,6 +475,7 @@ export interface ShadowDuelView {
   outcome?: Outcome
   me?: MeView
   reveal?: Reveal
+  xray?: DuelXray
 }
 
 export interface BoardView {
@@ -521,6 +537,11 @@ export interface SeatReveal {
   role: ShadowDuelRole
   identity?: SuspectId
   hand: SuspectId[]
+}
+
+export interface DuelXray {
+  seats: SeatReveal[]
+  deck: SuspectId[]
 }
 
 export type ShadowDuelEvent =
@@ -642,6 +663,7 @@ export interface SpyRingView {
   outcome?: Outcome
   me?: SpyMeView
   reveal?: SpyReveal
+  xray?: SpyXray
 }
 
 export interface SpySideView {
@@ -663,6 +685,11 @@ export interface SpyPartnerView {
 
 export interface SpyReveal {
   identities: SuspectId[]
+}
+
+export interface SpyXray {
+  identities: SuspectId[]
+  deck: SuspectId[]
 }
 
 export type SpyRingEvent =
@@ -767,6 +794,7 @@ export interface HitListView {
   outcome?: Outcome
   me?: HitMeView
   reveal?: HitReveal
+  xray?: HitXray
 }
 
 export interface HitSeatView {
@@ -794,6 +822,12 @@ export interface HitSeatReveal {
   role: HitListRole
   identity?: SuspectId
   hand: SuspectId[]
+}
+
+export interface HitXray {
+  seats: HitSeatReveal[]
+  hitList: SuspectId[]
+  deck: SuspectId[]
 }
 
 export type HitListEvent =

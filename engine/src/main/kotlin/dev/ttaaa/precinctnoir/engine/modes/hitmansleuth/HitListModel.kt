@@ -195,9 +195,13 @@ data class HitSeatReveal(val seat: Seat, val role: HitListRole, val identity: Su
 @Serializable
 data class HitReveal(val seats: List<HitSeatReveal>, val hitList: List<SuspectId>)
 
+/** What only an observer sees, all game long: the same as the final reveal, plus the deck from the top card down. */
+@Serializable
+data class HitXray(val seats: List<HitSeatReveal>, val hitList: List<SuspectId>, val deck: List<SuspectId>)
+
 /**
  * One viewer's projection. The deck order and RNG state are never included, and the face-down list only
- * for the Hitman with `hitListVisibleToHitman`.
+ * for the Hitman with `hitListVisibleToHitman`. An observer's [xray] has all of it.
  *
  * @property listCount face-down list cards still to come.
  */
@@ -220,4 +224,5 @@ data class HitListView(
     val outcome: Outcome?,
     val me: HitMeView?,
     val reveal: HitReveal?,
+    val xray: HitXray? = null,
 )

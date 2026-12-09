@@ -4,6 +4,8 @@ import dev.ttaaa.precinctnoir.engine.core.api.AnyMode
 import dev.ttaaa.precinctnoir.engine.core.api.AnyResult
 import dev.ttaaa.precinctnoir.engine.core.api.ErasedMode
 import dev.ttaaa.precinctnoir.engine.core.api.Rejection
+import dev.ttaaa.precinctnoir.engine.core.events.Audience
+import dev.ttaaa.precinctnoir.engine.core.ids.Seat
 import dev.ttaaa.precinctnoir.engine.core.legal.SimpleChoice
 import dev.ttaaa.precinctnoir.engine.core.rng.Rng
 import dev.ttaaa.precinctnoir.engine.modes.killerinspector.ShadowDuel
@@ -20,6 +22,7 @@ import dev.ttaaa.precinctnoir.server.protocol.ClientMessage.Leave
 import dev.ttaaa.precinctnoir.server.protocol.ClientMessage.PlayAgain
 import dev.ttaaa.precinctnoir.server.protocol.ClientMessage.SetConfig
 import dev.ttaaa.precinctnoir.server.protocol.ClientMessage.SetMode
+import dev.ttaaa.precinctnoir.server.protocol.ClientMessage.SetObservers
 import dev.ttaaa.precinctnoir.server.protocol.ClientMessage.SetTimer
 import dev.ttaaa.precinctnoir.server.protocol.ClientMessage.ShowGuide
 import dev.ttaaa.precinctnoir.server.protocol.ClientMessage.Start
@@ -658,6 +661,95 @@ class RoomServiceTest {
     @Test
     fun `engine rejections map one to one onto refusals`() {
         assertThat(Rejection.entries.map(Refusal::of).map { it.name }).isEqualTo(Rejection.entries.map { it.name })
+    }
+
+    // --- Observers ---
+
+    @Test
+    fun `observers need the VIP's switch, and a room takes at most eight`() {
+        val t = Table()
+        assertApi(403, "observers_off") { t.rooms.observe(t.code) }
+        assertThat(t.send(t.player(2)) { SetObservers(it, true) }).isEqualTo(t.refused(Refusal.NOT_VIP))
+        assertThat(t.send(t.vip) { SetObservers(it, true) }).isEqualTo(t.ack())
+        assertThat(t.room().observersAllowed).isTrue()
+        repeat(RoomService.MAX_WATCHERS) { t.rooms.observe(t.code) }
+        assertApi(409, "observers_full") { t.rooms.observe(t.code) }
+        assertApi(404, "room_not_found") { t.rooms.observe("ZZZZ") }
+        assertThat(repo.rooms.getValue(t.code).room.watchers).hasSize(RoomService.MAX_WATCHERS)
+    }
+
+    @Test
+    fun `an observer is counted on every screen, sees every secret and every private event with its seat, and sends nothing`() {
+        val t = Table()
+        t.send(t.vip) { SetObservers(it, true) }
+        val eye = t.connect(t.rooms.observe(t.code))
+        assertThat(eye.all<ServerMessage.Welcome>().single().you).isEqualTo(You(Role.OBSERVER))
+        assertThat(t.room().watching).isEqualTo(1)
+        assertThat(t.room(t.player(2)).watching).isEqualTo(1)
+        assertThat(t.start()).isEqualTo(t.ack())
+
+        val game = t.game(eye)
+        assertThat(game.seat).isNull()
+        assertThat(game.legal).isEmpty()
+        assertThat(game.view.jsonObject["xray"]!!.jsonObject["seats"]).isNotNull()
+        assertThat(t.game(t.tv).view.jsonObject["xray"]).isNull()
+        assertThat(t.game(t.player(1)).view.jsonObject["xray"]).isNull()
+
+        val private = t.events(eye).filter { it.to != null }
+        assertThat(private).isNotEmpty()
+        assertThat(t.events(eye).size).isGreaterThan(t.events(t.tv).size)
+        assertThat(t.events(t.tv).map { it.to }).containsOnlyNulls()
+        assertThat(t.events(t.player(1)).map { it.to }).containsOnlyNulls()
+
+        assertThat(t.send(eye) { Start(it) }).isEqualTo(t.refused(Refusal.NOT_A_PLAYER))
+        assertThat(t.send(eye) { Leave(it) }).isEqualTo(t.refused(Refusal.NOT_A_PLAYER))
+        t.rooms.detach(eye)
+        assertThat(t.room().watching).isEqualTo(0)
+    }
+
+    @Test
+    fun `an observer who reconnects gets the whole case log again, tags included`() {
+        val t = Table()
+        t.send(t.vip) { SetObservers(it, true) }
+        val token = t.rooms.observe(t.code)
+        t.start()
+        t.playToEnd()
+        val late = t.connect(token)
+        val replayed = late.all<ServerMessage.Events>().single()
+        assertThat(replayed.replay).isTrue()
+        assertThat(replayed.events.map { it.seq }).isEqualTo(repo.events.getValue(t.code).map { it.seq })
+        assertThat(replayed.events.any { it.to != null }).isTrue()
+    }
+
+    @Test
+    fun `turning observers off mid-game sends them away and forgets their tokens`() {
+        val t = Table()
+        t.send(t.vip) { SetObservers(it, true) }
+        val token = t.rooms.observe(t.code)
+        val eye = t.connect(token)
+        t.start()
+        assertThat(t.send(t.vip) { SetObservers(it, false) }).isEqualTo(t.ack())
+        assertThat(eye.closedWith).isEqualTo(CloseReason.OBSERVERS_OFF)
+        assertThat(t.room().watching).isEqualTo(0)
+        assertThat(t.room().observersAllowed).isFalse()
+        assertThat(repo.rooms.getValue(t.code).room.watchers).isEmpty()
+        val again = t.connect(token)
+        assertThat(again.closedWith).isEqualTo(CloseReason.BAD_TOKEN)
+        assertApi(403, "observers_off") { t.rooms.observe(t.code) }
+        // Switching it on again keeps the observers already there.
+        t.send(t.vip) { SetObservers(it, true) }
+        val other = t.connect(t.rooms.observe(t.code))
+        t.send(t.vip) { SetObservers(it, true) }
+        assertThat(other.closedWith).isNull()
+        assertThat(repo.rooms.getValue(t.code).room.watchers).hasSize(1)
+    }
+
+    @Test
+    fun `an observer's events say who they were for`() {
+        val json = JsonPrimitive("x")
+        assertThat(RoomService.tagged(StoredEvent(1, Audience.Public, json))).isEqualTo(EventView(1, json))
+        assertThat(RoomService.tagged(StoredEvent(2, Audience.ToPlayer(Seat(1)), json))).isEqualTo(EventView(2, json, to = 1))
+        assertThat(RoomService.tagged(StoredEvent(3, Audience.ToTeam(2), json))).isEqualTo(EventView(3, json, team = 2))
     }
 
     /** Records the config each game was started with. */

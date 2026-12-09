@@ -196,6 +196,7 @@ object HitList : FlowMode<HitListModel, HitListStep, HitListEvent, HitListView>(
             outcome = state.outcome,
             me = mine?.let { HitMeView(it, m.roleOf(it), m.secret(it).identity, m.secret(it).hand) },
             reveal = state.outcome?.let { reveal(m) },
+            xray = if (viewer == Viewer.Observer) reveal(m).let { HitXray(it.seats, it.hitList, m.deck.cards) } else null,
         )
     }
 

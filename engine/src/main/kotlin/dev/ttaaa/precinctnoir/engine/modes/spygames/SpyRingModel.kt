@@ -169,7 +169,11 @@ data class SpyMeView(val seat: Seat, val side: Int, val identity: SuspectId, val
 @Serializable
 data class SpyReveal(val identities: List<SuspectId>)
 
-/** One viewer's projection. The deck order and RNG state are never included. */
+/** What only an observer sees, all game long: every spy's identity by seat and the deck from the top card down. */
+@Serializable
+data class SpyXray(val identities: List<SuspectId>, val deck: List<SuspectId>)
+
+/** One viewer's projection. The deck order and RNG state are never included, except in an observer's [xray]. */
 @Serializable
 data class SpyRingView(
     val board: BoardView,
@@ -186,4 +190,5 @@ data class SpyRingView(
     val outcome: Outcome?,
     val me: SpyMeView?,
     val reveal: SpyReveal?,
+    val xray: SpyXray? = null,
 )

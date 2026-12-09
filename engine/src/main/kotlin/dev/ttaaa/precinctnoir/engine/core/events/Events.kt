@@ -20,12 +20,13 @@ sealed interface Audience {
     @SerialName("team")
     data class ToTeam(val team: Int) : Audience
 
-    /** Spectators see public events only. [teamOf] maps a seat to its team, if the mode has teams. */
-    fun visibleTo(viewer: Viewer, teamOf: (Seat) -> Int?): Boolean = when (this) {
-        Public -> true
-        is ToPlayer -> viewer is Viewer.Player && viewer.seat == seat
-        is ToTeam -> viewer is Viewer.Player && teamOf(viewer.seat) == team
-    }
+    /** Spectators see public events only; observers see them all. [teamOf] maps a seat to its team, if the mode has teams. */
+    fun visibleTo(viewer: Viewer, teamOf: (Seat) -> Int?): Boolean = viewer == Viewer.Observer ||
+        when (this) {
+            Public -> true
+            is ToPlayer -> viewer is Viewer.Player && viewer.seat == seat
+            is ToTeam -> viewer is Viewer.Player && teamOf(viewer.seat) == team
+        }
 }
 
 /** The [n]th event produced by command number [actionSeq] (0 = setup). */
