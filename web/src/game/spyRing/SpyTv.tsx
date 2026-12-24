@@ -58,8 +58,13 @@ export function SpyTv({
           labels
         />
       </section>
-      <TvSide code={room.code} slot={side}>
-        <SpySides room={room} view={view} hands={showing ? new Set(asked.hands) : undefined} />
+      <TvSide
+        code={room.code}
+        slot={side}
+        stickers={
+          <SpySides room={room} view={view} hands={showing ? new Set(asked.hands) : undefined} />
+        }
+      >
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
         {view.outcome ? (
           <SpyOutcome room={room} view={view} />

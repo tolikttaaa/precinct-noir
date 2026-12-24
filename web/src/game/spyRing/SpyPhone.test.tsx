@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Opt, SpyMeView, SpyRingEvent, SpyRingView } from '../../protocol/generated'
 import { member, roomView, spyView } from '../../test/fixtures'
 import { SpyPhone } from './SpyPhone'
+import { logLine } from '../../test/queries'
 
 // Ann (seat 0) hides as Gloria (12, the middle of the board); Bob is seat 1, Cy seat 2, Di seat 3.
 const ann: SpyMeView = { seat: 0, side: 0, identity: 12, partners: [] }
@@ -216,7 +217,9 @@ describe('a spy’s phone the rest of the time', () => {
     expect(screen.getByText('You’re watching this round.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Your file: Hold to look' })).toBeNull()
     expect(screen.queryByText('What can I do now?')).toBeNull()
-    expect(screen.getByText('Bob tried to catch Duke. Nobody answered.')).toBeInTheDocument()
+    expect(
+      screen.getByText(logLine('Bob tried to catch Duke. Nobody answered.')),
+    ).toBeInTheDocument()
   })
 
   it('ends with the verdict at the top and the room’s buttons in the bar', () => {

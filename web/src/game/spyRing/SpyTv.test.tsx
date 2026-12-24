@@ -1,8 +1,9 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SpyRingEvent, SpyRingView } from '../../protocol/generated'
 import { member, roomView, spyView } from '../../test/fixtures'
 import { HANDS_MS, SpyTv } from './SpyTv'
+import { logLine } from '../../test/queries'
 
 const room = roomView({
   status: 'in_game',
@@ -55,7 +56,9 @@ describe('SpyTv', () => {
     expect(document.querySelectorAll('.spy-sides__stroke[data-done]')).toHaveLength(1)
     expect(screen.getByText('Ann').closest('li')).toHaveAttribute('data-moving')
     expect(screen.getByRole('status')).toHaveTextContent('Ann to move.')
-    expect(screen.getByText('Bob tried to catch Duke. Nobody answered.')).toBeInTheDocument()
+    expect(
+      screen.getByText(logLine('Bob tried to catch Duke. Nobody answered.')),
+    ).toBeInTheDocument()
     expect(screen.queryByText('You are Gloria.')).toBeNull()
     expect(screen.getByText('22 cards left in the deck')).toBeInTheDocument()
     expect(screen.getByText('Face up: Bruno')).toBeInTheDocument()
@@ -81,8 +84,16 @@ describe('SpyTv', () => {
     expect(area.style.gridRow).toBe('3 / 6')
     expect(area.style.gridColumn).toBe('3 / 6')
     expect(document.querySelectorAll('.board__cell[data-focus]')).toHaveLength(1)
-    expect(screen.getByText('Ann').closest('li')).toHaveAttribute('data-hand')
-    expect(screen.getByText('Di').closest('li')).toHaveTextContent('Hand up')
+    expect(
+      within(document.querySelector('.spy-sides') as HTMLElement)
+        .getByText('Ann')
+        .closest('li'),
+    ).toHaveAttribute('data-hand')
+    expect(
+      within(document.querySelector('.spy-sides') as HTMLElement)
+        .getByText('Di')
+        .closest('li'),
+    ).toHaveTextContent('Hand up')
     expect(screen.getByText('Bob').closest('li')).not.toHaveAttribute('data-hand')
     act(() => vi.advanceTimersByTime(HANDS_MS))
     expect(marked()).toHaveLength(0)

@@ -8,9 +8,10 @@ const SHEETS: readonly PlayerSheet[] = ['turn', 'case', 'more']
 /**
  * A player's game screen as a case folder. It has three typed sheets: the turn (the prompt, the player's
  * file and the actions), the case (the sides, the tally, the log) and more (what each action does, how
- * to play, the room buttons). The field (the board, or the cards to choose from) sits between the first
- * two. On a laptop the field fills the left and the folder stands on the right, one sheet open at a
- * time behind manila tabs. On a phone the tabs are hidden and every sheet shows, one under another.
+ * to play, the room buttons), and the field (the board, or the cards to choose from). On a laptop the
+ * field fills the left and the folder stands on the right, one sheet open at a time behind manila tabs.
+ * On a phone the field comes first, at the top, and the sheets follow it, one under another, with the
+ * tabs hidden.
  * A new decision turns the folder back to the turn sheet.
  */
 export function PlayerFolder({
@@ -71,8 +72,8 @@ export function PlayerFolder({
           </button>
         ))}
       </div>
-      {sheet('turn', 'duel-phone__top', turn)}
       <div className="duel-phone__field">{field}</div>
+      {sheet('turn', 'duel-phone__top', turn)}
       {sheet('case', 'duel-phone__rest', game)}
       {sheet('more', 'duel-phone__more', more)}
     </main>

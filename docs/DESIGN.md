@@ -360,17 +360,31 @@ file.
   - Two columns: on the left, the case file with the stamped code, QR and join address; on the right,
     the line-up and status.
   - Names are about 3.6vw tall.
+  - **During a game** (owner's request, 2026-12-25): the city on the left, and beside it a case folder
+    (`game/TvSide.tsx`) with one typed sheet of paper (turn, tally, prompt, case log, deck) and a
+    manila tab that only labels it, "Case BKTR". The players are sticky notes stuck down the folder's
+    left edge, each in the player's own colour (`game/seatColors.ts`, the same colour as their dots
+    and sticker on the watch page), a little askew. Whose turn it is: that note is bigger and glows
+    in its colour.
+- **The case folder's paper** (`.case-folder__sheet`): off-white typed paper with ink. The light
+  colours made for the dark slate are re-inked on it by swapping the light tokens inside the sheet.
+  In the case log every player's name is run over with a highlighter in their colour
+  (`game/Marked.tsx`); the words stay the same, so colour is never the only cue.
 - **Phone** (`/CODE`, priority):
   - One column, max 40rem.
   - The main action (Start, Play again, End game) sits in a sticky bar in the thumb zone, with Leave
     under it.
   - Touch targets are at least 44px.
+  - **During a game** (`game/PlayerFolder.tsx`): the field (the board, or the cards to choose from)
+    comes first, at the top, so the board fits on the first screen. Then the folder's typed sheets, one
+    under another, each with its own manila tab: **Turn** (prompt, the player's file, the action tabs),
+    **The case** (sides or players as sticky notes, the tally, the hit list, the case log) and **More**
+    (what each action does, How to play, the room buttons).
 - **Laptop** (a player's screen at least 1024px wide, in landscape):
-  - The game is one screen with nothing to scroll. The field (the board, or the cards to choose from)
-    fills the left at full height.
-  - On the right, in a column: the prompt, the player's file (always in view), the action tabs, the
-    confirm bar, then the tally, the case log, help and the room buttons. Only that last part scrolls,
-    if ever.
+  - The game is one screen with nothing to scroll. The field fills the left at full height.
+  - On the right, the same case folder with one sheet open at a time behind manila tabs (Turn, The
+    case, More), and the confirm bar under it. A new decision opens the Turn sheet. Only the open sheet
+    scrolls, if ever.
   - The lobby and the other pages keep the phone's column; the TV layout goes to one column under
     900px. The rest of remote-play polish stays for M11.
 

@@ -9,6 +9,18 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 ## Unreleased
 
+**Case folders everywhere:** the TV and the players' screens look like the watch page now.
+
+![The TV during a game: the city, and the case folder beside it with the players as sticky notes](docs/changelog/unreleased/tv-folder.jpg)
+
+- **On the TV,** beside the city stands a case folder with a typed sheet: the turn, the tally, the
+  prompt and the case log. The players are sticky notes on its edge, each in their own colour; whoever's
+  turn it is gets a bigger note that glows.
+- **In the case log,** every player's name is marked with a highlighter in their colour.
+- **On a laptop,** the board fills the left and the folder stands on the right with three tabs: Turn,
+  The case and More (help and the room buttons). A new turn opens Turn by itself.
+- **On a phone,** the board comes first, so it fits on the first screen; the sheets follow below it.
+
 **Observers, part two:** see the board through each player's eyes, and where everyone could be hiding.
 
 ![The watch page on a PC: the whole board, and the case folder beside it open on View](docs/changelog/unreleased/observer-folder.jpg)

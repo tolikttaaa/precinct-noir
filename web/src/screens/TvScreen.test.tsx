@@ -15,6 +15,7 @@ import {
   stubFetch,
 } from '../test/fixtures'
 import { TvScreen } from './TvScreen'
+import { logLine } from '../test/queries'
 
 const host = { role: 'host' } as const
 
@@ -89,7 +90,9 @@ describe('TvScreen', () => {
       },
     )
     expect(screen.getByRole('group', { name: 'The city' })).toBeInTheDocument()
-    expect(screen.getByText('Ann is the killer. Bob is the inspector.')).toBeInTheDocument()
+    expect(
+      screen.getByText(logLine('Ann is the killer. Bob is the inspector.')),
+    ).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Ann to move.')
 
     push(

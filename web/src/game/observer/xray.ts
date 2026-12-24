@@ -10,6 +10,7 @@ import type {
 import { seatName } from '../shadowDuel/moves'
 import { sideOf } from '../spyRing/spy'
 import { agencyName } from '../spyRing/text'
+import { seatColor } from '../seatColors'
 
 /** One player as only an observer sees them. */
 export interface XraySeat {
@@ -95,17 +96,7 @@ export function identityTags(xray: Xray): Map<number, string> {
 }
 
 /** One colour per seat, for the dots on the board and the key beside it. Told apart by name too, never by colour alone. */
-export const SEAT_COLORS = [
-  '#e5484d',
-  '#3e9bff',
-  '#f5c542',
-  '#46c27a',
-  '#c47cff',
-  '#ff8a3d',
-  '#2fd4d4',
-  '#ff6fb5',
-  '#a8b46a',
-] as const
+export { SEAT_COLORS } from '../seatColors'
 
 /** Where one hidden player could be, as the chosen eyes see it. */
 export interface Hunt {
@@ -136,7 +127,7 @@ export function hunts(xray: Xray, lens?: number): Hunt[] {
     result.push({
       seat: target.seat,
       name: target.name,
-      color: SEAT_COLORS[target.seat % SEAT_COLORS.length],
+      color: seatColor(target.seat),
       suspects: new Set(about.flatMap((h) => h.suspects)),
     })
   }

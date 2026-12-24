@@ -2001,10 +2001,10 @@ button.suspect-card:focus-visible {
   gap: 0.5rem;
 }
 
-/* The game is a case folder (game/PlayerFolder.tsx): the turn sheet (prompt, file, actions), the field
-   (the board, or the cards to choose from), the case sheet (sides, tally, log) and the help sheet. On a
-   phone they stand in one column in that order; the folder's tabs are hidden, and each sheet wears its
-   own manila tab with its name. */
+/* The game is a case folder (game/PlayerFolder.tsx): the field (the board, or the cards to choose from),
+   then the turn sheet (prompt, file, actions), the case sheet (sides, tally, log) and the more sheet. On
+   a phone they stand in one column in that order, the field at the top; the folder's tabs are hidden,
+   and each sheet wears its own manila tab with its name. */
 .duel-phone__field {
   display: contents;
 }
@@ -2669,7 +2669,9 @@ button.suspect-card:focus-visible {
    per spy or agency in Spy Ring (an agency's note in its colour, with its members on it). They sit a
    little askew, like notes stuck down by hand; the one whose turn it is lies straight, ringed in ink. */
 .case-folder__sheet .duel-seats,
-.case-folder__sheet .spy-sides {
+.case-folder__sheet .spy-sides,
+.case-folder__stickers .duel-seats,
+.case-folder__stickers .spy-sides {
   display: flex;
   flex-wrap: wrap;
   align-items: start;
@@ -2678,8 +2680,12 @@ button.suspect-card:focus-visible {
 }
 
 .case-folder__sheet .duel-seats__seat,
-.case-folder__sheet .spy-sides__side {
+.case-folder__sheet .spy-sides__side,
+.case-folder__stickers .duel-seats__seat,
+.case-folder__stickers .spy-sides__side {
   --note: #f3e48a;
+
+  color: var(--ribbon);
 
   min-width: 8rem;
   padding: 0.6rem 0.85rem 0.7rem;
@@ -2693,16 +2699,21 @@ button.suspect-card:focus-visible {
 }
 
 .case-folder__sheet .duel-seats__seat:nth-child(even),
-.case-folder__sheet .spy-sides__side:nth-child(even) {
+.case-folder__sheet .spy-sides__side:nth-child(even),
+.case-folder__stickers .duel-seats__seat:nth-child(even),
+.case-folder__stickers .spy-sides__side:nth-child(even) {
   transform: rotate(1.3deg);
 }
 
 .case-folder__sheet .duel-seats__seat:nth-child(3n),
-.case-folder__sheet .spy-sides__side:nth-child(3n) {
+.case-folder__sheet .spy-sides__side:nth-child(3n),
+.case-folder__stickers .duel-seats__seat:nth-child(3n),
+.case-folder__stickers .spy-sides__side:nth-child(3n) {
   transform: rotate(-0.5deg);
 }
 
-.case-folder__sheet .spy-sides[data-teams] .spy-sides__side {
+.case-folder__sheet .spy-sides[data-teams] .spy-sides__side,
+.case-folder__stickers .spy-sides[data-teams] .spy-sides__side {
   --note: var(--agency);
 
   padding-left: 0.85rem;
@@ -2710,16 +2721,25 @@ button.suspect-card:focus-visible {
 }
 
 .case-folder__sheet .duel-seats__seat[data-moving],
-.case-folder__sheet .spy-sides__side:has(.spy-sides__member[data-moving]) {
-  outline: 3px solid var(--brass-light);
-  outline-offset: 3px;
-  transform: none;
+.case-folder__sheet .spy-sides__side:has(.spy-sides__member[data-moving]),
+.case-folder__stickers .duel-seats__seat[data-moving],
+.case-folder__stickers .spy-sides__side:has(.spy-sides__member[data-moving]) {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--note) 85%, white),
+    0 0 14px 3px color-mix(in srgb, var(--note) 80%, white),
+    0 0 34px 8px color-mix(in srgb, var(--note) 45%, transparent),
+    2px 10px 16px -6px rgb(0 0 0 / 0.55);
+  transform: scale(1.12);
 }
 
+.case-folder__stickers .spy-sides__member,
 .case-folder__sheet .spy-sides__member {
   padding: 0.1rem 0;
 }
 
+.case-folder__stickers .spy-sides__member[data-moving],
 .case-folder__sheet .spy-sides__member[data-moving] {
   background: none;
 }
@@ -2749,7 +2769,7 @@ button.suspect-card:focus-visible {
   grid-column: 1;
   z-index: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: visible;
   margin-right: -0.9rem;
   padding: 0.6rem 0.2rem 0.6rem 0.4rem;
 }
@@ -2976,4 +2996,61 @@ button.suspect-card:focus-visible {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* On the TV the players' notes run down the folder's left edge, one under another, ink on paper. */
+.case-folder__stickers .duel-seats,
+.case-folder__stickers .spy-sides {
+  --fog: var(--ribbon);
+  --smoke-light: var(--ribbon-faint);
+  --brass-light: #7a4f12;
+  --evidence-blue-light: var(--evidence-blue);
+
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.9rem;
+  align-items: stretch;
+}
+
+.case-folder__stickers .duel-seats__seat,
+.case-folder__stickers .spy-sides__side {
+  width: clamp(8rem, 8.5vw, 11rem);
+  min-width: 0;
+}
+
+.case-folder__stickers .duel-seats__seat {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+}
+
+/* A player's name in the case log, run over with a highlighter in their colour. */
+.log-mark {
+  padding: 0 0.15em;
+  border-radius: 0.2em 0.35em 0.25em 0.4em;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--seat) 15%, transparent) 0%,
+    color-mix(in srgb, var(--seat) 55%, transparent) 6%,
+    color-mix(in srgb, var(--seat) 45%, transparent) 94%,
+    color-mix(in srgb, var(--seat) 10%, transparent) 100%
+  );
+  color: inherit;
+  box-decoration-break: clone;
+}
+
+.case-folder__stickers .spy-sides__stroke,
+.case-folder__sheet .spy-sides__stroke {
+  background: rgb(42 36 28 / 0.18);
+}
+
+.case-folder__stickers .spy-sides__stroke[data-done],
+.case-folder__sheet .spy-sides__stroke[data-done] {
+  background: var(--ribbon);
+}
+
+/* A role stamp on a coloured note is inked in the ribbon's colour, so it reads on every colour. */
+.case-folder__stickers .stamp,
+.case-folder__sheet .duel-seats .stamp {
+  color: var(--ribbon);
 }

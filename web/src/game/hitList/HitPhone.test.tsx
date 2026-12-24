@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { HitListEvent, HitListView, HitMeView, Opt } from '../../protocol/generated'
 import { hitView, member, roomView, tile } from '../../test/fixtures'
 import { HitPhone } from './HitPhone'
+import { logLine } from '../../test/queries'
 
 // Ann (seat 0) is the Hitman, hiding as Gloria (12, the middle); Bob (seat 1) is the Sleuth as Dorothy (6).
 const hitman: HitMeView = { seat: 0, role: 'hitman', identity: 12, hand: [] }
@@ -272,7 +273,7 @@ describe('the file and the rest of the screen', () => {
     phone(hitView(), [], [{ t: 'exposed', seat: 1, target: 7, correct: false }])
     expect(screen.getByText('You’re watching this round.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Your file: Hold to look' })).toBeNull()
-    expect(screen.getByText('Bob pointed at Duke: not the hitman.')).toBeInTheDocument()
+    expect(screen.getByText(logLine('Bob pointed at Duke: not the hitman.'))).toBeInTheDocument()
   })
 
   it('ends with the verdict at the top and the room’s buttons in the bar', () => {

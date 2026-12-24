@@ -1,7 +1,9 @@
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Stamp } from '../../components/Stamp'
 import type { RoomView, ShadowDuelEvent, ShadowDuelView } from '../../protocol/generated'
+import { seatColor } from '../seatColors'
+import { Marked } from '../Marked'
 import { SuspectCard } from '../SuspectCard'
 import { suspectName } from '../suspects'
 import { seatName } from './moves'
@@ -14,7 +16,12 @@ export function DuelSeats({ room, view }: { room: RoomView; view: ShadowDuelView
   return (
     <ul className="duel-seats">
       {view.seats.map((s) => (
-        <li key={s.seat} className="duel-seats__seat" data-moving={s.seat === moving || undefined}>
+        <li
+          key={s.seat}
+          className="duel-seats__seat"
+          data-moving={s.seat === moving || undefined}
+          style={{ '--note': seatColor(s.seat) } as CSSProperties}
+        >
           <Stamp tone={s.role === 'killer' ? 'red' : 'blue'}>{t(`duel.role.${s.role}`)}</Stamp>
           <span className="duel-seats__name">{seatName(room, s.seat)}</span>
         </li>
@@ -66,7 +73,9 @@ export function CaseLog({ room, events, limit, publicOnly = false }: LogProps) {
       ) : (
         <ol className="case-log__lines">
           {lines.map((line, i) => (
-            <li key={`${events.length}-${i}`}>{line}</li>
+            <li key={`${events.length}-${i}`}>
+              <Marked room={room} text={line} />
+            </li>
           ))}
         </ol>
       )}

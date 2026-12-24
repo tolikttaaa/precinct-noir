@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Stamp } from '../../components/Stamp'
 import type { RoomView, SpyRingEvent, SpyRingView } from '../../protocol/generated'
 import { seatName } from '../shadowDuel/moves'
+import { seatColor } from '../seatColors'
+import { Marked } from '../Marked'
 import { SuspectCard } from '../SuspectCard'
 import { suspectName } from '../suspects'
 import { agencyName, spyCaseLog, spyWinner } from './text'
@@ -29,7 +31,13 @@ export function SpySides({ room, view, hands, you }: SidesProps) {
         <li
           key={side.seats.join('-')}
           className="spy-sides__side"
-          style={{ '--agency': `var(--agency-${i})` } as CSSProperties}
+          style={
+            {
+              '--agency': `var(--agency-${i})`,
+              // Alone, a spy's note wears their own colour; an agency's, the agency's.
+              ...(view.teamPlay ? {} : { '--note': seatColor(side.seats[0]) }),
+            } as CSSProperties
+          }
         >
           {view.teamPlay && <p className="spy-sides__agency">{agencyName(t, i)}</p>}
           <ul className="spy-sides__members">
@@ -92,7 +100,9 @@ export function SpyCaseLog({ room, events, limit, publicOnly = false }: LogProps
       ) : (
         <ol className="case-log__lines">
           {lines.map((line, i) => (
-            <li key={`${events.length}-${i}`}>{line}</li>
+            <li key={`${events.length}-${i}`}>
+              <Marked room={room} text={line} />
+            </li>
           ))}
         </ol>
       )}
