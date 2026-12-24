@@ -85,13 +85,13 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | M6b | Spy Ring: board and phone screens, guide EN/RU, browser games; then selectable → `v0.2.0` | ✅ (live, v0.2.0) | #35 |
 | M7 | The Hit List: engine, server, screens, guide EN/RU, browser game → `v0.3.0` | ✅ (live, v0.3.0) | #39 |
 | O1 | Observers: the VIP's switch, the watch page with every secret (identities, hands, hidden lists, the deck, private lines), the "watching" stamp on every screen (owner's request) | ✅ (live, v0.3.2) | #45 |
-| O2 | Observers: the cells each hidden player could still be in, from what their opponents know | ⬜ | – |
+| O2 | Observers: through each player's eyes, and where each player could still be (a switch; faded or as dots) | 🟡 (PR open) | – |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** O2 (the possible-cells overlay; O1 went out as `v0.3.2`), then a release. After
+**Next action:** finish O2 (PR open: the owner picks "Fade the rest" or "Dots", then the other goes), then release `v0.4.0`. After
 that, M8, Cat Burglar: grill first, then one PR.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
@@ -402,8 +402,14 @@ line. The possible cells reflect what the hidden player's **opponents** could de
   view carries `observersAllowed` and `watching`.
 - [x] **O1, web:** the watch page, the lobby switch with the watch address, "Send observers away" during a
   game, the masthead stamp on every room screen; browser test `e2e/tests/observer.spec.ts`.
-- [ ] **O2:** per hidden player, the cells still consistent with what their opponents have seen (public log
-  plus the opponents' own cards), drawn on the watch page's board.
+- [x] **O2, engine:** `Leads` (core/rules): per knower and target, the suspects still consistent with every
+  clue since the target's last new identity, folded in by each mode's `learn` from its events; read through
+  what the knower can see. `xray.hunches` for observers only. Schema v2 in all three modes (no-op migration).
+  Property tests: in thousands of random positions the truth is always among the hunches.
+- [x] **O2, server:** observers get `perspectives`, each seat's own projection (and team).
+- [x] **O2, web:** tabs "The whole truth" / "Through Ann's eyes"; the "Where could they be" switch, shown as
+  faded cards or as coloured dots.
+- [ ] **O2, owner's pick:** keep "Fade the rest" or "Dots", and remove the other.
 
 ### M8–M10: remaining modes ⬜
 Each mode follows the same recipe: engine rules + tests (every pinned ID) → projections → UI panels + tutorial (EN/RU) → E2E → deploy. Follow `CLAUDE.md` → *Engine conventions*.

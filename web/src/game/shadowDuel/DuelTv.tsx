@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { RoomView } from '../../protocol/generated'
-import { Board } from '../Board'
+import { Board, type ObserverMarks } from '../Board'
 import { suspectName } from '../suspects'
 import type { DuelGame } from './moves'
 import { CaseLog, DuelSeats, KillMeter, Outcome } from './parts'
@@ -11,13 +11,13 @@ export function DuelTv({
   room,
   duel,
   status,
-  tags,
+  marks,
 }: {
   room: RoomView
   duel: DuelGame
   status?: string
-  /** The observer's name tags (see Board). */
-  tags?: ReadonlyMap<number, string>
+  /** What only an observer's board shows (see Board). */
+  marks?: ObserverMarks
 }) {
   const { t, i18n } = useTranslation()
   const { view, events } = duel
@@ -30,7 +30,7 @@ export function DuelTv({
           cols={view.board.cols}
           tiles={view.board.tiles}
           lastShift={view.lastShift}
-          tags={tags}
+          marks={marks}
           labels
         />
       </section>

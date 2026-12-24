@@ -695,6 +695,15 @@ class RoomServiceTest {
         assertThat(t.game(t.tv).view.jsonObject["xray"]).isNull()
         assertThat(t.game(t.player(1)).view.jsonObject["xray"]).isNull()
 
+        // Each seat's own projection, exactly as that player gets it; nobody else gets any.
+        val perspectives = game.perspectives!!
+        assertThat(perspectives.map { it.seat }).containsExactly(0, 1)
+        assertThat(perspectives[0].view).isEqualTo(t.game(t.player(1)).view)
+        assertThat(perspectives[1].view).isEqualTo(t.game(t.player(2)).view)
+        assertThat(perspectives.map { it.team }).containsOnlyNulls()
+        assertThat(t.game(t.tv).perspectives).isNull()
+        assertThat(t.game(t.player(1)).perspectives).isNull()
+
         val private = t.events(eye).filter { it.to != null }
         assertThat(private).isNotEmpty()
         assertThat(t.events(eye).size).isGreaterThan(t.events(t.tv).size)

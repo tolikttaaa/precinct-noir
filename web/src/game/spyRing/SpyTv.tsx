@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RoomView } from '../../protocol/generated'
-import { Board } from '../Board'
+import { Board, type ObserverMarks } from '../Board'
 import { suspectName } from '../suspects'
 import { SpyCaseLog, SpyOutcome, SpySides } from './parts'
 import { around, lastInterrogation, type SpyGame } from './spy'
@@ -19,13 +19,13 @@ export function SpyTv({
   room,
   spy,
   status,
-  tags,
+  marks,
 }: {
   room: RoomView
   spy: SpyGame
   status?: string
-  /** The observer's name tags (see Board). */
-  tags?: ReadonlyMap<number, string>
+  /** What only an observer's board shows (see Board). */
+  marks?: ObserverMarks
 }) {
   const { t, i18n } = useTranslation()
   const { view, events } = spy
@@ -48,7 +48,7 @@ export function SpyTv({
           cols={view.board.cols}
           tiles={view.board.tiles}
           lastShift={view.lastShift}
-          tags={tags}
+          marks={marks}
           marked={showing ? around(view.board.tiles, view.board.cols, asked.target) : undefined}
           labels
         />

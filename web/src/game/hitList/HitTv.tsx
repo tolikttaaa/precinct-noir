@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { RoomView } from '../../protocol/generated'
-import { Board } from '../Board'
+import { Board, type ObserverMarks } from '../Board'
 import { suspectName } from '../suspects'
 import type { HitGame } from './hit'
 import { HitCaseLog, HitListStrip, HitOutcome, HitSeats } from './parts'
@@ -11,13 +11,13 @@ export function HitTv({
   room,
   hit,
   status,
-  tags,
+  marks,
 }: {
   room: RoomView
   hit: HitGame
   status?: string
-  /** The observer's name tags (see Board). */
-  tags?: ReadonlyMap<number, string>
+  /** What only an observer's board shows (see Board). */
+  marks?: ObserverMarks
 }) {
   const { t, i18n } = useTranslation()
   const { view, events } = hit
@@ -30,7 +30,7 @@ export function HitTv({
           cols={view.board.cols}
           tiles={view.board.tiles}
           lastShift={view.lastShift}
-          tags={tags}
+          marks={marks}
           target={view.outcome ? undefined : view.target}
           labels
         />

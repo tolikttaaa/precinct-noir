@@ -245,6 +245,17 @@ file.
   page itself) shows a red "👁 1 observer watching" stamp in the masthead.
 - **The VIP's switch** is in the house rules, with the watch address once it's on. During a game the VIP gets
   a "Send observers away" button (tap twice) in the bar.
+- **Through each player's eyes** (owner's request, `game/observer/Leads.tsx`): tabs above the board, "The whole
+  truth" and "Through Ann's eyes" for every player. A player's tab draws the board from that player's own
+  projection, tags only their card, marks their card and hand as their phone does, and the file below becomes
+  "What Ann knows": their identity, hand and only the lines told to them (or their agency).
+- **Where could they be** (a switch, off by default): the suspects each player can't yet rule out as each other
+  player, worked out by the engine (`Leads`) from the case log and the player's own cards. In a player's tab
+  it's what that player knows; with the whole truth, for each player, every card at least one rival can't rule
+  out yet (partners don't count). Two ways to show it, for the owner to choose between: **Fade the rest** (pick
+  a player by their chip, "Ann: 7 places"; every other card fades to grey) or **Dots** (each player's colour as
+  a dot on every card they could be on, and their chip as the key). Colours are never the only cue: chips
+  carry names, and each dot group is labelled with the names.
 
 ## 8. How to play
 - **Pages** (`game/guides.ts`): each mode has its own walkthrough pages, in our own words. A page has a

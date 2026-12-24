@@ -9,6 +9,13 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 ## Unreleased
 
+**Observers, part two:** see the board through each player's eyes, and where everyone could be hiding.
+
+- **Through each player's eyes:** tabs above the board switch between "The whole truth" and any one player's
+  view: only their own card tagged, their hand marked, and only what they were told.
+- **Where could they be:** a switch shows the cards each player could still be on, going by everything said
+  in the game and the cards the others hold. In a player's tab it's what that player has worked out so far.
+
 ## [v0.3.2](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.3.2): observers (2026-12-24)
 
 **Observers:** someone who isn't playing can now watch a game with every secret in view.

@@ -15,6 +15,7 @@ import dev.ttaaa.precinctnoir.server.config.RoomLimits
 import dev.ttaaa.precinctnoir.server.protocol.ClientMessage
 import dev.ttaaa.precinctnoir.server.protocol.CloseReason
 import dev.ttaaa.precinctnoir.server.protocol.EventView
+import dev.ttaaa.precinctnoir.server.protocol.Perspective
 import dev.ttaaa.precinctnoir.server.protocol.MemberView
 import dev.ttaaa.precinctnoir.server.protocol.ModeInfo
 import dev.ttaaa.precinctnoir.server.protocol.ProtocolError
@@ -480,7 +481,12 @@ class RoomService(
         val viewer = viewerOf(room.snap.game!!, attached.principal)
         val view = mode.view(game, viewer)
         val seat = (viewer as? Viewer.Player)?.seat?.index
-        attached.connection.send(ServerMessage.Game(room.snap.round, game.modeId, seat, view.view, view.legal))
+        val perspectives = if (viewer != Viewer.Observer) {
+            null
+        } else {
+            room.snap.game!!.seats.indices.map { Perspective(it, mode.view(game, Viewer.Player(Seat(it))).view, mode.teamOf(game, Seat(it))) }
+        }
+        attached.connection.send(ServerMessage.Game(room.snap.round, game.modeId, seat, view.view, view.legal, perspectives))
         val visible = events.filter { mode.isVisible(game, it.audience, viewer) }
         if (visible.isNotEmpty()) {
             val views = visible.map { if (viewer == Viewer.Observer) tagged(it) else EventView(it.seq, it.event) }

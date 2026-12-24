@@ -143,6 +143,13 @@ data class RoomView(
 @Serializable
 data class EventView(val seq: Long, val event: JsonElement, val to: Int? = null, val team: Int? = null)
 
+/**
+ * For observers: what the player in [seat] sees. Their private events are the observer's events tagged `to` this
+ * seat, or with this [team].
+ */
+@Serializable
+data class Perspective(val seat: Int, val view: JsonElement, val team: Int? = null)
+
 /** Why a command was refused. Deliberately coarse, like the engine's own rejections. */
 @Serializable
 enum class Refusal {
@@ -225,11 +232,20 @@ sealed interface ServerMessage {
     @SerialName("room")
     data class Room(val room: RoomView) : ServerMessage
 
-    /** Your projection of the game in [mode] and what you may do now. [seat] is `null` for the TV and spectators. */
+    /**
+     * Your projection of the game in [mode] and what you may do now. [seat] is `null` for the TV, spectators and
+     * observers. An observer also gets [perspectives]: each seated player's own projection, as their phone sees it.
+     */
     @Serializable
     @SerialName("game")
-    data class Game(val round: Int, val mode: String, val seat: Int? = null, val view: JsonElement, val legal: List<Opt>) :
-        ServerMessage
+    data class Game(
+        val round: Int,
+        val mode: String,
+        val seat: Int? = null,
+        val view: JsonElement,
+        val legal: List<Opt>,
+        val perspectives: List<Perspective>? = null,
+    ) : ServerMessage
 
     /**
      * New case-log events you may see, in order. [replay] marks the ones sent on connecting: they

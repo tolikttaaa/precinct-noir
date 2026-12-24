@@ -86,9 +86,11 @@ describe('ObserverScreen', () => {
               { seat: 1, role: 'inspector', hand: [7, 8, 9] },
             ],
             deck,
+            hunches: [],
           },
         }),
         legal: [],
+        perspectives: [],
       },
       {
         t: 'events',
@@ -103,6 +105,9 @@ describe('ObserverScreen', () => {
       },
     )
     expect(screen.getByText('2 observers watching')).toBeInTheDocument()
+    // With nothing learned yet, the switch says there's nobody to look for.
+    fireEvent.click(screen.getByRole('switch', { name: 'Where could they be' }))
+    expect(screen.getByText('Nobody to look for yet.')).toBeInTheDocument()
     expect(screen.getByText('Ann', { selector: '.board__tag' })).toBeInTheDocument()
 
     const file = screen.getByRole('region', { name: 'The whole truth' })
@@ -120,6 +125,112 @@ describe('ObserverScreen', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual([`To Bob You drew ${[7, 8, 9].map(name).join(', ')}.`, `To Ann You are ${name(6)}.`])
+  })
+
+  it('sees the board through each player’s eyes, and where each one could be, faded or as dots', () => {
+    stubFetch({ 'GET /api/modes': () => json(200, [shadowDuel]) })
+    saveCredentials('BKTR', 'observer', { token: 'o', clientSeq: 0 })
+    const { container } = render(<ObserverScreen code="BKTR" />)
+    const xray = {
+      seats: [
+        { seat: 0, role: 'killer' as const, identity: 6, hand: [] },
+        { seat: 1, role: 'inspector' as const, identity: 12, hand: [7, 8, 9] },
+      ],
+      deck: [20, 21],
+      hunches: [
+        { knower: 1, target: 0, suspects: [5, 6, 10] },
+        { knower: 0, target: 1, suspects: [12, 13] },
+      ],
+    }
+    serve(
+      observer,
+      { t: 'room', room: roomView({ status: 'in_game', round: 1, seats: [1, 2] }) },
+      {
+        t: 'game',
+        round: 1,
+        mode: 'killer_inspector',
+        view: duelView({ xray }),
+        legal: [],
+        perspectives: [
+          { seat: 0, view: duelView({ me: { seat: 0, role: 'killer', identity: 6, hand: [] } }) },
+          {
+            seat: 1,
+            view: duelView({ me: { seat: 1, role: 'inspector', identity: 12, hand: [7, 8, 9] } }),
+          },
+        ],
+      },
+      {
+        t: 'events',
+        round: 1,
+        replay: true,
+        events: [
+          { seq: 2, event: { t: 'your_identity', card: 6 }, to: 0 },
+          { seq: 3, event: { t: 'you_drew', cards: [7, 8, 9] }, to: 1 },
+        ],
+      },
+    )
+    const cell = (id: number) =>
+      [...container.querySelectorAll<HTMLElement>('.board__cell')].find((c) =>
+        c.textContent?.includes(name(id)),
+      )!
+    const faded = () => container.querySelectorAll('.board__cell[data-faded]').length
+
+    // The whole truth: both tags, no overlay until it's switched on.
+    expect(screen.getByRole('tab', { name: 'The whole truth' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(container.querySelectorAll('.board__tag')).toHaveLength(2)
+    expect(faded()).toBe(0)
+    const toggle = screen.getByRole('switch', { name: 'Where could they be' })
+    fireEvent.click(toggle)
+    expect(screen.getByText(/rivals haven’t ruled out/)).toBeInTheDocument()
+    // Fading shows one player at a time: Ann first, then Bob.
+    expect(screen.getByRole('button', { name: 'Ann: 3 places' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(faded()).toBe(22)
+    expect(cell(6)).not.toHaveAttribute('data-faded')
+    fireEvent.click(screen.getByRole('button', { name: 'Bob: 2 places' }))
+    expect(faded()).toBe(23)
+    expect(cell(13)).not.toHaveAttribute('data-faded')
+    // Dots show everyone at once, each in their own colour.
+    fireEvent.click(screen.getByRole('radio', { name: 'Dots' }))
+    expect(faded()).toBe(0)
+    expect(container.querySelectorAll('.board__dots')).toHaveLength(5)
+    expect(within(cell(6)).getByLabelText('Ann')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ann: 3 places' })).not.toBeInTheDocument()
+    expect(screen.getByText('Ann: 3 places')).toBeInTheDocument()
+
+    // Through Bob's eyes: only his tag, his own card and hand marked, his hunch, and only what he was told.
+    fireEvent.click(screen.getByRole('tab', { name: 'Through Bob’s eyes' }))
+    expect(screen.getByText(/Where Bob can’t yet rule out/)).toBeInTheDocument()
+    expect([...container.querySelectorAll('.board__tag')].map((tag) => tag.textContent)).toEqual([
+      'Bob',
+    ])
+    expect(screen.getByText('Ann: 3 places')).toBeInTheDocument()
+    expect(screen.queryByText('Bob: 2 places')).not.toBeInTheDocument()
+    const file = screen.getByRole('region', { name: 'What Bob knows' })
+    expect(within(file).getAllByRole('listitem')[0]).toHaveTextContent(
+      `InspectorBobHiding as${name(12)}`,
+    )
+    expect(file).not.toHaveTextContent('The deck')
+    expect(
+      within(within(file).getByRole('list', { name: 'Told in private' }))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([`To Bob You drew ${[7, 8, 9].map(name).join(', ')}.`])
+
+    // Switched off, the board is plain again.
+    fireEvent.click(toggle)
+    expect(container.querySelectorAll('.board__dots')).toHaveLength(0)
+    expect(screen.queryByText('Ann: 3 places')).not.toBeInTheDocument()
+
+    // Back to the whole truth: every tag again.
+    fireEvent.click(screen.getByRole('tab', { name: 'The whole truth' }))
+    expect(container.querySelectorAll('.board__tag')).toHaveLength(2)
+    expect(screen.getByRole('region', { name: 'The whole truth' })).toBeInTheDocument()
   })
 
   it('shows spies by agency, a team line by its agency, and nothing private yet as such', () => {
@@ -141,9 +252,10 @@ describe('ObserverScreen', () => {
           ],
           teamPlay: true,
           order: [0, 1, 2, 3],
-          xray: { identities: [4, 5, 6, 7], deck: [] },
+          xray: { identities: [4, 5, 6, 7], deck: [], hunches: [] },
         }),
         legal: [],
+        perspectives: [],
       },
     )
     const file = screen.getByRole('region', { name: 'The whole truth' })
@@ -184,9 +296,11 @@ describe('ObserverScreen', () => {
             ],
             hitList: [20, 21],
             deck: [12],
+            hunches: [],
           },
         }),
         legal: [],
+        perspectives: [],
       },
     )
     const file = screen.getByRole('region', { name: 'The whole truth' })

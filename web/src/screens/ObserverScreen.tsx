@@ -7,9 +7,12 @@ import { hitOf } from '../game/hitList/hit'
 import { HitTv } from '../game/hitList/HitTv'
 import { hitLogLine } from '../game/hitList/text'
 import { XrayFile } from '../game/observer/XrayFile'
+import { Leads, type LeadsStyle } from '../game/observer/Leads'
 import {
   duelXray,
   hitXray,
+  huntDots,
+  hunts,
   identityTags,
   privateLines,
   spyXray,
@@ -21,6 +24,7 @@ import { logLine } from '../game/shadowDuel/text'
 import { spyOf } from '../game/spyRing/spy'
 import { SpyTv } from '../game/spyRing/SpyTv'
 import { spyLogLine } from '../game/spyRing/text'
+import type { ObserverMarks } from '../game/Board'
 import { useModes } from '../hooks/useModes'
 import { useRoom } from '../hooks/useRoom'
 import { errorText, modeName } from '../i18n/text'
@@ -32,6 +36,7 @@ import {
   type Credentials,
 } from '../net/credentials'
 import type { HitListEvent, RoomView, ShadowDuelEvent, SpyRingEvent } from '../protocol/generated'
+import type { RoomState } from '../net/roomSocket'
 import { navigate } from '../routing'
 import { Connecting, Ended, RoundOver, StoppedEarly } from './RoomParts'
 
@@ -80,10 +85,25 @@ function WatchGate({ code, onIn }: { code: string; onIn: (credentials: Credentia
   )
 }
 
+/** The game as the player in [seat] gets it, from the projections the server sends observers. */
+function through(state: RoomState, seat: number | undefined): RoomState {
+  const game = state.game
+  const perspective =
+    seat === undefined ? undefined : game?.perspectives?.find((p) => p.seat === seat)
+  return game && perspective
+    ? { ...state, game: { ...game, view: perspective.view, legal: [] } }
+    : state
+}
+
 function ObserverRoom({ code, credentials }: { code: string; credentials: Credentials }) {
   const { t, i18n } = useTranslation()
   const { state } = useRoom(code, 'observer', credentials)
   const modes = useModes()
+  /** Whose eyes the board is seen through; undefined for the whole truth. */
+  const [lens, setLens] = useState<number>()
+  const [leadsOn, setLeadsOn] = useState(false)
+  const [style, setStyle] = useState<LeadsStyle>('fade')
+  const [chosen, setChosen] = useState<number>()
 
   useEffect(() => {
     if (state.ending) forgetCredentials(code, 'observer')
@@ -93,6 +113,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const duel = room && duelOf(state, room)
   const spy = room && spyOf(state, room)
   const hit = room && hitOf(state, room)
+  const seen = through(state, lens)
   const xray: Xray | undefined = room
     ? duel
       ? duelXray(t, room, duel.view)
@@ -102,7 +123,29 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
           ? hitXray(t, room, hit.view)
           : undefined
     : undefined
-  const tags = useMemo(() => xray && identityTags(xray), [xray])
+  const huntList = useMemo(() => (xray ? hunts(xray, lens) : []), [xray, lens])
+  const hunted = huntList.find((h) => h.seat === chosen) ?? huntList[0]
+  const own = lens === undefined ? undefined : xray?.seats.find((s) => s.seat === lens)
+  const marks = useMemo((): ObserverMarks | undefined => {
+    if (!xray) return undefined
+    const tags = own
+      ? new Map(own.identity === undefined ? [] : [[own.identity, own.name]])
+      : identityTags(xray)
+    const leads =
+      !leadsOn || !room
+        ? {}
+        : style === 'dots'
+          ? { dots: huntDots(huntList) }
+          : hunted
+            ? { faded: new Set(boardIds(seen, room).filter((id) => !hunted.suspects.has(id))) }
+            : {}
+    return {
+      tags,
+      mine: own?.identity,
+      evidence: own?.hand && new Set(own.hand),
+      ...leads,
+    }
+  }, [xray, own, leadsOn, style, huntList, hunted, seen, room])
 
   if (state.ending) {
     return (
@@ -116,21 +159,30 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   if (!room) return <Connecting code={code} />
 
   const language = i18n.language
+  const team = state.game?.perspectives?.find((p) => p.seat === lens)?.team
   const secrets = !xray
     ? []
-    : privateLines(t, room, state.events, (event) =>
-        duel
-          ? logLine(t, language, room, event as ShadowDuelEvent)
-          : spy
-            ? spyLogLine(t, language, room, event as SpyRingEvent)
-            : hitLogLine(t, language, room, event as HitListEvent),
+    : privateLines(
+        t,
+        room,
+        state.events,
+        (event) =>
+          duel
+            ? logLine(t, language, room, event as ShadowDuelEvent)
+            : spy
+              ? spyLogLine(t, language, room, event as SpyRingEvent)
+              : hitLogLine(t, language, room, event as HitListEvent),
+        lens === undefined ? undefined : { seat: lens, team },
       )
-  const board = duel ? (
-    <DuelTv room={room} duel={duel} tags={tags} />
-  ) : spy ? (
-    <SpyTv room={room} spy={spy} tags={tags} />
-  ) : hit ? (
-    <HitTv room={room} hit={hit} tags={tags} />
+  const seenDuel = duel && duelOf(seen, room)
+  const seenSpy = spy && spyOf(seen, room)
+  const seenHit = hit && hitOf(seen, room)
+  const board = seenDuel ? (
+    <DuelTv room={room} duel={seenDuel} marks={marks} />
+  ) : seenSpy ? (
+    <SpyTv room={room} spy={seenSpy} marks={marks} />
+  ) : seenHit ? (
+    <HitTv room={room} hit={seenHit} marks={marks} />
   ) : undefined
 
   return (
@@ -139,14 +191,32 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
       <ConnectionNotice connection={state.connection} />
       {board && xray ? (
         <>
+          <Leads
+            seats={xray.seats}
+            lens={lens}
+            onLens={setLens}
+            on={leadsOn}
+            onToggle={setLeadsOn}
+            style={style}
+            onStyle={setStyle}
+            hunts={huntList}
+            chosen={hunted?.seat}
+            onChoose={setChosen}
+          />
           {board}
-          <XrayFile xray={xray} secrets={secrets} />
+          <XrayFile xray={xray} secrets={secrets} only={own} />
         </>
       ) : (
         <Waiting room={room} max={modes?.find((m) => m.id === room.mode)?.maxPlayers} />
       )}
     </div>
   )
+}
+
+/** The suspects on the board, in board order, whatever the mode. */
+function boardIds(state: RoomState, room: RoomView): number[] {
+  const view = (duelOf(state, room) ?? spyOf(state, room) ?? hitOf(state, room))?.view
+  return view ? view.board.tiles.map((tile) => tile.id) : []
 }
 
 /** Between games: who's in the room, and how the last game ended. */

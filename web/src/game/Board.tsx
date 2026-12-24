@@ -4,6 +4,26 @@ import type { Line, ShiftRecord, TileView } from '../protocol/generated'
 import { direction, glide } from './motion'
 import { SuspectCard } from './SuspectCard'
 
+/** A coloured dot on a card: one player who could be hiding there. */
+export interface Dot {
+  readonly seat: number
+  readonly name: string
+  readonly color: string
+}
+
+/** What only an observer's board shows. */
+export interface ObserverMarks {
+  /** Who is hiding as which suspect: a name tag on the card. */
+  readonly tags?: ReadonlyMap<number, string>
+  /** Cards pushed into the background: where the chosen player can't be. */
+  readonly faded?: ReadonlySet<number>
+  /** Per card, the players who could be hiding there. */
+  readonly dots?: ReadonlyMap<number, readonly Dot[]>
+  /** Seen through one player's eyes: their own card and their hand, as their phone marks them. */
+  readonly mine?: number
+  readonly evidence?: ReadonlySet<number>
+}
+
 export interface ShiftControls {
   readonly can: (line: Line, by: number) => boolean
   readonly onShift: (line: Line, by: number) => void
@@ -33,8 +53,8 @@ interface Props {
   readonly lastShift?: ShiftRecord
   /** Row and column numbers on the edges (TV), so the case log's "row 3" can be found. */
   readonly labels?: boolean
-  /** Who is hiding as which suspect: a name tag on the card. Only an observer's board has them. */
-  readonly tags?: ReadonlyMap<number, string>
+  /** Only an observer's board has these. */
+  readonly marks?: ObserverMarks
 }
 
 const GLIDE_MS = 420
@@ -59,7 +79,7 @@ export function Board(props: Props) {
     shift,
     lastShift,
     labels,
-    tags,
+    marks,
   } = props
   const { t } = useTranslation()
   const nodes = useRef(new Map<number, HTMLElement>())
@@ -93,6 +113,7 @@ export function Board(props: Props) {
       className="board__cell"
       data-marked={marked?.has(tile.id) || undefined}
       data-target={target === tile.id || undefined}
+      data-faded={marks?.faded?.has(tile.id) || undefined}
       ref={(node) => {
         // With a cleanup function returned, React never calls this with null.
         nodes.current.set(tile.id, node as HTMLDivElement)
@@ -108,11 +129,24 @@ export function Board(props: Props) {
         cleared={tile.exonerated}
         lit={lit?.has(tile.id)}
         chosen={chosen?.has(tile.id)}
-        mine={mine === tile.id}
-        evidence={evidence?.has(tile.id)}
+        mine={(mine ?? marks?.mine) === tile.id}
+        evidence={(evidence ?? marks?.evidence)?.has(tile.id)}
         onPick={onTile && lit?.has(tile.id) ? () => onTile(tile.id) : undefined}
       />
-      {tags?.has(tile.id) && <span className="board__tag">{tags.get(tile.id)}</span>}
+      {marks?.tags?.has(tile.id) && <span className="board__tag">{marks.tags.get(tile.id)}</span>}
+      {marks?.dots?.has(tile.id) && (
+        <span
+          className="board__dots"
+          aria-label={marks.dots
+            .get(tile.id)!
+            .map((d) => d.name)
+            .join(', ')}
+        >
+          {marks.dots.get(tile.id)!.map((dot) => (
+            <span key={dot.seat} className="board__dot" style={{ background: dot.color }} />
+          ))}
+        </span>
+      )}
     </div>
   ))
 
