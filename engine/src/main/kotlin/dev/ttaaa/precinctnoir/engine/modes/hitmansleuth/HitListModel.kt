@@ -9,6 +9,8 @@ import dev.ttaaa.precinctnoir.engine.core.cards.PlayerSecret
 import dev.ttaaa.precinctnoir.engine.core.flow.Outcome
 import dev.ttaaa.precinctnoir.engine.core.ids.Seat
 import dev.ttaaa.precinctnoir.engine.core.ids.SuspectId
+import dev.ttaaa.precinctnoir.engine.core.rules.Hunch
+import dev.ttaaa.precinctnoir.engine.core.rules.Leads
 import dev.ttaaa.precinctnoir.engine.core.view.BoardView
 import dev.ttaaa.precinctnoir.engine.core.view.PendingView
 import kotlinx.serialization.SerialName
@@ -47,6 +49,7 @@ enum class HitListRole {
  * @property struck crossed-off list cards, in order: targets killed and dead suspects skipped (`HS-2`).
  * @property outOfPlay exoneration cards whose suspect was removed by a collapse (`KI-8`).
  * @property turn counts every player's turns, starting at 1 with the Hitman's first.
+ * @property leads what each player has learned about where the other hides (schema v2).
  */
 @Serializable
 data class HitListModel(
@@ -62,6 +65,7 @@ data class HitListModel(
     val struck: List<SuspectId> = emptyList(),
     val turn: Int = 1,
     val lastShift: ShiftRecord? = null,
+    val leads: Leads = Leads(),
 ) {
     init {
         require(secrets.size == 2 && hitman.index in 0..1) { "The Hit List has exactly two seats" }
@@ -195,9 +199,17 @@ data class HitSeatReveal(val seat: Seat, val role: HitListRole, val identity: Su
 @Serializable
 data class HitReveal(val seats: List<HitSeatReveal>, val hitList: List<SuspectId>)
 
-/** What only an observer sees, all game long: the same as the final reveal, plus the deck from the top card down. */
+/**
+ * What only an observer sees, all game long: the same as the final reveal, plus the deck from the top card down
+ * and, for each player, the suspects they can't yet rule out as the other's identity.
+ */
 @Serializable
-data class HitXray(val seats: List<HitSeatReveal>, val hitList: List<SuspectId>, val deck: List<SuspectId>)
+data class HitXray(
+    val seats: List<HitSeatReveal>,
+    val hitList: List<SuspectId>,
+    val deck: List<SuspectId>,
+    val hunches: List<Hunch> = emptyList(),
+)
 
 /**
  * One viewer's projection. The deck order and RNG state are never included, and the face-down list only

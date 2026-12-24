@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { RoomView } from '../../protocol/generated'
-import { Board } from '../Board'
+import { Board, type ObserverMarks } from '../Board'
+import { TvSide, type SideSlot } from '../TvSide'
 import { suspectName } from '../suspects'
 import type { HitGame } from './hit'
 import { HitCaseLog, HitListStrip, HitOutcome, HitSeats } from './parts'
@@ -11,13 +12,16 @@ export function HitTv({
   room,
   hit,
   status,
-  tags,
+  marks,
+  side,
 }: {
   room: RoomView
   hit: HitGame
   status?: string
-  /** The observer's name tags (see Board). */
-  tags?: ReadonlyMap<number, string>
+  /** What only an observer's board shows (see Board). */
+  marks?: ObserverMarks
+  /** Where the side panel goes instead of beside the city (the observer's folder). */
+  side?: SideSlot
 }) {
   const { t, i18n } = useTranslation()
   const { view, events } = hit
@@ -30,12 +34,12 @@ export function HitTv({
           cols={view.board.cols}
           tiles={view.board.tiles}
           lastShift={view.lastShift}
-          tags={tags}
+          marks={marks}
           target={view.outcome ? undefined : view.target}
           labels
         />
       </section>
-      <aside className="duel-tv__side slate">
+      <TvSide slot={side}>
         <HitSeats room={room} view={view} />
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
         <HitListStrip view={view} />
@@ -55,7 +59,7 @@ export function HitTv({
             {view.discard.map((id) => suspectName(id, i18n.language)).join(', ')}
           </p>
         )}
-      </aside>
+      </TvSide>
     </main>
   )
 }

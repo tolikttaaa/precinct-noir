@@ -121,6 +121,8 @@ class FlowModeTest : FunSpec({
             val note = result.events.single { it.audience is Audience.ToTeam }
             erased.isVisible(result.game, note.audience, Viewer.Player(Seat(2))).shouldBeTrue()
             erased.isVisible(result.game, note.audience, Viewer.Player(Seat(1))).shouldBeFalse()
+            erased.teamOf(result.game, Seat(2)) shouldBe 0
+            erased.teamOf(result.game, Seat(1)) shouldBe 1
             erased.rematchConfig(result.game) shouldBe JsonObject(emptyMap())
             erased.status(result.game).let { it.actionSeq shouldBe 1; it.pending!!.actor shouldBe Seat(1); it.outcome.shouldBeNull() }
             erased.nudge(result.game).shouldNotBeNull()

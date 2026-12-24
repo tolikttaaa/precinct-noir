@@ -22,6 +22,28 @@ describe('Board', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0)
   })
 
+  it('frames a marked area as one rectangle, and frames nothing when none of it is on the board', () => {
+    const { container, rerender } = render(
+      <Board
+        size="phone"
+        rows={5}
+        cols={5}
+        tiles={tiles}
+        marked={new Set([18, 19, 23, 24])}
+        focus={24}
+      />,
+    )
+    const area = container.querySelector<HTMLElement>('.board__area')!
+    // Without edge labels the grid starts at line 1: rows and columns 4–5 of the city.
+    expect(area.style.gridRow).toBe('4 / 6')
+    expect(area.style.gridColumn).toBe('4 / 6')
+    expect(container.querySelector('[data-focus]')).toHaveTextContent(
+      screen.getAllByRole('img')[24].textContent!,
+    )
+    rerender(<Board size="phone" rows={5} cols={5} tiles={tiles} marked={new Set([99])} />)
+    expect(container.querySelector('.board__area')).toBeNull()
+  })
+
   it('gives each name its length, so a long name shrinks to fit instead of being cut off', () => {
     render(<Board size="tv" rows={5} cols={5} tiles={tiles} />)
     const name = screen.getByRole('img', { name: 'Beatrice' }).querySelector('.suspect-card__name')

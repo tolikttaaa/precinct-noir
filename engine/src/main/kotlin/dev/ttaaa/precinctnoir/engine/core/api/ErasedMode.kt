@@ -1,6 +1,7 @@
 package dev.ttaaa.precinctnoir.engine.core.api
 
 import dev.ttaaa.precinctnoir.engine.core.events.Audience
+import dev.ttaaa.precinctnoir.engine.core.ids.Seat
 import dev.ttaaa.precinctnoir.engine.core.events.EventRecord
 import dev.ttaaa.precinctnoir.engine.core.flow.GameState
 import dev.ttaaa.precinctnoir.engine.core.flow.Outcome
@@ -50,6 +51,9 @@ interface AnyMode {
 
     fun isVisible(game: AnyGame, audience: Audience, viewer: Viewer): Boolean
 
+    /** Team of [seat] for team-audience events; `null` in modes without teams. */
+    fun teamOf(game: AnyGame, seat: Seat): Int?
+
     fun status(game: AnyGame): GameStatus
 
     fun encode(game: AnyGame): JsonObject
@@ -98,6 +102,8 @@ class ErasedMode<M : Any, St : Any, E : Any, V : Any>(private val mode: GameMode
         val state = typed(game)
         return audience.visibleTo(viewer) { mode.teamOf(state, it) }
     }
+
+    override fun teamOf(game: AnyGame, seat: Seat): Int? = mode.teamOf(typed(game), seat)
 
     override fun status(game: AnyGame): GameStatus =
         typed(game).let { GameStatus(it.actionSeq, it.agenda.pending, it.outcome) }

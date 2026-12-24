@@ -228,6 +228,7 @@ export interface ServerMessageGame {
   seat?: number
   view: unknown
   legal: Opt[]
+  perspectives?: Perspective[]
 }
 
 export type Opt =
@@ -316,6 +317,12 @@ export interface VaultOpt {
   t: 'vault'
   action: string
   vaults: Quadrant[]
+}
+
+export interface Perspective {
+  seat: number
+  view: unknown
+  team?: number
 }
 
 export interface ServerMessageNudge {
@@ -542,6 +549,13 @@ export interface SeatReveal {
 export interface DuelXray {
   seats: SeatReveal[]
   deck: SuspectId[]
+  hunches: Hunch[]
+}
+
+export interface Hunch {
+  knower: Seat
+  target: Seat
+  suspects: SuspectId[]
 }
 
 export type ShadowDuelEvent =
@@ -690,6 +704,7 @@ export interface SpyReveal {
 export interface SpyXray {
   identities: SuspectId[]
   deck: SuspectId[]
+  hunches: Hunch[]
 }
 
 export type SpyRingEvent =
@@ -828,6 +843,7 @@ export interface HitXray {
   seats: HitSeatReveal[]
   hitList: SuspectId[]
   deck: SuspectId[]
+  hunches: Hunch[]
 }
 
 export type HitListEvent =

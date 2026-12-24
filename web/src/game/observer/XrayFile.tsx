@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Stamp } from '../../components/Stamp'
 import { suspectName } from '../suspects'
-import type { PrivateLine, Xray } from './xray'
+import type { PrivateLine, Xray, XraySeat } from './xray'
 
 /** How many deck cards the file lists; the rest is a count. */
 const DECK_SHOWN = 8
@@ -15,9 +15,18 @@ function Names({ ids }: { ids: readonly number[] }) {
 
 /**
  * Everything the players can't see, for an observer: who each one is hiding as and what they hold, the
- * hidden list, the deck from the top, and every line of the case log that was told in private.
+ * hidden list, the deck from the top, and every line of the case log that was told in private. Seen through
+ * one player's eyes ([only]), just what that player knows: who they are, their cards and what they were told.
  */
-export function XrayFile({ xray, secrets }: { xray: Xray; secrets: readonly PrivateLine[] }) {
+export function XrayFile({
+  xray,
+  secrets,
+  only,
+}: {
+  xray: Xray
+  secrets: readonly PrivateLine[]
+  only?: XraySeat
+}) {
   const { t } = useTranslation()
   const titleId = useId()
   const privateId = useId()
@@ -25,10 +34,10 @@ export function XrayFile({ xray, secrets }: { xray: Xray; secrets: readonly Priv
   return (
     <section className="xray slate" aria-labelledby={titleId}>
       <h2 id={titleId} className="section-title">
-        {t('observer.xray')}
+        {only ? t('observer.lens.knows', { name: only.name }) : t('observer.xray')}
       </h2>
       <ul className="xray__seats">
-        {xray.seats.map((s) => (
+        {(only ? [only] : xray.seats).map((s) => (
           <li key={s.seat} className="xray__seat">
             <p className="xray__who">
               {s.role && <Stamp tone={s.tone}>{s.role}</Stamp>}
@@ -59,27 +68,29 @@ export function XrayFile({ xray, secrets }: { xray: Xray; secrets: readonly Priv
           </li>
         ))}
       </ul>
-      <dl className="xray__facts">
-        {xray.hitList && xray.hitList.length > 0 && (
-          <>
-            <dt>{t('observer.hitList')}</dt>
-            <dd>
-              <Names ids={xray.hitList} />
-            </dd>
-          </>
-        )}
-        <dt>{t('observer.deck')}</dt>
-        <dd>
-          {xray.deck.length === 0 ? (
-            <span className="hint">{t('observer.deckEmpty')}</span>
-          ) : (
+      {!only && (
+        <dl className="xray__facts">
+          {xray.hitList && xray.hitList.length > 0 && (
             <>
-              <Names ids={xray.deck.slice(0, DECK_SHOWN)} />
-              {rest > 0 && ` … ${t('duel.deck', { count: rest })}`}
+              <dt>{t('observer.hitList')}</dt>
+              <dd>
+                <Names ids={xray.hitList} />
+              </dd>
             </>
           )}
-        </dd>
-      </dl>
+          <dt>{t('observer.deck')}</dt>
+          <dd>
+            {xray.deck.length === 0 ? (
+              <span className="hint">{t('observer.deckEmpty')}</span>
+            ) : (
+              <>
+                <Names ids={xray.deck.slice(0, DECK_SHOWN)} />
+                {rest > 0 && ` … ${t('duel.deck', { count: rest })}`}
+              </>
+            )}
+          </dd>
+        </dl>
+      )}
       <h3 id={privateId} className="section-title section-title--minor">
         {t('observer.private')}
       </h3>

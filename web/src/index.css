@@ -2286,10 +2286,41 @@ button.suspect-card:focus-visible {
   margin: 0;
 }
 
-/* The square around an interrogated suspect, outlined on the TV for everyone. */
-.board__cell[data-marked] {
+/* The square around an interrogated suspect, framed as one area on the TV for everyone: bright enough to
+   find from the sofa. The suspect asked about gets a thinner frame of its own, in another colour. */
+.board__area {
+  position: relative;
+  z-index: 1;
+  /* The board centres its items; the frame has no content of its own, so it must stretch over its cells. */
+  align-self: stretch;
+  justify-self: stretch;
+  margin: -7px;
+  border: 5px solid #ffd76a;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px rgb(11 15 21 / 0.85),
+    0 0 26px 6px rgb(255 215 106 / 0.55),
+    inset 0 0 22px rgb(255 215 106 / 0.35);
+  pointer-events: none;
+  animation: area-in 300ms ease-out;
+}
+
+@keyframes area-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board__area {
+    animation: none;
+  }
+}
+
+.board__cell[data-focus] {
   border-radius: 4px;
-  outline: 3px dashed var(--brass-light);
+  outline: 3px solid #f4f1ea;
   outline-offset: 2px;
 }
 
@@ -2441,8 +2472,258 @@ button.suspect-card:focus-visible {
 }
 
 .screen--observer {
-  grid-template-rows: auto auto auto auto;
-  gap: 2rem;
+  /* One screen, no scrolling: the city and the folder fill it between the masthead and the bottom edge. */
+  padding-bottom: 0;
+}
+
+.screen--observer .duel-tv {
+  grid-template-columns: auto minmax(20rem, 44rem);
+}
+
+/* Where a player could be: one coloured dot per player on every card they could be on. */
+.board__cell:has(.board__dots) {
+  position: relative;
+}
+
+/* Bottom right, above the name strip: one dot per player who could be here. */
+.board__dots {
+  position: absolute;
+  inset: auto 5% 24% auto;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: 3px;
+  max-width: 70%;
+  pointer-events: none;
+}
+
+.board__dot {
+  width: clamp(0.55rem, 1.1vw, 0.95rem);
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+/* The observer's case folder: the city keeps the screen, the folder sits beside it as tall as the city.
+   Manila tabs stick up from its top edge; only the sheet scrolls. */
+.observer-folder {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: calc(100dvh - 6vh - 5rem);
+  min-height: 0;
+}
+
+/* With the hints on, a column of stickers runs down the folder's left edge. */
+.observer-folder[data-stickers] {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.observer-folder[data-stickers] .observer-folder__tabs,
+.observer-folder[data-stickers] .observer-folder__sheet {
+  grid-column: 2;
+}
+
+.observer-folder[data-stickers] .observer-folder__tabs {
+  grid-row: 1;
+}
+
+.observer-folder[data-stickers] .observer-folder__sheet {
+  grid-row: 2;
+}
+
+.observer-folder__tabs {
+  display: flex;
+  gap: 0.3rem;
+  padding-left: 0.75rem;
+}
+
+.observer-folder__tab {
+  min-height: 44px;
+  padding: 0.45rem 1.1rem 0.35rem;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--manila-edge);
+  color: #2a241c;
+  font: 700 var(--step-0) / 1.1 var(--font-typed);
+  cursor: pointer;
+  box-shadow: inset 0 -6px 8px -6px rgb(11 15 21 / 0.45);
+}
+
+.observer-folder__tab[aria-selected='true'] {
+  background: var(--manila);
+  box-shadow: none;
+}
+
+.observer-folder__tab:focus-visible {
+  outline: 2px solid var(--brass-light);
+  outline-offset: 2px;
+}
+
+/*
+ * The sheet is a typed document in the manila folder: off-white paper with ink on it. What the TV draws in
+ * light colours on its dark slate is re-inked here by swapping the light tokens for dark ones.
+ */
+.observer-folder__sheet {
+  --fog: var(--ribbon);
+  --smoke-light: var(--ribbon-faint);
+  --brass-light: #7a4f12;
+  --stamp-red-light: var(--stamp-red);
+  --evidence-blue-light: var(--evidence-blue);
+  --agency-0: #6a4699;
+  --agency-1: #59616b;
+  --agency-2: #2a7468;
+  --agency-3: #a24a2a;
+
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(0.9rem, 1.4vw, 1.5rem);
+  border: 10px solid var(--manila);
+  border-top-width: 8px;
+  border-radius: 0 6px 6px 6px;
+  background: var(--fibre), linear-gradient(180deg, #f6f1e2, #ece4cd);
+  color: var(--ribbon);
+  box-shadow:
+    inset 0 0 0 1px rgb(42 36 28 / 0.12),
+    0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+.observer-folder__sheet .duel-seats__seat[data-moving] {
+  background: rgb(122 79 18 / 0.1);
+}
+
+.observer-folder__sheet .kill-meter__stroke {
+  background: rgb(42 36 28 / 0.15);
+}
+
+.observer-folder__sheet .kill-meter__stroke[data-done] {
+  background: var(--stamp-red);
+}
+
+/* The file is already on a sheet: no second slate inside it. */
+.observer-folder__sheet .xray {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.observer-folder__sheet .xray__seats {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+
+.observer-folder__stickers {
+  grid-row: 2;
+  grid-column: 1;
+  z-index: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: -0.9rem;
+  padding: 0.6rem 0.2rem 0.6rem 0.4rem;
+}
+
+.view-sheet {
+  display: grid;
+  gap: 1rem;
+}
+
+.view-sheet .hint {
+  margin: 0;
+}
+
+.view-sheet__lenses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view-sheet__lens {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgb(42 36 28 / 0.35);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.35);
+  color: var(--ribbon);
+  font: 600 var(--step-0) / 1.2 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.view-sheet__lens[aria-pressed='true'] {
+  border-color: var(--ribbon);
+  background: var(--ribbon);
+  color: #f6f1e2;
+}
+
+.view-sheet__lens:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* The hints' key: a sticky note per player, in their colour, stuck on the folder's edge. */
+.leads-key {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leads-key__sticker,
+.leads-key__note {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.4rem;
+  width: 7.5rem;
+  margin: 0;
+  padding: 0.45rem 0.55rem 0.5rem;
+  border-radius: 1px 1px 1px 10px;
+  background: color-mix(in srgb, var(--seat, #e8dcae) 42%, #fbf6e4);
+  color: var(--ribbon);
+  font: 600 0.85rem / 1.2 var(--font-typed);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.15),
+    2px 6px 10px -4px rgb(0 0 0 / 0.55);
+  transform: rotate(-2deg);
+}
+
+.leads-key__sticker:nth-child(even) {
+  transform: rotate(1.5deg) translateX(0.25rem);
+}
+
+.leads-key__sticker:nth-child(3n) {
+  transform: rotate(-0.5deg) translateX(-0.15rem);
+}
+
+.leads-key__note {
+  display: block;
+}
+
+.leads-key__sticker strong {
+  font: 700 var(--step-0) / 1.1 var(--font-display);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.leads-key__sticker span:last-child {
+  grid-column: 1 / -1;
+}
+
+.leads-key__dot {
+  width: 0.8rem;
+  aspect-ratio: 1;
+  border: 2px solid var(--ribbon);
+  border-radius: 50%;
+  background: var(--seat);
 }
 
 .xray {
@@ -2513,6 +2794,38 @@ button.suspect-card:focus-visible {
 
 @media (max-width: 900px) {
   .duel-tv {
+    grid-template-columns: 1fr;
+  }
+
+  /* On a phone the page scrolls: the folder follows the city at its natural height. */
+  .observer-folder,
+  .observer-folder[data-stickers] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    height: auto;
+  }
+
+  .observer-folder[data-stickers] .observer-folder__tabs,
+  .observer-folder[data-stickers] .observer-folder__sheet,
+  .observer-folder__stickers {
+    grid-column: 1;
+  }
+
+  .observer-folder[data-stickers] .observer-folder__sheet {
+    grid-row: 3;
+  }
+
+  .observer-folder__stickers {
+    grid-row: 2;
+    margin: 0 0 0.5rem;
+  }
+
+  .leads-key {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .screen--observer .duel-tv {
     grid-template-columns: 1fr;
   }
 

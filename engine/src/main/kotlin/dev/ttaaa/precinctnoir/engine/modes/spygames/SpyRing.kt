@@ -7,6 +7,7 @@ import dev.ttaaa.precinctnoir.engine.core.api.ModeSerializers
 import dev.ttaaa.precinctnoir.engine.core.api.Tx
 import dev.ttaaa.precinctnoir.engine.core.board.Board
 import dev.ttaaa.precinctnoir.engine.core.board.ShiftMove
+import dev.ttaaa.precinctnoir.engine.core.board.Tile
 import dev.ttaaa.precinctnoir.engine.core.cards.Deck
 import dev.ttaaa.precinctnoir.engine.core.flow.GameState
 import dev.ttaaa.precinctnoir.engine.core.flow.Outcome
@@ -28,7 +29,9 @@ import dev.ttaaa.precinctnoir.engine.core.legal.TargetOpt
 import dev.ttaaa.precinctnoir.engine.core.persist.EngineJson
 import dev.ttaaa.precinctnoir.engine.core.persist.Migration
 import dev.ttaaa.precinctnoir.engine.core.rng.Rng
+import dev.ttaaa.precinctnoir.engine.core.rules.Hunch
 import dev.ttaaa.precinctnoir.engine.core.rules.IdentityDraw
+import dev.ttaaa.precinctnoir.engine.core.rules.Leads
 import dev.ttaaa.precinctnoir.engine.core.rules.Queries
 import dev.ttaaa.precinctnoir.engine.core.view.BoardView
 import dev.ttaaa.precinctnoir.engine.core.view.PendingView
@@ -82,7 +85,7 @@ object SpyRing : FlowMode<SpyRingModel, SpyRingStep, SpyRingEvent, SpyRingView>(
     }
 
     override val id: String = "spy_games"
-    override val schemaVersion: Int = 1
+    override val schemaVersion: Int = 2
     override val players: IntRange = 3..9
     override val configSpec: ConfigSpec = ConfigSpec(
         listOf(
@@ -97,7 +100,9 @@ object SpyRing : FlowMode<SpyRingModel, SpyRingStep, SpyRingEvent, SpyRingView>(
         SpyRingEvent.serializer(),
         SpyRingView.serializer(),
     )
-    override val migrations: List<Migration> = emptyList()
+
+    /** v2 added `leads`; a game saved before has learned nothing yet, which its default says. */
+    override val migrations: List<Migration> = listOf(Migration(1) { it })
 
     /** 5×5 for 3–4 spies, 6×6 for 5–6, 7×7 for 7–9. */
     fun citySize(players: Int): Int = when {
@@ -186,6 +191,53 @@ object SpyRing : FlowMode<SpyRingModel, SpyRingStep, SpyRingEvent, SpyRingView>(
 
     override fun nudged(seat: Seat): SpyRingEvent = Nudged(seat)
 
+    /**
+     * Every public answer narrows where spies can be, for every spy listening. A catch places the catcher next
+     * to the suspect; "nobody" clears it of every rival of the catcher (a partner may still be there, `SP-2`);
+     * a caught spy starts afresh. An interrogation places everyone listed in `N[T]` and everyone else outside.
+     */
+    override fun learn(model: SpyRingModel, events: List<SpyRingEvent>): SpyRingModel {
+        val board = model.board
+        val seats = model.seats
+        fun Leads.forAll(targets: (Seat) -> Boolean, clue: Leads.(knower: Seat, target: Seat) -> Leads): Leads =
+            seats.fold(this) { outer, knower ->
+                seats.filter { it != knower && targets(it) }.fold(outer) { l, target -> l.clue(knower, target) }
+            }
+        val leads = events.fold(model.leads) { leads, event ->
+            when (event) {
+                is Caught -> leads
+                    .forAll({ it == event.seat }) { k, t -> near(k, t, board, board.neighbors(event.target), inside = true) }
+                    .forget(event.caught)
+                is Nobody -> {
+                    val side = model.sideOf(event.seat)
+                    leads
+                        .forAll({ it == event.seat }) { k, t -> near(k, t, board, board.neighbors(event.target), inside = true) }
+                        .forAll({ model.sideOf(it) != side }) { k, t -> narrow(k, t, board) { it != event.target } }
+                }
+                is Interrogated -> {
+                    val around = board.closedNeighbors(event.target)
+                    leads.forAll({ true }) { k, t -> near(k, t, board, around, inside = t in event.hands) }
+                }
+                else -> leads
+            }
+        }
+        return if (leads == model.leads) model else model.copy(leads = leads)
+    }
+
+    /**
+     * For each spy and each other spy, the suspects the other could be: the clues, limited to living suspects
+     * whose card the spy hasn't seen (their own identity, partners' when the agency shares them, the discard
+     * pile and the trophies). A partner whose identity is shared is known exactly.
+     */
+    internal fun hunches(m: SpyRingModel): List<Hunch> = m.seats.flatMap { knower ->
+        val shared = if (m.config.teamsShareIdentities) m.partners(knower) else emptyList()
+        val seen = (listOf(m.identity(knower)) + shared.map(m::identity) + m.discard + m.sides.flatMap(Side::trophies)).toSet()
+        val possible = m.board.cells.filter { it.alive && it.id !in seen }.map(Tile::id)
+        (m.seats - knower).map { target ->
+            if (target in shared) Hunch(knower, target, listOf(m.identity(target))) else m.leads.resolve(knower, target, possible)
+        }
+    }
+
     override fun teamOf(state: GameState<SpyRingModel, SpyRingStep>, seat: Seat): Int? =
         state.model.takeIf { it.teamPlay }?.sideOf(seat)
 
@@ -207,7 +259,7 @@ object SpyRing : FlowMode<SpyRingModel, SpyRingStep, SpyRingEvent, SpyRingView>(
             outcome = state.outcome,
             me = mine?.let { me(m, it) },
             reveal = state.outcome?.let { SpyReveal(m.identities) },
-            xray = if (viewer == Viewer.Observer) SpyXray(m.identities, m.deck.cards) else null,
+            xray = if (viewer == Viewer.Observer) SpyXray(m.identities, m.deck.cards, if (state.outcome == null) hunches(m) else emptyList()) else null,
         )
     }
 

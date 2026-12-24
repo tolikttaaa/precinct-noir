@@ -201,6 +201,30 @@ const en = {
     private: 'Told in private',
     privateEmpty: 'Nothing private yet.',
     to: 'To {{name}}',
+    folder: {
+      label: 'The case folder',
+      game: 'Game',
+      view: 'View',
+      viewOf: 'View: {{name}}',
+      file: 'File',
+    },
+    lens: {
+      label: 'See the board as',
+      truth: 'The whole truth',
+      eyes: 'Through {{name}}’s eyes',
+      knows: 'What {{name}} knows',
+    },
+    leads: {
+      toggle: 'Where could they be',
+      truthHint:
+        'Each player could be on any card their rivals haven’t ruled out yet, going by the case log and their own cards.',
+      eyesHint:
+        'Where {{name}} can’t yet rule out each other player, going by the case log and their own cards.',
+      none: 'Nobody to look for yet.',
+      who: 'Players to look for',
+      count_one: '{{count}} place',
+      count_other: '{{count}} places',
+    },
   },
   duel: {
     role: { killer: 'Killer', inspector: 'Inspector' },

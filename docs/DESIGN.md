@@ -220,7 +220,9 @@ file.
 - **The board** reuses Shadow Duel's city, case log, deck and discard. Beside it, one line per side: the
   agency's colour bar and code name (or just the spy's name in a free-for-all), its members (the one
   moving is marked), trophies as tally strokes towards the goal, and the caught suspects' names.
-- **An interrogation** outlines the 3×3 area around the suspect with a dashed brass line, and puts
+- **An interrogation** frames the whole 3×3 area around the suspect as one bright, glowing yellow rectangle
+  (owner's request: bright enough to see from the sofa), gives the suspect asked about a thinner frame of its
+  own in off-white, and puts
   "Hand up" by each spy who raised one. It stays 8 seconds, or until the next move; the case log keeps it.
 - **The phone** is Shadow Duel's layout. The file says "You are a spy" or "Agent of <agency>" and lists
   your partners (their identities only with `teamsShareIdentities`). The tabs are Catch, Interrogate,
@@ -236,15 +238,33 @@ file.
   face-down names appear only in the Hitman's held-open file.
 
 ### 7c. Observers
-- **The watch page** (`/watch/CODE`, `screens/ObserverScreen.tsx`) is for a laptop or a phone, and it scrolls.
-  It shows the mode's own TV board, with a red name tag on the card each player is hiding as. Below that is
-  a slate, "The whole truth" (`game/observer/XrayFile.tsx`). It lists every player with their side, the suspect
-  they hide as and their hand, then the hit list face down, the first eight deck cards, and every line that was
-  told in private, each labelled "To Ann".
+- **The watch page** (`/watch/CODE`, `screens/ObserverScreen.tsx`) is watched from a PC or a TV, so it is one
+  screen that doesn't scroll (owner's request, 2026-12-25): the mode's own TV board on the left, with a red name
+  tag on the card each player is hiding as, and a case folder on the right (`game/observer/ObserverFolder.tsx`).
+  The folder has three manila tabs: **Game** (the TV's own side: turn, case log, teams), **View** (the "Where
+  could they be" switch and whose eyes to look through; the tab reads "View: Ann" while a lens is on) and
+  **File** ("The whole truth", `game/observer/XrayFile.tsx`: every player with their side, the suspect they
+  hide as and their hand, then the hit list face down, the first eight deck cards, and every line told in
+  private, each labelled "To Ann"). The sheet is a typed document clipped in the folder: off-white paper with ink on it (the TV's light colours
+  are re-inked by swapping the light tokens inside `.observer-folder__sheet`), and it scrolls inside the
+  folder. Below
+  900 px the board and the folder stack and the page scrolls.
 - **Nobody is watched in secret:** while an observer is connected, every room screen (TV, phones, the watch
   page itself) shows a red "👁 1 observer watching" stamp in the masthead.
 - **The VIP's switch** is in the house rules, with the watch address once it's on. During a game the VIP gets
   a "Send observers away" button (tap twice) in the bar.
+- **Through each player's eyes** (owner's request, `game/observer/Leads.tsx`): buttons on the View tab, "The whole
+  truth" and "Through Ann's eyes" for every player. A player's tab draws the board from that player's own
+  projection, tags only their card, marks their card and hand as their phone does, and the File tab becomes
+  "What Ann knows": their identity, hand and only the lines told to them (or their agency).
+- **Where could they be** (a switch, off by default): the suspects each player can't yet rule out as each other
+  player, worked out by the engine (`Leads`) from the case log and the player's own cards. In a player's tab
+  it's what that player knows; with the whole truth, for each player, every card at least one rival can't rule
+  out yet (partners don't count). Each player's colour is a dot on every card they could be on, bottom right
+  above the name strip; the key is a column of sticky notes stuck down the folder's left edge, one per player in their colour
+  ("Ann / 7 places"), slightly askew like real notes. Colours are never the only
+  cue: stickers carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
+  well and chose dots, 2026-12-25.)
 
 ## 8. How to play
 - **Pages** (`game/guides.ts`): each mode has its own walkthrough pages, in our own words. A page has a

@@ -4,6 +4,24 @@ import type { Line, ShiftRecord, TileView } from '../protocol/generated'
 import { direction, glide } from './motion'
 import { SuspectCard } from './SuspectCard'
 
+/** A coloured dot on a card: one player who could be hiding there. */
+export interface Dot {
+  readonly seat: number
+  readonly name: string
+  readonly color: string
+}
+
+/** What only an observer's board shows. */
+export interface ObserverMarks {
+  /** Who is hiding as which suspect: a name tag on the card. */
+  readonly tags?: ReadonlyMap<number, string>
+  /** Per card, the players who could be hiding there. */
+  readonly dots?: ReadonlyMap<number, readonly Dot[]>
+  /** Seen through one player's eyes: their own card and their hand, as their phone marks them. */
+  readonly mine?: number
+  readonly evidence?: ReadonlySet<number>
+}
+
 export interface ShiftControls {
   readonly can: (line: Line, by: number) => boolean
   readonly onShift: (line: Line, by: number) => void
@@ -19,8 +37,13 @@ interface Props {
   readonly lit?: ReadonlySet<number>
   readonly chosen?: ReadonlySet<number>
   readonly mine?: number
-  /** Outlined for everyone to see, like the square around a suspect just interrogated (TV). */
+  /**
+   * Outlined for everyone to see, like the square around a suspect just interrogated (TV). One frame goes
+   * around the whole area, which is always a rectangle of neighbours.
+   */
   readonly marked?: ReadonlySet<number>
+  /** The suspect at the heart of the marked area (the one interrogated), outlined on its own. */
+  readonly focus?: number
   /** The Hit List's current target, stamped with a crosshair for everyone to see. */
   readonly target?: number
   /** The viewer's evidence cards, marked where they stand (the open file). */
@@ -33,8 +56,8 @@ interface Props {
   readonly lastShift?: ShiftRecord
   /** Row and column numbers on the edges (TV), so the case log's "row 3" can be found. */
   readonly labels?: boolean
-  /** Who is hiding as which suspect: a name tag on the card. Only an observer's board has them. */
-  readonly tags?: ReadonlyMap<number, string>
+  /** Only an observer's board has these. */
+  readonly marks?: ObserverMarks
 }
 
 const GLIDE_MS = 420
@@ -53,13 +76,14 @@ export function Board(props: Props) {
     chosen,
     mine,
     marked,
+    focus,
     target,
     evidence,
     onTile,
     shift,
     lastShift,
     labels,
-    tags,
+    marks,
   } = props
   const { t } = useTranslation()
   const nodes = useRef(new Map<number, HTMLElement>())
@@ -92,6 +116,7 @@ export function Board(props: Props) {
       key={tile.id}
       className="board__cell"
       data-marked={marked?.has(tile.id) || undefined}
+      data-focus={focus === tile.id || undefined}
       data-target={target === tile.id || undefined}
       ref={(node) => {
         // With a cleanup function returned, React never calls this with null.
@@ -108,13 +133,41 @@ export function Board(props: Props) {
         cleared={tile.exonerated}
         lit={lit?.has(tile.id)}
         chosen={chosen?.has(tile.id)}
-        mine={mine === tile.id}
-        evidence={evidence?.has(tile.id)}
+        mine={(mine ?? marks?.mine) === tile.id}
+        evidence={(evidence ?? marks?.evidence)?.has(tile.id)}
         onPick={onTile && lit?.has(tile.id) ? () => onTile(tile.id) : undefined}
       />
-      {tags?.has(tile.id) && <span className="board__tag">{tags.get(tile.id)}</span>}
+      {marks?.tags?.has(tile.id) && <span className="board__tag">{marks.tags.get(tile.id)}</span>}
+      {marks?.dots?.has(tile.id) && (
+        <span
+          className="board__dots"
+          aria-label={marks.dots
+            .get(tile.id)!
+            .map((d) => d.name)
+            .join(', ')}
+        >
+          {marks.dots.get(tile.id)!.map((dot) => (
+            <span key={dot.seat} className="board__dot" style={{ background: dot.color }} />
+          ))}
+        </span>
+      )}
     </div>
   ))
+
+  const area = marked && frame(tiles, cols, marked)
+  if (area) {
+    cells.push(
+      <span
+        key={`area-${[...marked].join(',')}`}
+        className="board__area"
+        aria-hidden="true"
+        style={{
+          gridRow: `${area.top + offset} / ${area.bottom + offset + 1}`,
+          gridColumn: `${area.left + offset} / ${area.right + offset + 1}`,
+        }}
+      />,
+    )
+  }
 
   if (labels) {
     for (let c = 0; c < cols; c++) {
@@ -209,4 +262,18 @@ function track(count: number, edges: boolean, trailing: boolean): string {
 
 function isLast(last: ShiftRecord | undefined, axis: Line['axis'], index: number): boolean {
   return last?.line.axis === axis && last.line.index === index
+}
+
+/** The rows and columns the marked suspects span, or nothing when none are on the board. */
+function frame(tiles: readonly TileView[], cols: number, marked: ReadonlySet<number>) {
+  const cells = tiles.flatMap((tile, i) => (marked.has(tile.id) ? [i] : []))
+  if (cells.length === 0) return undefined
+  const rows = cells.map((i) => Math.floor(i / cols))
+  const columns = cells.map((i) => i % cols)
+  return {
+    top: Math.min(...rows),
+    bottom: Math.max(...rows),
+    left: Math.min(...columns),
+    right: Math.max(...columns),
+  }
 }

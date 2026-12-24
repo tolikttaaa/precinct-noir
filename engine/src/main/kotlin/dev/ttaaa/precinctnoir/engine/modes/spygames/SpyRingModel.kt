@@ -8,6 +8,8 @@ import dev.ttaaa.precinctnoir.engine.core.cards.Deck
 import dev.ttaaa.precinctnoir.engine.core.flow.Outcome
 import dev.ttaaa.precinctnoir.engine.core.ids.Seat
 import dev.ttaaa.precinctnoir.engine.core.ids.SuspectId
+import dev.ttaaa.precinctnoir.engine.core.rules.Hunch
+import dev.ttaaa.precinctnoir.engine.core.rules.Leads
 import dev.ttaaa.precinctnoir.engine.core.view.BoardView
 import dev.ttaaa.precinctnoir.engine.core.view.PendingView
 import kotlinx.serialization.SerialName
@@ -40,6 +42,7 @@ data class Side(val seats: List<Seat>, val trophies: List<SuspectId> = emptyList
  * @property identities indexed by seat. Every spy always has one.
  * @property discard cards passed over while redrawing because their suspect had died.
  * @property turn counts every spy's turns, starting at 1.
+ * @property leads what each spy has learned about where the others hide (schema v2).
  */
 @Serializable
 data class SpyRingModel(
@@ -54,6 +57,7 @@ data class SpyRingModel(
     val discard: List<SuspectId> = emptyList(),
     val turn: Int = 1,
     val lastShift: ShiftRecord? = null,
+    val leads: Leads = Leads(),
 ) {
     init {
         require(order.sorted() == seats) { "the turn order must list every seat once: $order" }
@@ -169,9 +173,12 @@ data class SpyMeView(val seat: Seat, val side: Int, val identity: SuspectId, val
 @Serializable
 data class SpyReveal(val identities: List<SuspectId>)
 
-/** What only an observer sees, all game long: every spy's identity by seat and the deck from the top card down. */
+/**
+ * What only an observer sees, all game long: every spy's identity by seat, the deck from the top card down, and
+ * for each spy the suspects they can't yet rule out as each other spy's identity.
+ */
 @Serializable
-data class SpyXray(val identities: List<SuspectId>, val deck: List<SuspectId>)
+data class SpyXray(val identities: List<SuspectId>, val deck: List<SuspectId>, val hunches: List<Hunch> = emptyList())
 
 /** One viewer's projection. The deck order and RNG state are never included, except in an observer's [xray]. */
 @Serializable
