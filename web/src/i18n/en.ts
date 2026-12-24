@@ -169,6 +169,13 @@ const en = {
   },
   game: {
     inProgress: '{{mode}} is on',
+    folder: {
+      label: 'The case folder',
+      turn: 'Your turn',
+      case: 'The case',
+      more: 'More',
+      tv: 'Case {{code}}',
+    },
     round: 'Round {{round}}',
     boardPending: 'This game’s board isn’t available in this version.',
     seat: 'You play in this round.',

@@ -32,8 +32,8 @@ export function ObserverFolder({
   const label = (tab: FolderTab) => (tab === 'view' ? viewLabel : t(`observer.folder.${tab}`))
   const content = { game, view, file }[open]
   return (
-    <aside className="observer-folder" data-stickers={stickers ? '' : undefined}>
-      <div role="tablist" aria-label={t('observer.folder.label')} className="observer-folder__tabs">
+    <aside className="case-folder" data-stickers={stickers ? '' : undefined}>
+      <div role="tablist" aria-label={t('observer.folder.label')} className="case-folder__tabs">
         {TABS.map((tab) => (
           <button
             key={tab}
@@ -42,7 +42,7 @@ export function ObserverFolder({
             role="tab"
             aria-selected={open === tab}
             aria-controls={`${id}-sheet`}
-            className="observer-folder__tab"
+            className="case-folder__tab"
             onClick={() => setOpen(tab)}
           >
             {label(tab)}
@@ -53,11 +53,11 @@ export function ObserverFolder({
         id={`${id}-sheet`}
         role="tabpanel"
         aria-labelledby={`${id}-${open}`}
-        className="observer-folder__sheet"
+        className="case-folder__sheet"
       >
         {content}
       </div>
-      {stickers && <div className="observer-folder__stickers">{stickers}</div>}
+      {stickers && <div className="case-folder__stickers">{stickers}</div>}
     </aside>
   )
 }

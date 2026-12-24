@@ -2001,28 +2001,58 @@ button.suspect-card:focus-visible {
   gap: 0.5rem;
 }
 
-/* The game's three parts, top (prompt, file, actions), field (the board, or the cards to choose from)
-   and rest (tally, log, help, room buttons), lay out as one column on a phone, in that order. */
-.duel-phone__top,
-.duel-phone__field,
-.duel-phone__rest {
+/* The game is a case folder (game/PlayerFolder.tsx): the turn sheet (prompt, file, actions), the field
+   (the board, or the cards to choose from), the case sheet (sides, tally, log) and the help sheet. On a
+   phone they stand in one column in that order; the folder's tabs are hidden, and each sheet wears its
+   own manila tab with its name. */
+.duel-phone__field {
   display: contents;
 }
 
+.duel-phone .duel-phone__tabs {
+  display: none;
+}
+
+.duel-phone .case-folder__sheet {
+  position: relative;
+  margin-top: 1.7rem;
+  overflow: visible;
+  border-width: 6px;
+  border-radius: 0 6px 6px 6px;
+}
+
+.duel-phone .case-folder__sheet::before {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 100%;
+  left: -6px;
+  padding: 0.35rem 1rem 0.2rem;
+  border-radius: 8px 8px 0 0;
+  background: var(--manila);
+  color: var(--ribbon);
+  font: 700 var(--step--1) / 1.1 var(--font-typed);
+}
+
+.duel-phone__more {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
 /* On a laptop (wide and landscape) the game is one screen with nothing to scroll: the field fills the
-   left at full height, and the top, the confirm bar and the rest stand in a column on the right, the
-   player's file always in view. */
+   left at full height, and the case folder stands on the right, one sheet open behind its manila tabs,
+   with the confirm bar under it. Only the open sheet scrolls, if ever. */
 @media (min-width: 64rem) and (orientation: landscape) {
   .screen--phone:has(> .duel-phone) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
-    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     grid-template-areas:
       'head head'
       'notice notice'
-      'field top'
-      'field bar'
-      'field rest';
+      'field tabs'
+      'field sheet'
+      'field bar';
     column-gap: clamp(1.5rem, 3vw, 3.5rem);
     max-width: 100rem;
     height: 100dvh;
@@ -2042,18 +2072,34 @@ button.suspect-card:focus-visible {
     display: contents;
   }
 
-  .duel-phone__top {
-    grid-area: top;
-    display: grid;
-    align-content: start;
-    gap: 1.25rem;
+  .duel-phone .duel-phone__tabs {
+    display: flex;
+    grid-area: tabs;
     padding-top: 0.5rem;
+  }
+
+  .duel-phone .case-folder__sheet {
+    grid-area: sheet;
+    margin: 0;
+    min-height: 0;
+    overflow-y: auto;
+    border-width: 10px;
+    border-top-width: 8px;
+  }
+
+  .duel-phone .case-folder__sheet::before {
+    content: none;
+  }
+
+  .duel-phone .case-folder__sheet[data-shut] {
+    display: none;
   }
 
   .duel-phone__field {
     grid-area: field;
     display: grid;
     align-items: center;
+    justify-items: center;
     min-height: 0;
     padding: 0.5rem 0 1.5rem;
     container-type: size;
@@ -2073,18 +2119,8 @@ button.suspect-card:focus-visible {
   .screen--phone:has(> .duel-phone) > .action-bar {
     grid-area: bar;
     position: static;
-    padding: 0.75rem 0 0;
+    padding: 0.75rem 0 1.25rem;
     background: none;
-  }
-
-  .duel-phone__rest {
-    grid-area: rest;
-    display: grid;
-    align-content: start;
-    gap: 1.5rem;
-    min-height: 0;
-    padding: 1.25rem 0 1.5rem;
-    overflow-y: auto;
   }
 }
 
@@ -2528,41 +2564,55 @@ button.suspect-card:focus-visible {
   border-radius: 50%;
 }
 
-/* The observer's case folder: the city keeps the screen, the folder sits beside it as tall as the city.
-   Manila tabs stick up from its top edge; only the sheet scrolls. */
-.observer-folder {
+/* The case folder beside the city on the TV and the watch page: the city keeps the screen, the folder
+   stands beside it as tall as the screen allows. Manila tabs stick up from its top edge (on the TV a
+   single label with the room's code); only the sheet scrolls. */
+.case-folder {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
-  height: calc(100dvh - 6vh - 5rem);
+  gap: 0;
+  height: calc(100dvh - 8vh - 5rem);
   min-height: 0;
 }
 
+.screen--observer .case-folder {
+  height: calc(100dvh - 6vh - 5rem);
+}
+
+.case-folder__tab--label {
+  display: inline-flex;
+  align-items: center;
+  background: var(--manila);
+  box-shadow: none;
+  cursor: default;
+}
+
 /* With the hints on, a column of stickers runs down the folder's left edge. */
-.observer-folder[data-stickers] {
+.case-folder[data-stickers] {
   grid-template-columns: auto minmax(0, 1fr);
 }
 
-.observer-folder[data-stickers] .observer-folder__tabs,
-.observer-folder[data-stickers] .observer-folder__sheet {
+.case-folder[data-stickers] .case-folder__tabs,
+.case-folder[data-stickers] .case-folder__sheet {
   grid-column: 2;
 }
 
-.observer-folder[data-stickers] .observer-folder__tabs {
+.case-folder[data-stickers] .case-folder__tabs {
   grid-row: 1;
 }
 
-.observer-folder[data-stickers] .observer-folder__sheet {
+.case-folder[data-stickers] .case-folder__sheet {
   grid-row: 2;
 }
 
-.observer-folder__tabs {
+.case-folder__tabs {
   display: flex;
   gap: 0.3rem;
   padding-left: 0.75rem;
 }
 
-.observer-folder__tab {
+.case-folder__tab {
   min-height: 44px;
   padding: 0.45rem 1.1rem 0.35rem;
   border: 0;
@@ -2574,12 +2624,12 @@ button.suspect-card:focus-visible {
   box-shadow: inset 0 -6px 8px -6px rgb(11 15 21 / 0.45);
 }
 
-.observer-folder__tab[aria-selected='true'] {
+.case-folder__tab[aria-selected='true'] {
   background: var(--manila);
   box-shadow: none;
 }
 
-.observer-folder__tab:focus-visible {
+.case-folder__tab:focus-visible {
   outline: 2px solid var(--brass-light);
   outline-offset: 2px;
 }
@@ -2588,7 +2638,7 @@ button.suspect-card:focus-visible {
  * The sheet is a typed document in the manila folder: off-white paper with ink on it. What the TV draws in
  * light colours on its dark slate is re-inked here by swapping the light tokens for dark ones.
  */
-.observer-folder__sheet {
+.case-folder__sheet {
   --fog: var(--ribbon);
   --smoke-light: var(--ribbon-faint);
   --brass-light: #7a4f12;
@@ -2615,31 +2665,86 @@ button.suspect-card:focus-visible {
     0 10px 30px rgb(0 0 0 / 0.45);
 }
 
-.observer-folder__sheet .duel-seats__seat[data-moving] {
-  background: rgb(122 79 18 / 0.1);
+/* On the folder's paper the players are sticky notes: one per player in a duel or the hit list, one
+   per spy or agency in Spy Ring (an agency's note in its colour, with its members on it). They sit a
+   little askew, like notes stuck down by hand; the one whose turn it is lies straight, ringed in ink. */
+.case-folder__sheet .duel-seats,
+.case-folder__sheet .spy-sides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem 1.1rem;
+  padding: 0.2rem 0.3rem 0.4rem;
 }
 
-.observer-folder__sheet .kill-meter__stroke {
+.case-folder__sheet .duel-seats__seat,
+.case-folder__sheet .spy-sides__side {
+  --note: #f3e48a;
+
+  min-width: 8rem;
+  padding: 0.6rem 0.85rem 0.7rem;
+  border: 0;
+  border-radius: 1px 1px 1px 12px;
+  background: color-mix(in srgb, var(--note) 55%, #fbf6e4);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.12),
+    2px 7px 12px -5px rgb(0 0 0 / 0.5);
+  transform: rotate(-1.6deg);
+}
+
+.case-folder__sheet .duel-seats__seat:nth-child(even),
+.case-folder__sheet .spy-sides__side:nth-child(even) {
+  transform: rotate(1.3deg);
+}
+
+.case-folder__sheet .duel-seats__seat:nth-child(3n),
+.case-folder__sheet .spy-sides__side:nth-child(3n) {
+  transform: rotate(-0.5deg);
+}
+
+.case-folder__sheet .spy-sides[data-teams] .spy-sides__side {
+  --note: var(--agency);
+
+  padding-left: 0.85rem;
+  border-left: 0;
+}
+
+.case-folder__sheet .duel-seats__seat[data-moving],
+.case-folder__sheet .spy-sides__side:has(.spy-sides__member[data-moving]) {
+  outline: 3px solid var(--brass-light);
+  outline-offset: 3px;
+  transform: none;
+}
+
+.case-folder__sheet .spy-sides__member {
+  padding: 0.1rem 0;
+}
+
+.case-folder__sheet .spy-sides__member[data-moving] {
+  background: none;
+}
+
+.case-folder__sheet .kill-meter__stroke {
   background: rgb(42 36 28 / 0.15);
 }
 
-.observer-folder__sheet .kill-meter__stroke[data-done] {
+.case-folder__sheet .kill-meter__stroke[data-done] {
   background: var(--stamp-red);
 }
 
 /* The file is already on a sheet: no second slate inside it. */
-.observer-folder__sheet .xray {
+.case-folder__sheet .xray {
   padding: 0;
   background: none;
   border: 0;
   box-shadow: none;
 }
 
-.observer-folder__sheet .xray__seats {
+.case-folder__sheet .xray__seats {
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 }
 
-.observer-folder__stickers {
+.case-folder__stickers {
   grid-row: 2;
   grid-column: 1;
   z-index: 1;
@@ -2822,24 +2927,24 @@ button.suspect-card:focus-visible {
   }
 
   /* On a phone the page scrolls: the folder follows the city at its natural height. */
-  .observer-folder,
-  .observer-folder[data-stickers] {
+  .case-folder,
+  .case-folder[data-stickers] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     height: auto;
   }
 
-  .observer-folder[data-stickers] .observer-folder__tabs,
-  .observer-folder[data-stickers] .observer-folder__sheet,
-  .observer-folder__stickers {
+  .case-folder[data-stickers] .case-folder__tabs,
+  .case-folder[data-stickers] .case-folder__sheet,
+  .case-folder__stickers {
     grid-column: 1;
   }
 
-  .observer-folder[data-stickers] .observer-folder__sheet {
+  .case-folder[data-stickers] .case-folder__sheet {
     grid-row: 3;
   }
 
-  .observer-folder__stickers {
+  .case-folder__stickers {
     grid-row: 2;
     margin: 0 0 0.5rem;
   }

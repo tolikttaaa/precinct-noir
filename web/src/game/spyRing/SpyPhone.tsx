@@ -4,6 +4,7 @@ import type { Command } from '../../net/roomSocket'
 import type { Choice, CollapseOption, Line, RoomView } from '../../protocol/generated'
 import { Board, type ShiftControls } from '../Board'
 import { GuideSheet } from '../Guide'
+import { PlayerFolder } from '../PlayerFolder'
 import { hasGuide } from '../guides'
 import { direction } from '../motion'
 import { Dossier } from '../shadowDuel/Dossier'
@@ -229,121 +230,135 @@ export function SpyPhone({ room, spy, send, refusalId, footer }: Props) {
 
   return (
     <>
-      <main className="room duel-phone spy-phone">
-        <div className="duel-phone__top">
-          {view.outcome ? (
-            <SpyOutcome room={room} view={view} />
-          ) : (
-            <div className="duel-phone__status">
-              <p className="duel-phone__prompt" role="status">
-                {myTurn ? spyYourPromptText(t, view) : spyPromptText(t, room, view)}
-              </p>
-              {!me && <p className="hint">{t('duel.watching')}</p>}
-            </div>
-          )}
-          {me && view.outcome === undefined && (
-            <Dossier
-              role={
-                view.teamPlay
-                  ? t('spy.youAreAgent', { agency: agencyName(t, me.side) })
-                  : t('spy.youAreSpy')
-              }
-              identity={me.identity}
-              partners={partners}
-              city={
-                <Board
-                  size="phone"
-                  rows={view.board.rows}
-                  cols={view.board.cols}
-                  tiles={view.board.tiles}
-                  mine={me.identity}
-                />
-              }
-            />
-          )}
-          {acting && (
-            <section className="actions">
-              {tabs.length > 1 && (
-                <div className="actions__tabs" role="tablist" aria-label={t('duel.actions')}>
-                  {tabs.map((tab) => (
-                    <button
-                      key={tab}
-                      type="button"
-                      role="tab"
-                      id={`action-${tab}`}
-                      className="actions__tab"
-                      aria-selected={tab === acting.tab}
-                      aria-controls="action-panel"
-                      data-off={!available(moves, tab) || undefined}
-                      onClick={() => setMode(startTab(tab, moves))}
-                    >
-                      {t(`spy.action.${tab}`)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div
-                className="actions__panel"
-                id="action-panel"
-                role="tabpanel"
-                aria-labelledby={`action-${acting.tab}`}
-                data-off={!open || undefined}
-              >
-                <p>{open ? t(`spy.explain.${acting.tab}`) : t(`spy.unavailable.${acting.tab}`)}</p>
-                {open && acting.tab === 'collapse' && !acting.option && (
-                  <div className="actions__ways">
-                    {(moves.collapse ?? []).map((o) => (
+      <PlayerFolder
+        className="spy-phone"
+        reset={decisionId}
+        turn={
+          <>
+            {view.outcome ? (
+              <SpyOutcome room={room} view={view} />
+            ) : (
+              <div className="duel-phone__status">
+                <p className="duel-phone__prompt" role="status">
+                  {myTurn ? spyYourPromptText(t, view) : spyPromptText(t, room, view)}
+                </p>
+                {!me && <p className="hint">{t('duel.watching')}</p>}
+              </div>
+            )}
+            {me && view.outcome === undefined && (
+              <Dossier
+                role={
+                  view.teamPlay
+                    ? t('spy.youAreAgent', { agency: agencyName(t, me.side) })
+                    : t('spy.youAreSpy')
+                }
+                identity={me.identity}
+                partners={partners}
+                city={
+                  <Board
+                    size="phone"
+                    rows={view.board.rows}
+                    cols={view.board.cols}
+                    tiles={view.board.tiles}
+                    mine={me.identity}
+                  />
+                }
+              />
+            )}
+            {acting && (
+              <section className="actions">
+                {tabs.length > 1 && (
+                  <div className="actions__tabs" role="tablist" aria-label={t('duel.actions')}>
+                    {tabs.map((tab) => (
                       <button
-                        key={o.direction}
+                        key={tab}
                         type="button"
-                        className="button button--quiet"
-                        onClick={() => setMode({ ...acting, option: o })}
+                        role="tab"
+                        id={`action-${tab}`}
+                        className="actions__tab"
+                        aria-selected={tab === acting.tab}
+                        aria-controls="action-panel"
+                        data-off={!available(moves, tab) || undefined}
+                        onClick={() => setMode(startTab(tab, moves))}
                       >
-                        {t(`duel.collapseWay.${o.direction}`)}
+                        {t(`spy.action.${tab}`)}
                       </button>
                     ))}
                   </div>
                 )}
-              </div>
-            </section>
-          )}
-        </div>
-        <div className="duel-phone__field">
-          <Board
-            size="phone"
-            rows={view.board.rows}
-            cols={view.board.cols}
-            tiles={view.board.tiles}
-            lit={lit}
-            chosen={chosen}
-            onTile={onTile}
-            shift={shift}
-          />
-        </div>
-        <div className="duel-phone__rest">
-          <SpySides room={room} view={view} you={me?.seat} />
-          <SpyCaseLog room={room} events={events} limit={4} publicOnly />
-          {me && (
-            <details className="help-now">
-              <summary>{t('duel.helpNow')}</summary>
-              <dl>
-                {TABS.map((action) => (
-                  <div key={action}>
-                    <dt>{t(`spy.action.${action}`)}</dt>
-                    <dd>{t(`spy.explain.${action}`)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
-          )}
-          {hasGuide(room.mode) && (
-            <button type="button" className="button button--quiet" onClick={() => setGuide(true)}>
-              {t('duel.howToPlay')}
-            </button>
-          )}
-          {view.outcome === undefined && <div className="duel-phone__room">{footer}</div>}
-        </div>
-      </main>
+                <div
+                  className="actions__panel"
+                  id="action-panel"
+                  role="tabpanel"
+                  aria-labelledby={`action-${acting.tab}`}
+                  data-off={!open || undefined}
+                >
+                  <p>
+                    {open ? t(`spy.explain.${acting.tab}`) : t(`spy.unavailable.${acting.tab}`)}
+                  </p>
+                  {open && acting.tab === 'collapse' && !acting.option && (
+                    <div className="actions__ways">
+                      {(moves.collapse ?? []).map((o) => (
+                        <button
+                          key={o.direction}
+                          type="button"
+                          className="button button--quiet"
+                          onClick={() => setMode({ ...acting, option: o })}
+                        >
+                          {t(`duel.collapseWay.${o.direction}`)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+          </>
+        }
+        field={
+          <>
+            <Board
+              size="phone"
+              rows={view.board.rows}
+              cols={view.board.cols}
+              tiles={view.board.tiles}
+              lit={lit}
+              chosen={chosen}
+              onTile={onTile}
+              shift={shift}
+            />
+          </>
+        }
+        game={
+          <>
+            <SpySides room={room} view={view} you={me?.seat} />
+            <SpyCaseLog room={room} events={events} limit={4} publicOnly />
+          </>
+        }
+        more={
+          <>
+            {me && (
+              <details className="help-now">
+                <summary>{t('duel.helpNow')}</summary>
+                <dl>
+                  {TABS.map((action) => (
+                    <div key={action}>
+                      <dt>{t(`spy.action.${action}`)}</dt>
+                      <dd>{t(`spy.explain.${action}`)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+            {hasGuide(room.mode) && (
+              <button type="button" className="button button--quiet" onClick={() => setGuide(true)}>
+                {t('duel.howToPlay')}
+              </button>
+            )}
+            {view.outcome === undefined && <div className="duel-phone__room">{footer}</div>}
+          </>
+        }
+      />
       <footer className="action-bar">
         {myTurn && <div className="duel-controls">{controls()}</div>}
         {view.outcome !== undefined && footer}

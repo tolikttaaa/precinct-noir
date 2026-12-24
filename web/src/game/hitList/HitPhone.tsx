@@ -4,6 +4,7 @@ import type { Command } from '../../net/roomSocket'
 import type { Choice, CollapseOption, Line, PickOpt, RoomView } from '../../protocol/generated'
 import { Board, type ShiftControls } from '../Board'
 import { GuideSheet } from '../Guide'
+import { PlayerFolder } from '../PlayerFolder'
 import { hasGuide } from '../guides'
 import { direction } from '../motion'
 import { Dossier } from '../shadowDuel/Dossier'
@@ -320,111 +321,120 @@ export function HitPhone({ room, hit, send, refusalId, footer }: Props) {
 
   return (
     <>
-      <main className="room duel-phone">
-        <div className="duel-phone__top">
-          {view.outcome ? (
-            <HitOutcome room={room} view={view} outcome={view.outcome} />
-          ) : (
-            <div className="duel-phone__status">
-              <p className="duel-phone__prompt" role="status">
-                {myTurn ? hitYourPromptText(t, view) : hitPromptText(t, room, view)}
-              </p>
-              {!me && <p className="hint">{t('duel.watching')}</p>}
-            </div>
-          )}
-          {me && view.outcome === undefined && (
-            <Dossier
-              role={t(`hit.youAre.${me.role}`)}
-              identity={me.identity}
-              hand={me.hand}
-              list={view.hitList}
-              city={
-                <Board
-                  size="phone"
-                  rows={view.board.rows}
-                  cols={view.board.cols}
-                  tiles={view.board.tiles}
-                  mine={me.identity}
-                  evidence={new Set(me.hand)}
-                />
-              }
-            />
-          )}
-          {acting && (
-            <section className="actions">
-              {tabs.length > 1 && (
-                <div className="actions__tabs" role="tablist" aria-label={t('duel.actions')}>
-                  {tabs.map((tab) => (
-                    <button
-                      key={tab}
-                      type="button"
-                      role="tab"
-                      id={`action-${tab}`}
-                      className="actions__tab"
-                      aria-selected={tab === acting.tab}
-                      aria-controls="action-panel"
-                      data-off={!available(moves, tab) || undefined}
-                      onClick={() => setMode(startTab(tab, moves))}
-                    >
-                      {t(`hit.action.${tab}`)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div
-                className="actions__panel"
-                id="action-panel"
-                role="tabpanel"
-                aria-labelledby={`action-${acting.tab}`}
-                data-off={!open || undefined}
-              >
-                <p>{open ? t(`hit.explain.${acting.tab}`) : t(`hit.unavailable.${acting.tab}`)}</p>
-                {open && acting.tab === 'collapse' && !acting.option && (
-                  <div className="actions__ways">
-                    {(moves.collapse ?? []).map((o) => (
+      <PlayerFolder
+        reset={decisionId}
+        turn={
+          <>
+            {view.outcome ? (
+              <HitOutcome room={room} view={view} outcome={view.outcome} />
+            ) : (
+              <div className="duel-phone__status">
+                <p className="duel-phone__prompt" role="status">
+                  {myTurn ? hitYourPromptText(t, view) : hitPromptText(t, room, view)}
+                </p>
+                {!me && <p className="hint">{t('duel.watching')}</p>}
+              </div>
+            )}
+            {me && view.outcome === undefined && (
+              <Dossier
+                role={t(`hit.youAre.${me.role}`)}
+                identity={me.identity}
+                hand={me.hand}
+                list={view.hitList}
+                city={
+                  <Board
+                    size="phone"
+                    rows={view.board.rows}
+                    cols={view.board.cols}
+                    tiles={view.board.tiles}
+                    mine={me.identity}
+                    evidence={new Set(me.hand)}
+                  />
+                }
+              />
+            )}
+            {acting && (
+              <section className="actions">
+                {tabs.length > 1 && (
+                  <div className="actions__tabs" role="tablist" aria-label={t('duel.actions')}>
+                    {tabs.map((tab) => (
                       <button
-                        key={o.direction}
+                        key={tab}
                         type="button"
-                        className="button button--quiet"
-                        onClick={() => setMode({ ...acting, option: o })}
+                        role="tab"
+                        id={`action-${tab}`}
+                        className="actions__tab"
+                        aria-selected={tab === acting.tab}
+                        aria-controls="action-panel"
+                        data-off={!available(moves, tab) || undefined}
+                        onClick={() => setMode(startTab(tab, moves))}
                       >
-                        {t(`duel.collapseWay.${o.direction}`)}
+                        {t(`hit.action.${tab}`)}
                       </button>
                     ))}
                   </div>
                 )}
-              </div>
-            </section>
-          )}
-          {picking && pickSwitch()}
-        </div>
-        <div className="duel-phone__field">
-          {picking && pickView === 'cards' ? pickCards(picking) : board}
-        </div>
-        <div className="duel-phone__rest">
-          <HitListStrip view={view} />
-          <HitCaseLog room={room} events={events} limit={4} publicOnly />
-          {me && (
-            <details className="help-now">
-              <summary>{t('duel.helpNow')}</summary>
-              <dl>
-                {ROLE_TABS[me.role].map((action) => (
-                  <div key={action}>
-                    <dt>{t(`hit.action.${action}`)}</dt>
-                    <dd>{t(`hit.explain.${action}`)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
-          )}
-          {hasGuide(room.mode) && (
-            <button type="button" className="button button--quiet" onClick={() => setGuide(true)}>
-              {t('duel.howToPlay')}
-            </button>
-          )}
-          {view.outcome === undefined && <div className="duel-phone__room">{footer}</div>}
-        </div>
-      </main>
+                <div
+                  className="actions__panel"
+                  id="action-panel"
+                  role="tabpanel"
+                  aria-labelledby={`action-${acting.tab}`}
+                  data-off={!open || undefined}
+                >
+                  <p>
+                    {open ? t(`hit.explain.${acting.tab}`) : t(`hit.unavailable.${acting.tab}`)}
+                  </p>
+                  {open && acting.tab === 'collapse' && !acting.option && (
+                    <div className="actions__ways">
+                      {(moves.collapse ?? []).map((o) => (
+                        <button
+                          key={o.direction}
+                          type="button"
+                          className="button button--quiet"
+                          onClick={() => setMode({ ...acting, option: o })}
+                        >
+                          {t(`duel.collapseWay.${o.direction}`)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+            {picking && pickSwitch()}
+          </>
+        }
+        field={<>{picking && pickView === 'cards' ? pickCards(picking) : board}</>}
+        game={
+          <>
+            <HitListStrip view={view} />
+            <HitCaseLog room={room} events={events} limit={4} publicOnly />
+          </>
+        }
+        more={
+          <>
+            {me && (
+              <details className="help-now">
+                <summary>{t('duel.helpNow')}</summary>
+                <dl>
+                  {ROLE_TABS[me.role].map((action) => (
+                    <div key={action}>
+                      <dt>{t(`hit.action.${action}`)}</dt>
+                      <dd>{t(`hit.explain.${action}`)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+            {hasGuide(room.mode) && (
+              <button type="button" className="button button--quiet" onClick={() => setGuide(true)}>
+                {t('duel.howToPlay')}
+              </button>
+            )}
+            {view.outcome === undefined && <div className="duel-phone__room">{footer}</div>}
+          </>
+        }
+      />
       <footer className="action-bar">
         {myTurn && <div className="duel-controls">{controls()}</div>}
         {view.outcome !== undefined && footer}

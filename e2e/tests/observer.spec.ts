@@ -66,6 +66,7 @@ test('an observer sees every secret until the VIP sends them away', async ({ bro
     })
 
     await test.step('the VIP sends the observer away mid-game', async () => {
+      await ann.sheet('more')
       await ann.page.getByRole('button', { name: en.game.sendObserversAway }).click()
       await ann.page.getByRole('button', { name: en.game.sendObserversConfirm }).click()
       await expect(

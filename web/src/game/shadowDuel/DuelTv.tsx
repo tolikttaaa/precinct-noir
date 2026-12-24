@@ -38,7 +38,7 @@ export function DuelTv({
           labels
         />
       </section>
-      <TvSide slot={side}>
+      <TvSide code={room.code} slot={side}>
         <DuelSeats room={room} view={view} />
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
         <KillMeter view={view} />

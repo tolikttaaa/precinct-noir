@@ -68,7 +68,18 @@ export class Player {
   /** What an action's tab says: what it does, or why it can't be done now. */
   async explanation(action: Action): Promise<string> {
     await this.choose(action)
-    return this.page.getByRole('tabpanel').innerText()
+    return this.page.locator('#action-panel').innerText()
+  }
+
+  /**
+   * Opens a sheet of the case folder (turn, case, or more: help and the room buttons). A laptop shows one
+   * sheet at a time behind tabs; a phone shows them all, so there's nothing to open.
+   */
+  async sheet(name: 'turn' | 'case' | 'more'): Promise<void> {
+    const tab = this.page
+      .getByRole('tablist', { name: this.t.game.folder.label })
+      .getByRole('tab', { name: this.t.game.folder[name], exact: true })
+    if (await tab.isVisible()) await tab.click()
   }
 
   private async litOnBoard(): Promise<number[]> {

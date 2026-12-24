@@ -175,6 +175,13 @@ const ru = {
   },
   game: {
     inProgress: 'Идёт «{{mode}}»',
+    folder: {
+      label: 'Папка дела',
+      turn: 'Ход',
+      case: 'Дело',
+      more: 'Ещё',
+      tv: 'Дело {{code}}',
+    },
     round: 'Раунд {{round}}',
     boardPending: 'Поле этой игры в этой версии недоступно.',
     seat: 'Вы играете в этом раунде.',

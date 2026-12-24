@@ -264,7 +264,7 @@ file.
   **File** ("The whole truth", `game/observer/XrayFile.tsx`: every player with their side, the suspect they
   hide as and their hand, then the hit list face down, the first eight deck cards, and every line told in
   private, each labelled "To Ann"). The sheet is a typed document clipped in the folder: off-white paper with ink on it (the TV's light colours
-  are re-inked by swapping the light tokens inside `.observer-folder__sheet`), and it scrolls inside the
+  are re-inked by swapping the light tokens inside `.case-folder__sheet`), and it scrolls inside the
   folder. Below
   900 px the board and the folder stack and the page scrolls.
 - **Nobody is watched in secret:** while an observer is connected, every room screen (TV, phones, the watch

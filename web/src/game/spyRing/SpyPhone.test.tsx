@@ -43,7 +43,7 @@ function phone(view: SpyRingView, legal: Opt[] = [], events: SpyRingEvent[] = []
 const bar = () => within(screen.getByRole('contentinfo'))
 const sent = (choice: object, decisionId = 7) => ({ t: 'act', decisionId, choice })
 const tab = (name: string) => screen.getByRole('tab', { name })
-const panel = () => within(screen.getByRole('tabpanel'))
+const panel = () => within(document.getElementById('action-panel') as HTMLElement)
 const lit = () => document.querySelectorAll('.duel-phone__field [data-lit]')
 
 describe('a spy’s phone on their turn', () => {
@@ -138,7 +138,7 @@ describe('a spy’s phone on their turn', () => {
       pending: { id: 7, actor: 0, kind: 'substep', prompt: 'collapse_more' },
     })
     const { send } = phone(view, again)
-    expect(screen.queryByRole('tab')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: 'Actions' })).toBeNull()
     expect(bar().getByRole('button', { name: 'Collapse again' })).toBeEnabled()
     fireEvent.click(bar().getByRole('button', { name: 'Stop' }))
     expect(send).toHaveBeenCalledWith(sent({ t: 'simple', action: 'stop_collapsing' }))
