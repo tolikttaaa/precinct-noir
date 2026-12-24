@@ -5,6 +5,7 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { resetConfigForTests } from '../hooks/useConfig'
 import { resetModesForTests } from '../hooks/useModes'
 import { initI18n } from '../i18n'
+import { resetCardTiltForTests } from '../game/tiltSetting'
 import { resetTurnstileForTests } from '../net/turnstile'
 import { resetLevelsForTests } from '../sound/levels'
 import { resetMusicForTests } from '../sound/music'
@@ -43,6 +44,7 @@ afterEach(async () => {
   resetTurnstileForTests()
   resetMusicForTests()
   resetLevelsForTests()
+  resetCardTiltForTests()
   delete window.turnstile
   await i18next.changeLanguage('en')
 })

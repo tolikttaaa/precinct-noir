@@ -78,7 +78,7 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
   if (duel) {
     return (
       <div className="screen screen--tv">
-        <Masthead music watching={room.watching} />
+        <Masthead music tilt watching={room.watching} />
         <ConnectionNotice connection={state.connection} />
         <DuelTv room={room} duel={duel} status={room.status === 'finished' ? rematch : undefined} />
       </div>
@@ -88,7 +88,7 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
   if (spy) {
     return (
       <div className="screen screen--tv">
-        <Masthead music watching={room.watching} />
+        <Masthead music tilt watching={room.watching} />
         <ConnectionNotice connection={state.connection} />
         <SpyTv room={room} spy={spy} status={room.status === 'finished' ? rematch : undefined} />
       </div>
@@ -98,7 +98,7 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
   if (hit) {
     return (
       <div className="screen screen--tv">
-        <Masthead music watching={room.watching} />
+        <Masthead music tilt watching={room.watching} />
         <ConnectionNotice connection={state.connection} />
         <HitTv room={room} hit={hit} status={room.status === 'finished' ? rematch : undefined} />
       </div>

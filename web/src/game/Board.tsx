@@ -1,8 +1,16 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Line, ShiftRecord, TileView } from '../protocol/generated'
 import { direction, glide } from './motion'
 import { SuspectCard } from './SuspectCard'
+import { tiltOf } from './tilt'
+import { cardTiltOn, subscribeCardTilt } from './tiltSetting'
 
 /** A coloured dot on a card: one player who could be hiding there. */
 export interface Dot {
@@ -86,6 +94,7 @@ export function Board(props: Props) {
     marks,
   } = props
   const { t } = useTranslation()
+  const tilted = useSyncExternalStore(subscribeCardTilt, cardTiltOn)
   const nodes = useRef(new Map<number, HTMLElement>())
   const rects = useRef(new Map<number, DOMRect>())
   const layout = `${rows}x${cols}:${tiles.map((tile) => tile.id).join(',')}`
@@ -127,30 +136,33 @@ export function Board(props: Props) {
       }}
       style={{ gridRow: Math.floor(i / cols) + offset, gridColumn: (i % cols) + offset }}
     >
-      <SuspectCard
-        id={tile.id}
-        dead={!tile.alive}
-        cleared={tile.exonerated}
-        lit={lit?.has(tile.id)}
-        chosen={chosen?.has(tile.id)}
-        mine={(mine ?? marks?.mine) === tile.id}
-        evidence={(evidence ?? marks?.evidence)?.has(tile.id)}
-        onPick={onTile && lit?.has(tile.id) ? () => onTile(tile.id) : undefined}
-      />
-      {marks?.tags?.has(tile.id) && <span className="board__tag">{marks.tags.get(tile.id)}</span>}
-      {marks?.dots?.has(tile.id) && (
-        <span
-          className="board__dots"
-          aria-label={marks.dots
-            .get(tile.id)!
-            .map((d) => d.name)
-            .join(', ')}
-        >
-          {marks.dots.get(tile.id)!.map((dot) => (
-            <span key={dot.seat} className="board__dot" style={{ background: dot.color }} />
-          ))}
-        </span>
-      )}
+      {/* The cell glides during a shift; the card inside it keeps its own lean. */}
+      <div className="board__card" style={{ '--tilt': tiltOf(tile.id) } as CSSProperties}>
+        <SuspectCard
+          id={tile.id}
+          dead={!tile.alive}
+          cleared={tile.exonerated}
+          lit={lit?.has(tile.id)}
+          chosen={chosen?.has(tile.id)}
+          mine={(mine ?? marks?.mine) === tile.id}
+          evidence={(evidence ?? marks?.evidence)?.has(tile.id)}
+          onPick={onTile && lit?.has(tile.id) ? () => onTile(tile.id) : undefined}
+        />
+        {marks?.tags?.has(tile.id) && <span className="board__tag">{marks.tags.get(tile.id)}</span>}
+        {marks?.dots?.has(tile.id) && (
+          <span
+            className="board__dots"
+            aria-label={marks.dots
+              .get(tile.id)!
+              .map((d) => d.name)
+              .join(', ')}
+          >
+            {marks.dots.get(tile.id)!.map((dot) => (
+              <span key={dot.seat} className="board__dot" style={{ background: dot.color }} />
+            ))}
+          </span>
+        )}
+      </div>
     </div>
   ))
 
@@ -239,6 +251,7 @@ export function Board(props: Props) {
       role="group"
       aria-label={t('duel.board')}
       data-edges={edges ? (shift ? 'arrows' : 'labels') : undefined}
+      data-straight={tilted ? undefined : true}
       style={
         {
           gridTemplateColumns: track(cols, edges, Boolean(shift)),

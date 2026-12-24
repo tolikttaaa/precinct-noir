@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { ModeInfo } from '../protocol/generated'
-import { member, roomView, shadowDuel } from '../test/fixtures'
+import { duelView, member, roomView, shadowDuel } from '../test/fixtures'
+import { Board } from '../game/Board'
 import { ConnectionNotice, Flash, Masthead } from './Chrome'
 import { ConfirmButton } from './ConfirmButton'
 import { Lineup } from './Lineup'
@@ -53,6 +54,27 @@ describe('Masthead', () => {
     expect(screen.queryByText(/observer/)).toBeNull()
     rerender(<Masthead code="BKTR" watching={3} />)
     expect(screen.getByText('3 observers watching')).toBeInTheDocument()
+  })
+
+  it('lays the board straight, and back at an angle, where the board is shown to a room', () => {
+    const { rerender } = render(<Masthead code="BKTR" />)
+    expect(screen.queryByRole('button', { name: 'Cards at an angle' })).toBeNull()
+    const tiles = duelView().board.tiles
+    rerender(
+      <>
+        <Masthead code="BKTR" tilt />
+        <Board size="tv" rows={5} cols={5} tiles={tiles} />
+      </>,
+    )
+    const toggle = screen.getByRole('button', { name: 'Cards at an angle' })
+    const board = screen.getByRole('group', { name: 'The city' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(board).not.toHaveAttribute('data-straight')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(board).toHaveAttribute('data-straight')
+    fireEvent.click(toggle)
+    expect(board).not.toHaveAttribute('data-straight')
   })
 
   it('can leave out the name, and adds the music where it plays', () => {

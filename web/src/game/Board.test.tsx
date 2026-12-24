@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { TileView } from '../protocol/generated'
 import { duelView, tile } from '../test/fixtures'
 import { Board } from './Board'
+import { tiltOf } from './tilt'
 
 const tiles = duelView().board.tiles
 
@@ -49,6 +50,24 @@ describe('Board', () => {
     const name = screen.getByRole('img', { name: 'Beatrice' }).querySelector('.suspect-card__name')
     expect(name).toHaveTextContent('Beatrice')
     expect((name as HTMLElement).style.getPropertyValue('--chars')).toBe('8')
+  })
+
+  it('leans each card by its own suspect, and keeps the lean when the card moves', () => {
+    const lean = () =>
+      new Map(
+        [...document.querySelectorAll<HTMLElement>('.board__cell')].map((cell) => [
+          cell.textContent,
+          cell.querySelector<HTMLElement>('.board__card')!.style.getPropertyValue('--tilt'),
+        ]),
+      )
+    const { rerender } = render(<Board size="tv" rows={5} cols={5} tiles={tiles} />)
+    const before = lean()
+    // Beatrice is suspect 2.
+    const beatrice = screen.getByRole('img', { name: 'Beatrice' }).closest('.board__cell')!
+    expect(before.get(beatrice.textContent)).toBe(String(tiltOf(2)))
+    expect(new Set(before.values()).size).toBeGreaterThan(20)
+    rerender(<Board size="tv" rows={5} cols={5} tiles={[...tiles].reverse()} />)
+    expect(lean()).toEqual(before)
   })
 
   it('lets only lit suspects be picked, and marks the chosen one and your own', () => {

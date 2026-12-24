@@ -33,6 +33,8 @@ screens must read from across a room in English and Russian.
 | `--stamp-red` | `#b0262c` (`#ff9ea2` on ink) | the room-code stamp, kills, destructive actions |
 | `--evidence-blue` | `#2e5e8e` (`#9cc0e6` on ink) | connection notices, and exonerated suspects in M5 |
 | `--brass` | `#b8945a` (`#dcbb80` light) | primary buttons, focus ring, VIP |
+| `--card-aspect` | `1.28` | every suspect card's height over its width: one shape for all cards, whatever the name |
+| `--card-tilt-max` | `3deg` | the most a card on the board leans either way (owner's request, 2026-12-25). Change it here; `0deg` lays every card straight |
 | `--agency-0`…`--agency-3` | `#a98bd1` `#b7bec8` `#6fc2b4` `#e08a6a` | Spy Ring agencies (Black Orchid, Grey Fedora, Silver Key, Red Ledger); always with the code name, never colour alone |
 
 The game is dark-only on purpose: it is played in living rooms and on TVs.
@@ -160,8 +162,12 @@ file.
 - **Suspect cards** (`game/SuspectCard.tsx`) are index cards: the portrait cropped to its top square
   (the face and shoulders, as big as the card allows), a file number in the corner, and the name in
   the condensed display face.
+  - **Every card is the same shape** (`aspect-ratio: 1 / var(--card-aspect)`), so all cards on a board are
+    the same size: the name row takes what the portrait leaves, and the card never grows or shrinks to fit
+    a name.
   - **The whole name always shows.** The card is a size container, and a long name shrinks to the
-    card's width (`--chars` is its length) instead of being cut off with an ellipsis.
+    card's width (`--chars` is its length) instead of being cut off with an ellipsis. It never outgrows
+    the name row (at most `20cqi`).
   - **Marks:** a dead suspect goes grey under a red grease-pencil X with the name struck through. A
     cleared suspect gets a "Cleared" stamp: solid blue on an opaque paper label with a paper margin,
     so it reads over the darkest portrait, sized to fit the card in either language.
@@ -170,6 +176,18 @@ file.
 - **The board** (`game/Board.tsx`) is a grid keyed by suspect id. After a shift or a collapse each card
   glides from where it was, and a card that wrapped around slides in from the edge. Reduced motion
   turns this off.
+- **Cards lean like cards dealt on a table** (TV and watch page only). Each card leans by its own
+  `--tilt` (−1 to 1, from the suspect's id, `game/tilt.ts`) times `--card-tilt-max`, so a card keeps its
+  lean wherever it moves, on every screen. The lean sits on `.board__card` inside the cell, and the cell
+  glides, so a shift never fights it.
+  - **They never touch.** The card is drawn `--card-fit` of its cell's width and the cell is
+    `--cell-ratio` as tall as it is wide (both worked out on `.board` from the two tokens), so a card
+    leaning by the most still fits its cell and the grid gap always shows between cards.
+  - The observer's name tags and dots, the focus frame and the Hit List crosshair lean with the card;
+    the Spy Ring area frame, row and column numbers and shift arrows stay on the grid.
+  - **Players' own boards stay straight** (`.board--phone`), and a toggle with two cards in the TV's and
+    the watch page's masthead lays the cards straight on that device (remembered per device,
+    `game/tiltSetting.ts`; `.board[data-straight]`).
 - **TV:** the board on the left, on its own dark slate so the cards read cleanly against the wall. It
   is as tall as the screen allows between the masthead and the overscan margin, with row and column
   numbers that match the case log ("row 3"). The line that moved last is highlighted. On the right, on

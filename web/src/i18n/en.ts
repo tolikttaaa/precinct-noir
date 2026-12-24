@@ -4,6 +4,7 @@ const en = {
   language: 'Language',
   languageNow: 'Language: {{name}}',
   sound: 'Sound',
+  cardTilt: 'Cards at an angle',
   volume: { music: 'Music', effects: 'Effects', off: 'Off' },
   languages: { en: 'English', ru: 'Русский' },
   home: {

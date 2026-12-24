@@ -86,6 +86,7 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | M7 | The Hit List: engine, server, screens, guide EN/RU, browser game → `v0.3.0` | ✅ (live, v0.3.0) | #39 |
 | O1 | Observers: the VIP's switch, the watch page with every secret (identities, hands, hidden lists, the deck, private lines), the "watching" stamp on every screen (owner's request) | ✅ (live, v0.3.2) | #45 |
 | O2 | Observers: through each player's eyes, and where each player could still be (a switch, as coloured dots) | 🟡 (PR open) | #51 |
+| B1 | Board cards: one size for every card, a slight lean on the TV (`--card-tilt-max`, 3°), straight on players' screens or by a masthead toggle (owner's request, 2026-12-25) | 🟡 (PR open) | – |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
