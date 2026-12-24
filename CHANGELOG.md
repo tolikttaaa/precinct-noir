@@ -14,12 +14,14 @@ were recorded for: the TV on top, the players' laptops and phones below.
 ![The watch page on a PC: the whole board, and the case folder beside it open on View](docs/changelog/unreleased/observer-folder.jpg)
 
 - **One screen for the PC or the TV:** the whole board fits on the screen, with a case folder beside it. Its
-  tabs are Game (turn and case log), View (whose eyes, and the dots on or off) and File (every secret).
+  tabs are Game (turn and case log), View (whose eyes, and the dots on or off) and File (every secret), and
+  its pages are typed paper, like real case documents.
 - **Through each player's eyes:** the View tab switches between "The whole truth" and any one player's
   view: only their own card tagged, their hand marked, and only what they were told.
 - **Where could they be:** a switch puts each player's coloured dot on every card they could still be on,
   going by everything said in the game and the cards the others hold. In a player's tab it's what that player
-  has worked out so far.
+  has worked out so far. A sticky note per player, in their colour, on the folder's edge says how many places
+  they could be.
 - **Spy Ring, on the TV:** after an interrogation, the whole 3×3 square gets one bright frame, and the suspect
   who was asked about gets a thinner frame of its own, so it's easy to see from the sofa.
 

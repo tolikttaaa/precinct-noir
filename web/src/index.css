@@ -2508,9 +2508,28 @@ button.suspect-card:focus-visible {
    Manila tabs stick up from its top edge; only the sheet scrolls. */
 .observer-folder {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   height: calc(100dvh - 6vh - 5rem);
   min-height: 0;
+}
+
+/* With the hints on, a column of stickers runs down the folder's left edge. */
+.observer-folder[data-stickers] {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.observer-folder[data-stickers] .observer-folder__tabs,
+.observer-folder[data-stickers] .observer-folder__sheet {
+  grid-column: 2;
+}
+
+.observer-folder[data-stickers] .observer-folder__tabs {
+  grid-row: 1;
+}
+
+.observer-folder[data-stickers] .observer-folder__sheet {
+  grid-row: 2;
 }
 
 .observer-folder__tabs {
@@ -2541,17 +2560,47 @@ button.suspect-card:focus-visible {
   outline-offset: 2px;
 }
 
+/*
+ * The sheet is a typed document in the manila folder: off-white paper with ink on it. What the TV draws in
+ * light colours on its dark slate is re-inked here by swapping the light tokens for dark ones.
+ */
 .observer-folder__sheet {
+  --fog: var(--ribbon);
+  --smoke-light: var(--ribbon-faint);
+  --brass-light: #7a4f12;
+  --stamp-red-light: var(--stamp-red);
+  --evidence-blue-light: var(--evidence-blue);
+  --agency-0: #6a4699;
+  --agency-1: #59616b;
+  --agency-2: #2a7468;
+  --agency-3: #a24a2a;
+
   display: grid;
   align-content: start;
   gap: 1.5rem;
   min-height: 0;
   overflow-y: auto;
   padding: clamp(0.9rem, 1.4vw, 1.5rem);
-  border-top: 6px solid var(--manila);
-  border-radius: 0 0 6px 6px;
-  background: rgb(20 26 36 / 0.92);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  border: 10px solid var(--manila);
+  border-top-width: 8px;
+  border-radius: 0 6px 6px 6px;
+  background: var(--fibre), linear-gradient(180deg, #f6f1e2, #ece4cd);
+  color: var(--ribbon);
+  box-shadow:
+    inset 0 0 0 1px rgb(42 36 28 / 0.12),
+    0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+.observer-folder__sheet .duel-seats__seat[data-moving] {
+  background: rgb(122 79 18 / 0.1);
+}
+
+.observer-folder__sheet .kill-meter__stroke {
+  background: rgb(42 36 28 / 0.15);
+}
+
+.observer-folder__sheet .kill-meter__stroke[data-done] {
+  background: var(--stamp-red);
 }
 
 /* The file is already on a sheet: no second slate inside it. */
@@ -2566,8 +2615,14 @@ button.suspect-card:focus-visible {
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 }
 
-.observer-folder__footer {
-  padding: 0.75rem 0 0;
+.observer-folder__stickers {
+  grid-row: 2;
+  grid-column: 1;
+  z-index: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: -0.9rem;
+  padding: 0.6rem 0.2rem 0.6rem 0.4rem;
 }
 
 .view-sheet {
@@ -2592,19 +2647,19 @@ button.suspect-card:focus-visible {
   width: 100%;
   min-height: 44px;
   padding: 0.4rem 0.9rem;
-  border: 1px solid rgb(226 207 158 / 0.35);
+  border: 1px solid rgb(42 36 28 / 0.35);
   border-radius: 4px;
-  background: transparent;
-  color: var(--fog);
+  background: rgb(255 255 255 / 0.35);
+  color: var(--ribbon);
   font: 600 var(--step-0) / 1.2 var(--font-body);
   text-align: left;
   cursor: pointer;
 }
 
 .view-sheet__lens[aria-pressed='true'] {
-  border-color: var(--brass);
-  background: var(--brass);
-  color: var(--ink);
+  border-color: var(--ribbon);
+  background: var(--ribbon);
+  color: #f6f1e2;
 }
 
 .view-sheet__lens:focus-visible {
@@ -2612,28 +2667,63 @@ button.suspect-card:focus-visible {
   outline-offset: 2px;
 }
 
+/* The hints' key: a sticky note per player, in their colour, stuck on the folder's edge. */
 .leads-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
+  display: grid;
+  gap: 0.55rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 600 0.95rem / 1.3 var(--font-body);
-  color: var(--fog);
 }
 
-.leads-key__item {
-  display: inline-flex;
+.leads-key__sticker,
+.leads-key__note {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 0.4rem;
+  column-gap: 0.4rem;
+  width: 7.5rem;
+  margin: 0;
+  padding: 0.45rem 0.55rem 0.5rem;
+  border-radius: 1px 1px 1px 10px;
+  background: color-mix(in srgb, var(--seat, #e8dcae) 42%, #fbf6e4);
+  color: var(--ribbon);
+  font: 600 0.85rem / 1.2 var(--font-typed);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.15),
+    2px 6px 10px -4px rgb(0 0 0 / 0.55);
+  transform: rotate(-2deg);
+}
+
+.leads-key__sticker:nth-child(even) {
+  transform: rotate(1.5deg) translateX(0.25rem);
+}
+
+.leads-key__sticker:nth-child(3n) {
+  transform: rotate(-0.5deg) translateX(-0.15rem);
+}
+
+.leads-key__note {
+  display: block;
+}
+
+.leads-key__sticker strong {
+  font: 700 var(--step-0) / 1.1 var(--font-display);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.leads-key__sticker span:last-child {
+  grid-column: 1 / -1;
 }
 
 .leads-key__dot {
   width: 0.8rem;
   aspect-ratio: 1;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--ribbon);
   border-radius: 50%;
+  background: var(--seat);
 }
 
 .xray {
@@ -2708,8 +2798,31 @@ button.suspect-card:focus-visible {
   }
 
   /* On a phone the page scrolls: the folder follows the city at its natural height. */
-  .observer-folder {
+  .observer-folder,
+  .observer-folder[data-stickers] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     height: auto;
+  }
+
+  .observer-folder[data-stickers] .observer-folder__tabs,
+  .observer-folder[data-stickers] .observer-folder__sheet,
+  .observer-folder__stickers {
+    grid-column: 1;
+  }
+
+  .observer-folder[data-stickers] .observer-folder__sheet {
+    grid-row: 3;
+  }
+
+  .observer-folder__stickers {
+    grid-row: 2;
+    margin: 0 0 0.5rem;
+  }
+
+  .leads-key {
+    display: flex;
+    flex-wrap: wrap;
   }
 
   .screen--observer .duel-tv {

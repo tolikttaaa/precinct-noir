@@ -222,8 +222,8 @@ const en = {
         'Where {{name}} can’t yet rule out each other player, going by the case log and their own cards.',
       none: 'Nobody to look for yet.',
       who: 'Players to look for',
-      places_one: '{{name}}: {{count}} place',
-      places_other: '{{name}}: {{count}} places',
+      count_one: '{{count}} place',
+      count_other: '{{count}} places',
     },
   },
   duel: {

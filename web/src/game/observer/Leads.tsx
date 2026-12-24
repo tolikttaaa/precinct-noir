@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Hunt, XraySeat } from './xray'
 
@@ -63,13 +63,18 @@ export function ViewSheet({ seats, lens, onLens, on, onToggle }: ViewProps) {
 /** The key to the dots on the board: each hunted player's colour, name and how many places they could be. */
 export function LeadsKey({ hunts }: { hunts: readonly Hunt[] }) {
   const { t } = useTranslation()
-  if (hunts.length === 0) return <p className="hint leads-key">{t('observer.leads.none')}</p>
+  if (hunts.length === 0) return <p className="leads-key__note">{t('observer.leads.none')}</p>
   return (
     <ul className="leads-key" aria-label={t('observer.leads.who')}>
       {hunts.map((hunt) => (
-        <li key={hunt.seat} className="leads-key__item">
-          <span className="leads-key__dot" style={{ background: hunt.color }} aria-hidden="true" />
-          {t('observer.leads.places', { name: hunt.name, count: hunt.suspects.size })}
+        <li
+          key={hunt.seat}
+          className="leads-key__sticker"
+          style={{ '--seat': hunt.color } as CSSProperties}
+        >
+          <span className="leads-key__dot" aria-hidden="true" />
+          <strong>{hunt.name}</strong>
+          <span>{t('observer.leads.count', { count: hunt.suspects.size })}</span>
         </li>
       ))}
     </ul>

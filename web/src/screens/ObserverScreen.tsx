@@ -186,7 +186,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
             />
           }
           file={<XrayFile xray={xray} secrets={secrets} only={own} />}
-          footer={leadsOn ? <LeadsKey hunts={huntList} /> : undefined}
+          stickers={leadsOn ? <LeadsKey hunts={huntList} /> : undefined}
         />
       )
     : undefined

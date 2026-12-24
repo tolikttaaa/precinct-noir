@@ -245,7 +245,9 @@ file.
   could they be" switch and whose eyes to look through; the tab reads "View: Ann" while a lens is on) and
   **File** ("The whole truth", `game/observer/XrayFile.tsx`: every player with their side, the suspect they
   hide as and their hand, then the hit list face down, the first eight deck cards, and every line told in
-  private, each labelled "To Ann"). The sheet scrolls inside the folder; the colour key sits under it. Below
+  private, each labelled "To Ann"). The sheet is a typed document clipped in the folder: off-white paper with ink on it (the TV's light colours
+  are re-inked by swapping the light tokens inside `.observer-folder__sheet`), and it scrolls inside the
+  folder. Below
   900 px the board and the folder stack and the page scrolls.
 - **Nobody is watched in secret:** while an observer is connected, every room screen (TV, phones, the watch
   page itself) shows a red "👁 1 observer watching" stamp in the masthead.
@@ -259,8 +261,9 @@ file.
   player, worked out by the engine (`Leads`) from the case log and the player's own cards. In a player's tab
   it's what that player knows; with the whole truth, for each player, every card at least one rival can't rule
   out yet (partners don't count). Each player's colour is a dot on every card they could be on, bottom right
-  above the name strip; the chips under the folder ("Ann: 7 places") are the key. Colours are never the only
-  cue: chips carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
+  above the name strip; the key is a column of sticky notes stuck down the folder's left edge, one per player in their colour
+  ("Ann / 7 places"), slightly askew like real notes. Colours are never the only
+  cue: stickers carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
   well and chose dots, 2026-12-25.)
 
 ## 8. How to play
