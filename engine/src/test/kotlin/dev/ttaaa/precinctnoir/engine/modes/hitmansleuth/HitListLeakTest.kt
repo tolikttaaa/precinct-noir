@@ -11,6 +11,9 @@ import dev.ttaaa.precinctnoir.engine.core.rng.RngState
 import dev.ttaaa.precinctnoir.engine.core.view.Viewer
 import dev.ttaaa.precinctnoir.engine.testing.playout
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.serialization.json.JsonObject
@@ -85,6 +88,22 @@ class HitListLeakTest : FunSpec({
                 if (viewer == Viewer.Spectator) json shouldNotContain "\"me\""
                 val hitman = viewer == Viewer.Player(state.model.hitman)
                 (view.hitList != null) shouldBe (hitman && state.model.config.hitListVisibleToHitman)
+            }
+        }
+    }
+
+    test("an observer sees every secret, the face-down list and the deck order; nobody else gets an x-ray") {
+        for (state in (plain + visible).take(300)) {
+            val m = state.model
+            val xray = HitList.project(state, Viewer.Observer).xray.shouldNotBeNull()
+            xray.deck shouldBe m.deck.cards
+            xray.hitList shouldBe m.hitList
+            xray.seats.map { Triple(it.role, it.identity, it.hand) } shouldBe
+                m.seats.map { Triple(m.roleOf(it), m.secret(it).identity, m.secret(it).hand) }
+            HitList.project(state, Viewer.Observer).me.shouldBeNull()
+            HitList.legalActions(state, Viewer.Observer).shouldBeEmpty()
+            for (viewer in listOf(Viewer.Spectator) + m.seats.map { Viewer.Player(it) }) {
+                HitList.project(state, viewer).xray.shouldBeNull()
             }
         }
     }

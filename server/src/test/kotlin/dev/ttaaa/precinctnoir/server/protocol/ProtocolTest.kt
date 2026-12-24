@@ -48,7 +48,7 @@ class ProtocolTest {
         assertThat(CloseReason.entries.associate { it.name to it.code }).isEqualTo(
             mapOf(
                 "BAD_TOKEN" to 4001, "AUTH_TIMEOUT" to 4002, "KICKED" to 4003, "ROOM_CLOSED" to 4004,
-                "HELLO_REQUIRED" to 4005, "LEFT" to 1000, "RESTARTING" to 1012,
+                "HELLO_REQUIRED" to 4005, "OBSERVERS_OFF" to 4006, "LEFT" to 1000, "RESTARTING" to 1012,
             ),
         )
     }

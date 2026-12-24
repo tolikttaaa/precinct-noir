@@ -11,7 +11,10 @@ import dev.ttaaa.precinctnoir.engine.core.ids.SuspectId
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Who a projection is for: a seated player, or the shared screen / anyone else. */
+/**
+ * Who a projection is for: a seated player, the shared screen (anyone else), or an observer the room allowed in,
+ * who sees everything: every identity, hand, hidden list and the deck order.
+ */
 @Serializable
 sealed interface Viewer {
     @Serializable
@@ -21,6 +24,10 @@ sealed interface Viewer {
     @Serializable
     @SerialName("player")
     data class Player(val seat: Seat) : Viewer
+
+    @Serializable
+    @SerialName("observer")
+    data object Observer : Viewer
 }
 
 /** Public tile state, copied field by field (whitelist) so new hidden tile data can't leak by default. */

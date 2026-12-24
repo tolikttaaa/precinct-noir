@@ -235,6 +235,17 @@ file.
   Sleuth's are Expose, Clear a suspect, Shift and Collapse. With `hitListVisibleToHitman`, the
   face-down names appear only in the Hitman's held-open file.
 
+### 7c. Observers
+- **The watch page** (`/watch/CODE`, `screens/ObserverScreen.tsx`) is for a laptop or a phone, and it scrolls.
+  It shows the mode's own TV board, with a red name tag on the card each player is hiding as. Below that is
+  a slate, "The whole truth" (`game/observer/XrayFile.tsx`). It lists every player with their side, the suspect
+  they hide as and their hand, then the hit list face down, the first eight deck cards, and every line that was
+  told in private, each labelled "To Ann".
+- **Nobody is watched in secret:** while an observer is connected, every room screen (TV, phones, the watch
+  page itself) shows a red "👁 1 observer watching" stamp in the masthead.
+- **The VIP's switch** is in the house rules, with the watch address once it's on. During a game the VIP gets
+  a "Send observers away" button (tap twice) in the bar.
+
 ## 8. How to play
 - **Pages** (`game/guides.ts`): each mode has its own walkthrough pages, in our own words. A page has a
   title, a few sentences and, optionally, a small picture of the city: you, your neighbours, a body, a

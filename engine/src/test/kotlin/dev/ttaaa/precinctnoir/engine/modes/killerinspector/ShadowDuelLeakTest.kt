@@ -11,6 +11,9 @@ import dev.ttaaa.precinctnoir.engine.core.rng.RngState
 import dev.ttaaa.precinctnoir.engine.core.view.Viewer
 import dev.ttaaa.precinctnoir.engine.testing.playout
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.serialization.json.JsonObject
@@ -72,6 +75,21 @@ class ShadowDuelLeakTest : FunSpec({
                 json shouldNotContain "\"rng\""
                 json shouldNotContain "\"cards\""
                 if (viewer == Viewer.Spectator) json shouldNotContain "\"me\""
+            }
+        }
+    }
+
+    test("an observer sees every secret and the deck order; nobody else gets an x-ray") {
+        for (state in all.take(200)) {
+            val m = state.model
+            val xray = ShadowDuel.project(state, Viewer.Observer).xray.shouldNotBeNull()
+            xray.deck shouldBe m.deck.cards
+            xray.seats.map { Triple(it.role, it.identity, it.hand) } shouldBe
+                m.seats.map { Triple(m.roleOf(it), m.secret(it).identity, m.secret(it).hand) }
+            ShadowDuel.project(state, Viewer.Observer).me.shouldBeNull()
+            ShadowDuel.legalActions(state, Viewer.Observer).shouldBeEmpty()
+            for (viewer in listOf(Viewer.Spectator) + m.seats.map { Viewer.Player(it) }) {
+                ShadowDuel.project(state, viewer).xray.shouldBeNull()
             }
         }
     }

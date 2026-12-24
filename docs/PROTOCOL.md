@@ -18,6 +18,7 @@ How browsers talk to the server. The Kotlin `@Serializable` types in
 |---|---|---|
 | `POST /api/rooms` `{turnstileToken, mode?}` | `201 {code, hostToken}`. The room starts in `mode` (the host's pick on the home screen), or the first mode without one; the VIP can still change it in the lobby | `422 unknown_mode` (checked before the bot check), `403 captcha_failed`, `503 captcha_unavailable`, `503 capacity` (300 rooms), `503 unavailable` (shutting down), `400 malformed` |
 | `POST /api/rooms/{code}/players` `{name}` | `201 {playerId, playerToken}` | `404 room_not_found`, `409 room_locked` (game running), `409 room_full` (9 players), `409 name_taken`, `422 invalid_name`, `400 malformed`, `503 unavailable` |
+| `POST /api/rooms/{code}/observers` (no body) | `201 {observerToken}`: an observer, who sees every secret (§3) | `403 observers_off` (the VIP hasn't allowed observers), `409 observers_full` (8 per room), `404 room_not_found`, `503 unavailable` |
 | `GET /api/rooms/{code}` | `200 {code, status, players, maxPlayers, mode}` | `404 room_not_found` |
 | `GET /api/modes` | `200 [{id, minPlayers, maxPlayers, config}]`: the modes this server offers. A mode whose screens aren't built yet can be held back with `app.hidden-modes` (empty by default) | |
 | `GET /api/config` | `200 {turnstileSiteKey?, version?, commit?}` (public settings for the web client; `version` is the running release, like `0.1.0`, absent in builds between releases; `commit` is the full commit hash) | |
@@ -32,7 +33,8 @@ described in [SECURITY.md](SECURITY.md).
 - **Names:** NFC-normalized, control and invisible formatting characters (including bidi overrides)
   removed, runs of spaces collapsed, 1–16 characters, unique per room ignoring case.
 - **Who gets a token:** the TV gets `hostToken` when it creates the room; each player gets their own
-  `playerToken` when joining. Clients keep them in `localStorage` per room.
+  `playerToken` when joining, and each observer their `observerToken`. Clients keep them in `localStorage`
+  per room.
 
 ## 2. WebSocket (`/ws`)
 
@@ -48,7 +50,7 @@ The first frame must be a hello, within **5 s**:
 {"t": "hello", "room": "BCDF", "token": "…", "lastEventSeq": 41}
 ```
 
-The server answers `welcome {you: {role: "host"|"player", playerId?}, protocol: 1}`, then the room, then,
+The server answers `welcome {you: {role: "host"|"player"|"observer", playerId?}, protocol: 1}`, then the room, then,
 if a game exists, your `game` view and the case-log `events` after `lastEventSeq` (all of them if you
 leave it out), marked `replay: true`: they happened before you connected, so clients show them without
 playing their sounds. Reconnecting is the same hello again: there is no separate resume message.
@@ -65,6 +67,7 @@ without running again, so resending after a reconnect is safe.
 | `set_config` | `config` (keys from the mode's `configSpec`; missing keys get defaults) | VIP | lobby |
 | `set_timer` | `seconds`: 60, 90, 120, or absent for off | VIP | lobby |
 | `show_guide` | `page` (0–19), or absent to hide the walkthrough from the board | VIP | lobby |
+| `set_observers` | `allowed`; turning it off forgets every observer's token and closes their sockets with 4006 | VIP | any time |
 | `kick` | `playerId` (not yourself) | VIP | lobby or finished |
 | `leave` | | any player | lobby or finished |
 | `start` | | VIP | lobby |
@@ -74,16 +77,17 @@ without running again, so resending after a reconnect is safe.
 Each command is answered with `ack {clientSeq}` or `rejected {clientSeq, reason}`, where `reason` is one
 of `not_vip`, `not_a_player`, `wrong_status`, `unknown_mode`, `invalid_config`, `invalid_timer`,
 `invalid_target`, `not_enough_players`, `unsupported_player_count` (a count the mode allows only with a switch, like 7 spies in Spy Ring without `sevenPlayers`) (`illegal_input` also covers a walkthrough page out of range), or the engine's own `not_your_decision`, `stale_decision`,
-`illegal_input`, `game_over`, `malformed`. A frame that isn't valid JSON for any message gets
+`illegal_input`, `game_over`, `malformed`. Observers send nothing: any command from them is refused with
+`not_a_player`. A frame that isn't valid JSON for any message gets
 `error {code: "malformed"}`.
 
 ### 2.3 Server → client
 | `t` | Meaning |
 |---|---|
 | `welcome` | who you are |
-| `room` | the room changed, or someone connected or disconnected: code, status, `version`, round, VIP, members (with `connected`), whether the TV is connected, mode, config, timer, seats (member ids by seat), last result, and the walkthrough page the board shows (`guide`, absent when hidden; starting a game or changing mode hides it) |
-| `game` | your projection of the game (`view`, mode-specific: `ShadowDuelView` …) and your `legal` options; `seat` is absent for the TV and spectators |
-| `events` | new case-log events you may see, each with its room-wide `seq`; `replay` is true for the ones caught up on when connecting |
+| `room` | the room changed, or someone connected or disconnected: code, status, `version`, round, VIP, members (with `connected`), whether the TV is connected, mode, config, timer, seats (member ids by seat), last result, and the walkthrough page the board shows (`guide`, absent when hidden; starting a game or changing mode hides it), whether observers are allowed and how many are connected (`watching`) |
+| `game` | your projection of the game (`view`, mode-specific: `ShadowDuelView` …) and your `legal` options; `seat` is absent for the TV, spectators and observers. An observer's view also has `xray`: every identity and hand, the face-down hit list and the deck from the top |
+| `events` | new case-log events you may see, each with its room-wide `seq`; `replay` is true for the ones caught up on when connecting. An observer gets every event, private ones tagged with who they were for (`to` a seat, or `team`) |
 | `nudge` | the turn timer ran out for the pending decision; nothing changes |
 | `ack` / `rejected` / `error` | replies to your messages |
 | `closing` | sent just before the server closes the socket, with a reason |
@@ -104,6 +108,7 @@ events; events drive the case log, toasts and animations.
 | 4003 | `kicked` | forget the token |
 | 4004 | `room_closed` | forget the room |
 | 4005 | `hello_required` | fix the client |
+| 4006 | `observers_off` | the VIP turned observers off: the observer's token is gone, so don't reconnect |
 
 The server pings every socket every 25 s (browsers answer automatically), which keeps Cloudflare from
 dropping idle connections after about 100 s.
@@ -116,6 +121,10 @@ dropping idle connections after about 100 s.
   start, end a running game, and start the next round. The TV only watches.
 - **Seats:** the first players to join, up to the mode's maximum; everyone else watches with the TV's
   view (no secrets). The VIP decides who plays by removing players before starting.
+- **Observers:** the VIP can let observers in (`set_observers`), at any time. An observer joins at
+  `/watch/CODE` without a name or a seat, and sees everything: every identity and hand, the hidden lists,
+  the deck order and every private event. So that nobody can be quietly coached, every screen shows how
+  many observers are watching, and turning the switch off sends them all away at once.
 - **Play again:** in Shadow Duel the same two players swap roles. Any change of mode or line-up starts
   with fresh random roles.
 - **Lifetimes:** a lobby with no accepted command for 30 min closes, and so does a finished game after

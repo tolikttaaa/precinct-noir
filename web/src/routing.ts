@@ -4,6 +4,7 @@ export type Route =
   | { readonly page: 'home' }
   | { readonly page: 'tv'; readonly code: string }
   | { readonly page: 'player'; readonly code: string }
+  | { readonly page: 'observer'; readonly code: string }
   | { readonly page: 'missing' }
 
 const ROOM_CODE = /^[BCDFGHJKLMNPQRSTVWXZ]{4}$/
@@ -14,14 +15,15 @@ export function normalizeCode(raw: string): string | null {
   return ROOM_CODE.test(code) ? code : null
 }
 
-/** `/` home, `/BKTR` a player's phone, `/tv/BKTR` the TV. */
+/** `/` home, `/BKTR` a player's phone, `/tv/BKTR` the TV, `/watch/BKTR` an observer. */
 export function parseRoute(path: string): Route {
   const parts = path.split('/').filter(Boolean)
   if (parts.length === 0) return { page: 'home' }
-  const tv = parts.length === 2 && parts[0] === 'tv'
-  const code = tv || parts.length === 1 ? normalizeCode(parts.at(-1)!) : null
+  const prefix = parts.length === 2 ? parts[0] : undefined
+  const page = prefix === 'tv' ? 'tv' : prefix === 'watch' ? 'observer' : undefined
+  const code = page || parts.length === 1 ? normalizeCode(parts.at(-1)!) : null
   if (!code) return { page: 'missing' }
-  return tv ? { page: 'tv', code } : { page: 'player', code }
+  return { page: page ?? 'player', code }
 }
 
 export function navigate(path: string): void {

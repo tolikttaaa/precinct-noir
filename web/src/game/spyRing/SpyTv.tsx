@@ -15,7 +15,18 @@ export const HANDS_MS = 8000
  * interrogation the square around the suspect is outlined and the spies who raised a hand are marked,
  * for a few seconds.
  */
-export function SpyTv({ room, spy, status }: { room: RoomView; spy: SpyGame; status?: string }) {
+export function SpyTv({
+  room,
+  spy,
+  status,
+  tags,
+}: {
+  room: RoomView
+  spy: SpyGame
+  status?: string
+  /** The observer's name tags (see Board). */
+  tags?: ReadonlyMap<number, string>
+}) {
   const { t, i18n } = useTranslation()
   const { view, events } = spy
   const asked = lastInterrogation(events)
@@ -37,6 +48,7 @@ export function SpyTv({ room, spy, status }: { room: RoomView; spy: SpyGame; sta
           cols={view.board.cols}
           tiles={view.board.tiles}
           lastShift={view.lastShift}
+          tags={tags}
           marked={showing ? around(view.board.tiles, view.board.cols, asked.target) : undefined}
           labels
         />
