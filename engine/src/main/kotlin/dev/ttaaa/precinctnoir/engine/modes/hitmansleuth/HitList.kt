@@ -34,6 +34,7 @@ import dev.ttaaa.precinctnoir.engine.core.persist.EngineJson
 import dev.ttaaa.precinctnoir.engine.core.persist.Migration
 import dev.ttaaa.precinctnoir.engine.core.rng.Rng
 import dev.ttaaa.precinctnoir.engine.core.rules.EvidencePlacement
+import dev.ttaaa.precinctnoir.engine.core.rules.Hunch
 import dev.ttaaa.precinctnoir.engine.core.rules.Queries
 import dev.ttaaa.precinctnoir.engine.core.view.BoardView
 import dev.ttaaa.precinctnoir.engine.core.view.PendingView
@@ -102,7 +103,7 @@ object HitList : FlowMode<HitListModel, HitListStep, HitListEvent, HitListView>(
     }
 
     override val id: String = "hitman_sleuth"
-    override val schemaVersion: Int = 1
+    override val schemaVersion: Int = 2
     override val players: IntRange = 2..2
     override val configSpec: ConfigSpec = ConfigSpec(
         listOf(
@@ -116,7 +117,9 @@ object HitList : FlowMode<HitListModel, HitListStep, HitListEvent, HitListView>(
         HitListEvent.serializer(),
         HitListView.serializer(),
     )
-    override val migrations: List<Migration> = emptyList()
+
+    /** v2 added `leads`; a game saved before has learned nothing yet, which its default says. */
+    override val migrations: List<Migration> = listOf(Migration(1) { it })
 
     override fun begin(players: Int, config: JsonObject, rng: Rng): HitListModel {
         val settings = EngineJson.decodeFromJsonElement(HitListConfig.serializer(), config)
@@ -170,6 +173,49 @@ object HitList : FlowMode<HitListModel, HitListStep, HitListEvent, HitListView>(
 
     override fun nudged(seat: Seat): HitListEvent = Nudged(seat)
 
+    /**
+     * Every public answer narrows where the other player can be. A kill places the Hitman next to the victim; a
+     * wrong Expose clears the suspect and places the Sleuth in `N[target]`; a successful Escape, or a Sleuth
+     * picking a new identity, voids every clue about them. Private draws are applied when reading.
+     */
+    override fun learn(model: HitListModel, events: List<HitListEvent>): HitListModel {
+        val board = model.board
+        val hitman = model.hitman
+        val sleuth = model.sleuth
+        val leads = events.fold(model.leads) { leads, event ->
+            when (event) {
+                is Killed -> leads.near(sleuth, hitman, board, board.neighbors(event.victim), inside = true)
+                    .let { if (event.sleuthHit) it.forget(sleuth) else it }
+                is Escaped -> if (event.exonerated != null) leads.forget(hitman) else leads
+                is Exposed -> if (event.correct) {
+                    leads
+                } else {
+                    leads.narrow(sleuth, hitman, board) { it != event.target }
+                        .near(hitman, sleuth, board, board.closedNeighbors(event.target), inside = true)
+                }
+                is Exonerated -> event.hitmanAdjacent?.let { leads.near(sleuth, hitman, board, board.neighbors(event.card), it) } ?: leads
+                is IdentityChosen -> leads.forget(event.seat)
+                else -> leads
+            }
+        }
+        return if (leads == model.leads) model else model.copy(leads = leads)
+    }
+
+    /**
+     * For each player, the suspects the other could be: the clues, limited to living suspects whose card the
+     * player hasn't seen (their own cards, the discard pile, exoneration markers, the face-up target, and the
+     * face-down list for a Hitman allowed to see it). The Sleuth is hunted only once they have an identity.
+     */
+    internal fun hunches(m: HitListModel): List<Hunch> = m.seats.flatMap { knower ->
+        val target = Seat(1 - knower.index)
+        if (m.secret(target).identity == null) return@flatMap emptyList()
+        val mine = m.secret(knower).let { listOfNotNull(it.identity) + it.hand }
+        val list = if (knower == m.hitman && m.config.hitListVisibleToHitman) m.hitList else emptyList()
+        val seen = (mine + m.discard + listOfNotNull(m.target) + list).toSet()
+        val possible = m.board.cells.filter { it.alive && !it.exonerated && it.id !in seen }.map(Tile::id)
+        listOf(m.leads.resolve(knower, target, possible))
+    }
+
     /** "Play again" swaps roles: the Sleuth becomes the Hitman. */
     override fun rematchConfig(state: GameState<HitListModel, HitListStep>): JsonObject =
         buildJsonObject { put("hitmanSeat", JsonPrimitive(state.model.sleuth.index)) }
@@ -196,7 +242,7 @@ object HitList : FlowMode<HitListModel, HitListStep, HitListEvent, HitListView>(
             outcome = state.outcome,
             me = mine?.let { HitMeView(it, m.roleOf(it), m.secret(it).identity, m.secret(it).hand) },
             reveal = state.outcome?.let { reveal(m) },
-            xray = if (viewer == Viewer.Observer) reveal(m).let { HitXray(it.seats, it.hitList, m.deck.cards) } else null,
+            xray = if (viewer == Viewer.Observer) reveal(m).let { HitXray(it.seats, it.hitList, m.deck.cards, if (state.outcome == null) hunches(m) else emptyList()) } else null,
         )
     }
 
