@@ -133,32 +133,40 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
             </div>
           </section>
         )}
-        <div className="tv__side slate">
-          {room.status === 'finished' && <RoundOver room={room} />}
-          <StoppedEarly room={room} />
-          <Lineup
-            members={room.members}
-            playing={playingIds(room.members, room.seats, max)}
-            vip={room.vip}
-            mode={{ name: modeName(t, room.mode), players: max }}
-          />
-          <p className="tv__status" role="status">
-            {room.status === 'in_game'
-              ? ''
-              : vipName === undefined
-                ? t('lobby.waitingForPlayers')
-                : room.status === 'lobby'
-                  ? t('lobby.waitingForVip', { name: vipName })
-                  : rematch}
-          </p>
-          {room.status === 'lobby' && (
-            <div className="tv__mode">
-              <h2 className="section-title">{modeName(t, room.mode)}</h2>
-              <p>{modeSummary(t, room.mode)}</p>
-            </div>
-          )}
-          {room.status === 'lobby' && <Version />}
-        </div>
+        {/* The room's case folder: a typed sheet with the players as notes in their colours. */}
+        <aside className="case-folder tv__side" aria-label={t('game.folder.tv', { code })}>
+          <div className="case-folder__tabs" aria-hidden="true">
+            <span className="case-folder__tab case-folder__tab--label">
+              {t('game.folder.tv', { code })}
+            </span>
+          </div>
+          <div className="case-folder__sheet">
+            {room.status === 'finished' && <RoundOver room={room} />}
+            <StoppedEarly room={room} />
+            <Lineup
+              members={room.members}
+              playing={playingIds(room.members, room.seats, max)}
+              vip={room.vip}
+              mode={{ name: modeName(t, room.mode), players: max }}
+            />
+            <p className="tv__status" role="status">
+              {room.status === 'in_game'
+                ? ''
+                : vipName === undefined
+                  ? t('lobby.waitingForPlayers')
+                  : room.status === 'lobby'
+                    ? t('lobby.waitingForVip', { name: vipName })
+                    : rematch}
+            </p>
+            {room.status === 'lobby' && (
+              <div className="tv__mode">
+                <h2 className="section-title">{modeName(t, room.mode)}</h2>
+                <p>{modeSummary(t, room.mode)}</p>
+              </div>
+            )}
+            {room.status === 'lobby' && <Version />}
+          </div>
+        </aside>
       </main>
     </div>
   )

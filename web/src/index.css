@@ -3054,3 +3054,52 @@ button.suspect-card:focus-visible {
 .case-folder__sheet .duel-seats .stamp {
   color: var(--ribbon);
 }
+
+/* The TV's room folder: on its paper the line-up is a row of sticky notes, one per player in their
+   colour, numbered by join order; the watchers stay a plain typed list under it. */
+.case-folder__sheet .lineup__wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.1rem;
+  padding: 0.3rem 0.2rem 0.5rem;
+}
+
+.case-folder__sheet .lineup__wall .suspect {
+  --brass-light: #7a4f12;
+
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 9rem;
+  min-height: 0;
+  padding: 0.55rem 0.9rem 0.7rem;
+  border: 0;
+  border-radius: 1px 1px 1px 12px;
+  background: color-mix(in srgb, var(--note, #f3e48a) 55%, #fbf6e4);
+  color: var(--ribbon);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.12),
+    2px 7px 12px -5px rgb(0 0 0 / 0.5);
+  transform: rotate(-1.6deg);
+}
+
+.case-folder__sheet .lineup__wall .suspect:nth-child(even) {
+  transform: rotate(1.3deg);
+}
+
+.case-folder__sheet .lineup__wall .suspect:nth-child(3n) {
+  transform: rotate(-0.5deg);
+}
+
+.case-folder__sheet .lineup__wall .suspect::before {
+  min-width: 1.8em;
+  background: rgb(42 36 28 / 0.12);
+}
+
+.case-folder__sheet .lineup__wall .stamp {
+  color: var(--ribbon);
+}
+
+.case-folder__sheet .lineup__wall .suspect[data-offline] .suspect__name {
+  color: var(--ribbon-faint);
+}

@@ -1,4 +1,6 @@
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { seatColor } from '../game/seatColors'
 import type { MemberView } from '../protocol/generated'
 import { ConfirmButton } from './ConfirmButton'
 import { Stamp } from './Stamp'
@@ -20,8 +22,14 @@ export function Lineup({ members, playing, vip, you, mode, onRemove }: Props) {
   const { t } = useTranslation()
   const players = members.filter((m) => playing.has(m.id))
   const watchers = members.filter((m) => !playing.has(m.id))
-  const row = (member: MemberView) => (
-    <li key={member.id} className="suspect" data-offline={!member.connected || undefined}>
+  // A player's colour follows the join order, which is also their seat: the TV's notes keep it.
+  const row = (member: MemberView, i: number) => (
+    <li
+      key={member.id}
+      className="suspect"
+      data-offline={!member.connected || undefined}
+      style={{ '--note': seatColor(i) } as CSSProperties}
+    >
       <span className="suspect__name">{member.name}</span>
       <span className="suspect__marks">
         {member.id === vip && <Stamp tone="brass">{t('lobby.vip')}</Stamp>}
