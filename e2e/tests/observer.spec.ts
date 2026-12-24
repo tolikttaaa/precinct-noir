@@ -45,6 +45,12 @@ test('an observer sees every secret until the VIP sends them away', async ({ bro
         await expect(player.page.locator('.dossier__role')).toBeVisible()
       const killer = (await ann.role()) === 'killer' ? ann : bob
       const hiding = await killer.identity()
+      // The secrets are in the folder's File tab; the Game tab is open first.
+      await expect(eye.getByRole('tab', { name: en.observer.folder.game })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+      await eye.getByRole('tab', { name: en.observer.folder.file }).click()
       const truth = eye.getByRole('region', { name: en.observer.xray })
       await expect(truth).toBeVisible()
       await expect(truth.getByText(en.observer.deck)).toBeVisible()
