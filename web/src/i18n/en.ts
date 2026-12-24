@@ -210,9 +210,6 @@ const en = {
     leads: {
       controls: 'How to see the board',
       toggle: 'Where could they be',
-      style: 'Show it as',
-      fade: 'Fade the rest',
-      dots: 'Dots',
       truthHint:
         'Each player could be on any card their rivals haven’t ruled out yet, going by the case log and their own cards.',
       eyesHint:

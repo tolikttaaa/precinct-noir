@@ -15,8 +15,6 @@ export interface Dot {
 export interface ObserverMarks {
   /** Who is hiding as which suspect: a name tag on the card. */
   readonly tags?: ReadonlyMap<number, string>
-  /** Cards pushed into the background: where the chosen player can't be. */
-  readonly faded?: ReadonlySet<number>
   /** Per card, the players who could be hiding there. */
   readonly dots?: ReadonlyMap<number, readonly Dot[]>
   /** Seen through one player's eyes: their own card and their hand, as their phone marks them. */
@@ -39,8 +37,13 @@ interface Props {
   readonly lit?: ReadonlySet<number>
   readonly chosen?: ReadonlySet<number>
   readonly mine?: number
-  /** Outlined for everyone to see, like the square around a suspect just interrogated (TV). */
+  /**
+   * Outlined for everyone to see, like the square around a suspect just interrogated (TV). One frame goes
+   * around the whole area, which is always a rectangle of neighbours.
+   */
   readonly marked?: ReadonlySet<number>
+  /** The suspect at the heart of the marked area (the one interrogated), outlined on its own. */
+  readonly focus?: number
   /** The Hit List's current target, stamped with a crosshair for everyone to see. */
   readonly target?: number
   /** The viewer's evidence cards, marked where they stand (the open file). */
@@ -73,6 +76,7 @@ export function Board(props: Props) {
     chosen,
     mine,
     marked,
+    focus,
     target,
     evidence,
     onTile,
@@ -112,8 +116,8 @@ export function Board(props: Props) {
       key={tile.id}
       className="board__cell"
       data-marked={marked?.has(tile.id) || undefined}
+      data-focus={focus === tile.id || undefined}
       data-target={target === tile.id || undefined}
-      data-faded={marks?.faded?.has(tile.id) || undefined}
       ref={(node) => {
         // With a cleanup function returned, React never calls this with null.
         nodes.current.set(tile.id, node as HTMLDivElement)
@@ -149,6 +153,21 @@ export function Board(props: Props) {
       )}
     </div>
   ))
+
+  const area = marked && frame(tiles, cols, marked)
+  if (area) {
+    cells.push(
+      <span
+        key={`area-${[...marked].join(',')}`}
+        className="board__area"
+        aria-hidden="true"
+        style={{
+          gridRow: `${area.top + offset} / ${area.bottom + offset + 1}`,
+          gridColumn: `${area.left + offset} / ${area.right + offset + 1}`,
+        }}
+      />,
+    )
+  }
 
   if (labels) {
     for (let c = 0; c < cols; c++) {
@@ -243,4 +262,18 @@ function track(count: number, edges: boolean, trailing: boolean): string {
 
 function isLast(last: ShiftRecord | undefined, axis: Line['axis'], index: number): boolean {
   return last?.line.axis === axis && last.line.index === index
+}
+
+/** The rows and columns the marked suspects span, or nothing when none are on the board. */
+function frame(tiles: readonly TileView[], cols: number, marked: ReadonlySet<number>) {
+  const cells = tiles.flatMap((tile, i) => (marked.has(tile.id) ? [i] : []))
+  if (cells.length === 0) return undefined
+  const rows = cells.map((i) => Math.floor(i / cols))
+  const columns = cells.map((i) => i % cols)
+  return {
+    top: Math.min(...rows),
+    bottom: Math.max(...rows),
+    left: Math.min(...columns),
+    right: Math.max(...columns),
+  }
 }

@@ -220,7 +220,9 @@ file.
 - **The board** reuses Shadow Duel's city, case log, deck and discard. Beside it, one line per side: the
   agency's colour bar and code name (or just the spy's name in a free-for-all), its members (the one
   moving is marked), trophies as tally strokes towards the goal, and the caught suspects' names.
-- **An interrogation** outlines the 3×3 area around the suspect with a dashed brass line, and puts
+- **An interrogation** frames the whole 3×3 area around the suspect as one bright, glowing yellow rectangle
+  (owner's request: bright enough to see from the sofa), gives the suspect asked about a thinner frame of its
+  own in off-white, and puts
   "Hand up" by each spy who raised one. It stays 8 seconds, or until the next move; the case log keeps it.
 - **The phone** is Shadow Duel's layout. The file says "You are a spy" or "Agent of <agency>" and lists
   your partners (their identities only with `teamsShareIdentities`). The tabs are Catch, Interrogate,
@@ -252,10 +254,10 @@ file.
 - **Where could they be** (a switch, off by default): the suspects each player can't yet rule out as each other
   player, worked out by the engine (`Leads`) from the case log and the player's own cards. In a player's tab
   it's what that player knows; with the whole truth, for each player, every card at least one rival can't rule
-  out yet (partners don't count). Two ways to show it, for the owner to choose between: **Fade the rest** (pick
-  a player by their chip, "Ann: 7 places"; every other card fades to grey) or **Dots** (each player's colour as
-  a dot on every card they could be on, and their chip as the key). Colours are never the only cue: chips
-  carry names, and each dot group is labelled with the names.
+  out yet (partners don't count). Each player's colour is a dot on every card they could be on, bottom right
+  above the name strip; the chips above the board ("Ann: 7 places") are the key. Colours are never the only
+  cue: chips carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
+  well and chose dots, 2026-12-25.)
 
 ## 8. How to play
 - **Pages** (`game/guides.ts`): each mode has its own walkthrough pages, in our own words. A page has a

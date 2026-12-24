@@ -127,7 +127,7 @@ describe('ObserverScreen', () => {
     ).toEqual([`To Bob You drew ${[7, 8, 9].map(name).join(', ')}.`, `To Ann You are ${name(6)}.`])
   })
 
-  it('sees the board through each player’s eyes, and where each one could be, faded or as dots', () => {
+  it('sees the board through each player’s eyes, and where each one could be, as dots', () => {
     stubFetch({ 'GET /api/modes': () => json(200, [shadowDuel]) })
     saveCredentials('BKTR', 'observer', { token: 'o', clientSeq: 0 })
     const { container } = render(<ObserverScreen code="BKTR" />)
@@ -173,7 +173,6 @@ describe('ObserverScreen', () => {
       [...container.querySelectorAll<HTMLElement>('.board__cell')].find((c) =>
         c.textContent?.includes(name(id)),
       )!
-    const faded = () => container.querySelectorAll('.board__cell[data-faded]').length
 
     // The whole truth: both tags, no overlay until it's switched on.
     expect(screen.getByRole('tab', { name: 'The whole truth' })).toHaveAttribute(
@@ -181,27 +180,17 @@ describe('ObserverScreen', () => {
       'true',
     )
     expect(container.querySelectorAll('.board__tag')).toHaveLength(2)
-    expect(faded()).toBe(0)
+    expect(container.querySelectorAll('.board__dots')).toHaveLength(0)
     const toggle = screen.getByRole('switch', { name: 'Where could they be' })
     fireEvent.click(toggle)
     expect(screen.getByText(/rivals haven’t ruled out/)).toBeInTheDocument()
-    // Fading shows one player at a time: Ann first, then Bob.
-    expect(screen.getByRole('button', { name: 'Ann: 3 places' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(faded()).toBe(22)
-    expect(cell(6)).not.toHaveAttribute('data-faded')
-    fireEvent.click(screen.getByRole('button', { name: 'Bob: 2 places' }))
-    expect(faded()).toBe(23)
-    expect(cell(13)).not.toHaveAttribute('data-faded')
-    // Dots show everyone at once, each in their own colour.
-    fireEvent.click(screen.getByRole('radio', { name: 'Dots' }))
-    expect(faded()).toBe(0)
+    // Dots show everyone at once, each in their own colour; the chips are the key.
     expect(container.querySelectorAll('.board__dots')).toHaveLength(5)
     expect(within(cell(6)).getByLabelText('Ann')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ann: 3 places' })).not.toBeInTheDocument()
+    expect(within(cell(13)).getByLabelText('Bob')).toBeInTheDocument()
+    expect(within(cell(7)).queryByLabelText(/Ann|Bob/)).toBeNull()
     expect(screen.getByText('Ann: 3 places')).toBeInTheDocument()
+    expect(screen.getByText('Bob: 2 places')).toBeInTheDocument()
 
     // Through Bob's eyes: only his tag, his own card and hand marked, his hunch, and only what he was told.
     fireEvent.click(screen.getByRole('tab', { name: 'Through Bob’s eyes' }))

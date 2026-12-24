@@ -7,7 +7,7 @@ import { hitOf } from '../game/hitList/hit'
 import { HitTv } from '../game/hitList/HitTv'
 import { hitLogLine } from '../game/hitList/text'
 import { XrayFile } from '../game/observer/XrayFile'
-import { Leads, type LeadsStyle } from '../game/observer/Leads'
+import { Leads } from '../game/observer/Leads'
 import {
   duelXray,
   hitXray,
@@ -102,8 +102,6 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   /** Whose eyes the board is seen through; undefined for the whole truth. */
   const [lens, setLens] = useState<number>()
   const [leadsOn, setLeadsOn] = useState(false)
-  const [style, setStyle] = useState<LeadsStyle>('fade')
-  const [chosen, setChosen] = useState<number>()
 
   useEffect(() => {
     if (state.ending) forgetCredentials(code, 'observer')
@@ -124,28 +122,19 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
           : undefined
     : undefined
   const huntList = useMemo(() => (xray ? hunts(xray, lens) : []), [xray, lens])
-  const hunted = huntList.find((h) => h.seat === chosen) ?? huntList[0]
   const own = lens === undefined ? undefined : xray?.seats.find((s) => s.seat === lens)
   const marks = useMemo((): ObserverMarks | undefined => {
     if (!xray) return undefined
     const tags = own
       ? new Map(own.identity === undefined ? [] : [[own.identity, own.name]])
       : identityTags(xray)
-    const leads =
-      !leadsOn || !room
-        ? {}
-        : style === 'dots'
-          ? { dots: huntDots(huntList) }
-          : hunted
-            ? { faded: new Set(boardIds(seen, room).filter((id) => !hunted.suspects.has(id))) }
-            : {}
     return {
       tags,
       mine: own?.identity,
       evidence: own?.hand && new Set(own.hand),
-      ...leads,
+      dots: leadsOn ? huntDots(huntList) : undefined,
     }
-  }, [xray, own, leadsOn, style, huntList, hunted, seen, room])
+  }, [xray, own, leadsOn, huntList])
 
   if (state.ending) {
     return (
@@ -197,11 +186,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
             onLens={setLens}
             on={leadsOn}
             onToggle={setLeadsOn}
-            style={style}
-            onStyle={setStyle}
             hunts={huntList}
-            chosen={hunted?.seat}
-            onChoose={setChosen}
           />
           {board}
           <XrayFile xray={xray} secrets={secrets} only={own} />
@@ -211,12 +196,6 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
       )}
     </div>
   )
-}
-
-/** The suspects on the board, in board order, whatever the mode. */
-function boardIds(state: RoomState, room: RoomView): number[] {
-  const view = (duelOf(state, room) ?? spyOf(state, room) ?? hitOf(state, room))?.view
-  return view ? view.board.tiles.map((tile) => tile.id) : []
 }
 
 /** Between games: who's in the room, and how the last game ended. */

@@ -75,17 +75,27 @@ describe('SpyTv', () => {
     const asked: SpyRingEvent = { t: 'interrogated', seat: 0, target: 12, hands: [0, 3] }
     const { update } = tv(spyView(teams), [asked, { t: 'turn_started', seat: 1, turn: 4 }])
     expect(marked()).toHaveLength(9)
+    // One bright frame around the whole 3×3 square (labels take the first row and column), and the suspect
+    // asked about framed on its own.
+    const area = document.querySelector<HTMLElement>('.board__area')!
+    expect(area.style.gridRow).toBe('3 / 6')
+    expect(area.style.gridColumn).toBe('3 / 6')
+    expect(document.querySelectorAll('.board__cell[data-focus]')).toHaveLength(1)
     expect(screen.getByText('Ann').closest('li')).toHaveAttribute('data-hand')
     expect(screen.getByText('Di').closest('li')).toHaveTextContent('Hand up')
     expect(screen.getByText('Bob').closest('li')).not.toHaveAttribute('data-hand')
     act(() => vi.advanceTimersByTime(HANDS_MS))
     expect(marked()).toHaveLength(0)
+    expect(document.querySelector('.board__area')).toBeNull()
+    expect(document.querySelector('.board__cell[data-focus]')).toBeNull()
     expect(screen.queryByText('Hand up')).toBeNull()
     // The next move clears the marks at once; a new interrogation brings them back.
     update([asked, { t: 'shifted', seat: 1, line: { axis: 'row', index: 0 }, by: 1 }])
     expect(marked()).toHaveLength(0)
     update([{ t: 'interrogated', seat: 1, target: 0, hands: [1] }])
     expect(marked()).toHaveLength(4)
+    // In the corner the area is only 2×2.
+    expect(document.querySelector<HTMLElement>('.board__area')!.style.gridRow).toBe('2 / 4')
   })
 
   it('ends with the verdict and who everyone was, without the log', () => {

@@ -50,6 +50,7 @@ export function SpyTv({
           lastShift={view.lastShift}
           marks={marks}
           marked={showing ? around(view.board.tiles, view.board.cols, asked.target) : undefined}
+          focus={showing ? asked.target : undefined}
           labels
         />
       </section>

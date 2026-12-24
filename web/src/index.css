@@ -2286,10 +2286,38 @@ button.suspect-card:focus-visible {
   margin: 0;
 }
 
-/* The square around an interrogated suspect, outlined on the TV for everyone. */
-.board__cell[data-marked] {
+/* The square around an interrogated suspect, framed as one area on the TV for everyone: bright enough to
+   find from the sofa. The suspect asked about gets a thinner frame of its own, in another colour. */
+.board__area {
+  position: relative;
+  z-index: 1;
+  margin: -7px;
+  border: 5px solid #ffd76a;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px rgb(11 15 21 / 0.85),
+    0 0 26px 6px rgb(255 215 106 / 0.55),
+    inset 0 0 22px rgb(255 215 106 / 0.35);
+  pointer-events: none;
+  animation: area-in 300ms ease-out;
+}
+
+@keyframes area-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board__area {
+    animation: none;
+  }
+}
+
+.board__cell[data-focus] {
   border-radius: 4px;
-  outline: 3px dashed var(--brass-light);
+  outline: 3px solid #f4f1ea;
   outline-offset: 2px;
 }
 
@@ -2445,13 +2473,7 @@ button.suspect-card:focus-visible {
   gap: 2rem;
 }
 
-/* Where a player could be. Faded cards step back rather than vanish, so the city stays readable. */
-.board__cell[data-faded] {
-  opacity: 0.22;
-  filter: grayscale(1);
-  transition: opacity 200ms ease;
-}
-
+/* Where a player could be: one coloured dot per player on every card they could be on. */
 .board__cell:has(.board__dots) {
   position: relative;
 }
@@ -2505,44 +2527,15 @@ button.suspect-card:focus-visible {
   cursor: pointer;
 }
 
-.leads__tab[aria-selected='true'],
-.leads__hunt[aria-pressed='true'] {
+.leads__tab[aria-selected='true'] {
   border-color: var(--brass);
   background: var(--brass);
   color: var(--ink);
 }
 
-button.leads__hunt {
-  cursor: pointer;
-}
-
-.leads__tab:focus-visible,
-.leads__hunt:focus-visible {
+.leads__tab:focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 2px;
-}
-
-.leads__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 2rem;
-}
-
-.leads__style {
-  display: flex;
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.leads__choice {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  cursor: pointer;
 }
 
 .leads__hint {

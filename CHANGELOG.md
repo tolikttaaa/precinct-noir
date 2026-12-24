@@ -13,8 +13,11 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 - **Through each player's eyes:** tabs above the board switch between "The whole truth" and any one player's
   view: only their own card tagged, their hand marked, and only what they were told.
-- **Where could they be:** a switch shows the cards each player could still be on, going by everything said
-  in the game and the cards the others hold. In a player's tab it's what that player has worked out so far.
+- **Where could they be:** a switch puts each player's coloured dot on every card they could still be on,
+  going by everything said in the game and the cards the others hold. In a player's tab it's what that player
+  has worked out so far.
+- **Spy Ring, on the TV:** after an interrogation, the whole 3×3 square gets one bright frame, and the suspect
+  who was asked about gets a thinner frame of its own, so it's easy to see from the sofa.
 
 ## [v0.3.2](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.3.2): observers (2026-12-24)
 
