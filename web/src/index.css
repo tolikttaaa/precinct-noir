@@ -2291,6 +2291,9 @@ button.suspect-card:focus-visible {
 .board__area {
   position: relative;
   z-index: 1;
+  /* The board centres its items; the frame has no content of its own, so it must stretch over its cells. */
+  align-self: stretch;
+  justify-self: stretch;
   margin: -7px;
   border: 5px solid #ffd76a;
   border-radius: 8px;
