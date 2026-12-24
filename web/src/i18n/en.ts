@@ -60,6 +60,8 @@ const en = {
     name_taken: 'Someone in this room already uses that name.',
     invalid_name: 'Use 1 to 16 letters, digits or spaces.',
     unknown_mode: 'That game can’t be played yet. Pick another one.',
+    observers_off: 'Room {{code}} isn’t letting observers in. The VIP can switch it on.',
+    observers_full: 'This room already has as many observers as it takes.',
     unexpected: 'Something went wrong. Try again.',
   },
   lobby: {
@@ -91,6 +93,10 @@ const en = {
     timerSeconds: '{{count}} s',
     timerHint: 'Reminds a slow player. Nobody’s turn is skipped.',
     boardOffline: 'The board screen is disconnected.',
+    observers: 'Let observers watch',
+    observersHint:
+      'An observer sees every secret: who each player is hiding as, their cards and the deck. Every screen shows when someone is watching.',
+    observersAt: 'Observers open {{address}}',
   },
   modes: {
     killer_inspector: {
@@ -172,6 +178,29 @@ const en = {
     over: 'Case closed',
     playAgain: 'Play again',
     waitingForRematch: 'Waiting for {{name}} to start the next round',
+    sendObserversAway: 'Send observers away',
+    sendObserversConfirm: 'Tap again to close their view',
+  },
+  observer: {
+    badge_one: '{{count}} observer watching',
+    badge_other: '{{count}} observers watching',
+    title: 'Watch room {{code}}',
+    intro:
+      'Observers see every secret: who each player is hiding as, their cards, the hidden lists and the deck. Every player’s screen shows that someone is watching.',
+    action: 'Watch',
+    working: 'Opening the file…',
+    waiting: 'Waiting for the next game to start.',
+    xray: 'The whole truth',
+    hiding: 'Hiding as',
+    noIdentity: 'Not chosen yet',
+    hand: 'In hand',
+    noHand: 'No cards',
+    hitList: 'The list, face down',
+    deck: 'The deck, top card first',
+    deckEmpty: 'The deck is empty.',
+    private: 'Told in private',
+    privateEmpty: 'Nothing private yet.',
+    to: 'To {{name}}',
   },
   duel: {
     role: { killer: 'Killer', inspector: 'Inspector' },
@@ -674,6 +703,7 @@ const en = {
     bad_token: 'This device is no longer in room {{code}}.',
     room_closed: 'Room {{code}} has closed.',
     left: 'You left room {{code}}.',
+    observers_off: 'The VIP sent the observers of room {{code}} away.',
     joinAgain: 'Join again',
     home: 'Back to the start',
     openRoom: 'Open a new room',

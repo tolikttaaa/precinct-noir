@@ -2,6 +2,7 @@ import type {
   ClientConfig,
   CreateRoomResponse,
   JoinResponse,
+  ObserveResponse,
   ModeInfo,
   RoomSummary,
 } from '../protocol/generated'
@@ -57,4 +58,5 @@ export const api = {
     call<CreateRoomResponse>('/api/rooms', post({ turnstileToken, mode })),
   join: (code: string, name: string) =>
     call<JoinResponse>(`/api/rooms/${code}/players`, post({ name })),
+  observe: (code: string) => call<ObserveResponse>(`/api/rooms/${code}/observers`, post({})),
 }

@@ -170,7 +170,11 @@ data class SeatReveal(val seat: Seat, val role: ShadowDuelRole, val identity: Su
 @Serializable
 data class Reveal(val seats: List<SeatReveal>)
 
-/** One viewer's projection. The deck order and RNG state are never included. */
+/** What only an observer sees, all game long: every seat's secrets and the deck from the top card down. */
+@Serializable
+data class DuelXray(val seats: List<SeatReveal>, val deck: List<SuspectId>)
+
+/** One viewer's projection. The deck order and RNG state are never included, except in an observer's [xray]. */
 @Serializable
 data class ShadowDuelView(
     val board: BoardView,
@@ -187,4 +191,5 @@ data class ShadowDuelView(
     val outcome: Outcome?,
     val me: MeView?,
     val reveal: Reveal?,
+    val xray: DuelXray? = null,
 )

@@ -19,6 +19,8 @@ describe('App', () => {
     expect(
       await screen.findByText('No room has the code BKTR. Check the code on the board.'),
     ).toBeInTheDocument()
+    act(() => navigate('/watch/bktr'))
+    expect(screen.getByRole('heading', { name: 'Watch room BKTR' })).toBeInTheDocument()
     act(() => navigate('/nowhere/at/all'))
     expect(screen.getByRole('heading', { name: 'Nothing here' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to the start' })).toHaveAttribute('href', '/')

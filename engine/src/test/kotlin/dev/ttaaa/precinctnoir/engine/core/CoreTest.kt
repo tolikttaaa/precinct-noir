@@ -271,6 +271,12 @@ class CoreTest : FunSpec({
             Audience.ToTeam(1).visibleTo(bob, teams::get).shouldBeFalse()
             Audience.ToTeam(1).visibleTo(Viewer.Spectator, teams::get).shouldBeFalse()
         }
+
+        test("an observer sees every event, private and team ones included") {
+            Audience.Public.visibleTo(Viewer.Observer) { null }.shouldBeTrue()
+            Audience.ToPlayer(Seat(0)).visibleTo(Viewer.Observer) { null }.shouldBeTrue()
+            Audience.ToTeam(1).visibleTo(Viewer.Observer) { null }.shouldBeTrue()
+        }
     }
 
     context("persistence") {

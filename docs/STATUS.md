@@ -4,7 +4,7 @@
 > built, and what is next, so development can resume from any point (a new session, a new agent,
 > or after a break). Update it in every milestone PR.
 >
-> **Last updated:** 2026-12-02. **`v0.3.0` is released and live** (2026-12-02): Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39). Next: M8, Cat Burglar.
+> **Last updated:** 2026-12-09. **`v0.3.0` is released and live** (2026-12-02): Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39). Next: M8, Cat Burglar.
 >
 > **Legend:** ✅ done and merged · 🟡 done on a branch / PR open · ⬜ not started · ⚠️ known issue or follow-up
 
@@ -84,12 +84,15 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | M6a | Spy Ring: engine rules, projections, server support (hidden from the home screen) | ✅ (hidden until M6b) | #34 |
 | M6b | Spy Ring: board and phone screens, guide EN/RU, browser games; then selectable → `v0.2.0` | ✅ (live, v0.2.0) | #35 |
 | M7 | The Hit List: engine, server, screens, guide EN/RU, browser game → `v0.3.0` | ✅ (live, v0.3.0) | #39 |
+| O1 | Observers: the VIP's switch, the watch page with every secret (identities, hands, hidden lists, the deck, private lines), the "watching" stamp on every screen (owner's request) | 🟡 (PR open) | – |
+| O2 | Observers: the cells each hidden player could still be in, from what their opponents know | ⬜ | – |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** M8, Cat Burglar: grill first, then one PR.
+**Next action:** finish O1 (observers, PR open), then O2 (the possible-cells overlay), then release `v0.4.0`. After
+that, M8, Cat Burglar: grill first, then one PR.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
 
@@ -385,6 +388,22 @@ The owner asked for background music with a noir atmosphere, and during the game
 - [x] Phone (`HitPhone.tsx`): tabs Kill / Escape / Shift / Collapse for the Hitman and Expose / Clear / Shift / Collapse for the Sleuth, with reasons; picks for the identity, the card to clear and the card to send back; the file holds the identity, the hand, and (with the switch) the list.
 - [x] Guide (10 pages, EN/RU, marks for the hitman and the target); sounds; browser game `e2e/tests/hit-list.spec.ts` (the hitman works down the list while the sleuth bluffs).
 - [x] Released as `v0.3.0` on 2026-12-02, with its changelog section and the browser-game videos.
+
+### O1–O2: Observers (owner's request, 2026-12-09; two PRs, then `v0.4.0`)
+Owner's answers: the VIP lets observers in with a switch, and every screen says how many are watching. An
+observer sees every secret: identities, targets, hands, the hidden lists, the deck order and every private
+line. The possible cells reflect what the hidden player's **opponents** could deduce.
+- [x] **O1, engine:** `Viewer.Observer` sees every event; each mode's view has `xray` for observers only
+  (`DuelXray`, `SpyXray`, `HitXray`: identities and hands by seat, the face-down hit list, the deck from the
+  top). Leak tests pin that no one else ever gets one.
+- [x] **O1, server:** `POST /api/rooms/{code}/observers` (`403 observers_off`, `409 observers_full` at 8);
+  `set_observers` for the VIP at any time (turning it off forgets observers' tokens and closes their sockets
+  with 4006); observers' commands are refused; private events reach observers tagged `to` / `team`; the room
+  view carries `observersAllowed` and `watching`.
+- [x] **O1, web:** the watch page, the lobby switch with the watch address, "Send observers away" during a
+  game, the masthead stamp on every room screen; browser test `e2e/tests/observer.spec.ts`.
+- [ ] **O2:** per hidden player, the cells still consistent with what their opponents have seen (public log
+  plus the opponents' own cards), drawn on the watch page's board.
 
 ### M8–M10: remaining modes ⬜
 Each mode follows the same recipe: engine rules + tests (every pinned ID) → projections → UI panels + tutorial (EN/RU) → E2E → deploy. Follow `CLAUDE.md` → *Engine conventions*.

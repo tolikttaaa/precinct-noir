@@ -42,6 +42,10 @@ enum class ResultKind {
 @Serializable
 data class Member(val id: Int, val name: String, val tokenHash: String, val lastClientSeq: Long = 0)
 
+/** An observer the VIP let in: no seat, no name, sees every secret (docs/PROTOCOL.md §1). */
+@Serializable
+data class Watcher(val id: Int, val tokenHash: String)
+
 /**
  * The game being played (or just finished).
  *
@@ -83,6 +87,10 @@ data class RoomSnapshot(
     val rematch: Rematch? = null,
     /** The walkthrough page on the board, if the VIP is showing one (lobby only). */
     val guide: Int? = null,
+    /** Whether observers may join; turning it off sends every observer away. */
+    val observersAllowed: Boolean = false,
+    val watchers: List<Watcher> = emptyList(),
+    val nextWatcherId: Int = 1,
     val version: Long = 1,
 ) {
     /** The VIP: the earliest player still in the room. */

@@ -7,6 +7,7 @@ import dev.ttaaa.precinctnoir.engine.core.api.AnyMode
 import dev.ttaaa.precinctnoir.engine.core.api.AnyResult
 import dev.ttaaa.precinctnoir.engine.core.api.Command
 import dev.ttaaa.precinctnoir.engine.core.api.ConfigOption
+import dev.ttaaa.precinctnoir.engine.core.events.Audience
 import dev.ttaaa.precinctnoir.engine.core.ids.Seat
 import dev.ttaaa.precinctnoir.engine.core.persist.EngineJson
 import dev.ttaaa.precinctnoir.engine.core.view.Viewer
@@ -54,6 +55,8 @@ sealed interface Principal {
     data object Host : Principal
 
     data class Player(val id: Int) : Principal
+
+    data class Observer(val id: Int) : Principal
 }
 
 /** A live room. Every field is read and written only while holding [lock]. */
@@ -129,6 +132,22 @@ class RoomService(
         }
     }
 
+    /** Lets an observer in, if the VIP allows observers. Returns the observer's token. */
+    fun observe(code: String): String {
+        requireAccepting()
+        val room = find(code) ?: throw notFound()
+        room.lock.withLock {
+            if (room.closed) throw notFound()
+            val snap = room.snap
+            if (!snap.observersAllowed) throw ApiException(403, "observers_off")
+            if (snap.watchers.size >= MAX_WATCHERS) throw ApiException(409, "observers_full")
+            val token = Tokens.create(random)
+            val watcher = Watcher(snap.nextWatcherId, Tokens.hash(token))
+            commit(room, snap.copy(watchers = snap.watchers + watcher, nextWatcherId = watcher.id + 1, lastActivity = clock.millis()))
+            return token
+        }
+    }
+
     fun summary(code: String): RoomSummary {
         val room = find(code) ?: throw notFound()
         room.lock.withLock {
@@ -155,6 +174,7 @@ class RoomService(
             val you = when (principal) {
                 Principal.Host -> You(Role.HOST)
                 is Principal.Player -> You(Role.PLAYER, principal.id)
+                is Principal.Observer -> You(Role.OBSERVER)
             }
             connection.send(ServerMessage.Welcome(you))
             broadcastRoom(room)
@@ -249,6 +269,10 @@ class RoomService(
 
     private fun run(room: Room, connection: Connection, who: Principal, command: ClientMessage.RoomCommand) {
         if (who is Principal.Player && room.snap.members.none { it.id == who.id }) return
+        if (who is Principal.Observer) {
+            connection.send(ServerMessage.Rejected(command.clientSeq, Refusal.NOT_A_PLAYER))
+            return
+        }
         if (command.clientSeq <= lastClientSeq(room.snap, who)) {
             connection.send(ServerMessage.Ack(command.clientSeq))
             return
@@ -270,6 +294,7 @@ class RoomService(
         is ClientMessage.SetConfig -> asVip(room, who, LOBBY_ONLY) { setConfig(room, command.config) }
         is ClientMessage.SetTimer -> asVip(room, who, LOBBY_ONLY) { setTimer(room, command.seconds) }
         is ClientMessage.ShowGuide -> asVip(room, who, LOBBY_ONLY) { showGuide(room, command.page) }
+        is ClientMessage.SetObservers -> asVip(room, who, ANY_STATUS) { setObservers(room, command.allowed) }
         is ClientMessage.Kick -> asVip(room, who, BETWEEN_GAMES) { kick(room, who as Principal.Player, command.playerId) }
         is ClientMessage.Leave -> leave(room, who)
         is ClientMessage.Start -> asVip(room, who, LOBBY_ONLY) { start(room) }
@@ -304,6 +329,17 @@ class RoomService(
     private fun showGuide(room: Room, page: Int?): Refusal? {
         if (page != null && page !in GUIDE_PAGES) return Refusal.ILLEGAL_INPUT
         commit(room, room.snap.copy(guide = page, lastActivity = clock.millis()))
+        return null
+    }
+
+    /** Turning observers off forgets their tokens and closes their sockets. */
+    private fun setObservers(room: Room, allowed: Boolean): Refusal? {
+        val snap = room.snap
+        commit(room, snap.copy(observersAllowed = allowed, watchers = if (allowed) snap.watchers else emptyList(), lastActivity = clock.millis()))
+        if (!allowed) {
+            room.connections.values.filter { it.principal is Principal.Observer }.toList().forEach { disconnect(room, it, CloseReason.OBSERVERS_OFF) }
+            broadcastRoom(room)
+        }
         return null
     }
 
@@ -447,7 +483,8 @@ class RoomService(
         attached.connection.send(ServerMessage.Game(room.snap.round, game.modeId, seat, view.view, view.legal))
         val visible = events.filter { mode.isVisible(game, it.audience, viewer) }
         if (visible.isNotEmpty()) {
-            attached.connection.send(ServerMessage.Events(room.snap.round, visible.map { EventView(it.seq, it.event) }, replay))
+            val views = visible.map { if (viewer == Viewer.Observer) tagged(it) else EventView(it.seq, it.event) }
+            attached.connection.send(ServerMessage.Events(room.snap.round, views, replay))
         }
     }
 
@@ -468,6 +505,8 @@ class RoomService(
             seats = snap.game?.seats ?: emptyList(),
             lastResult = snap.lastResult,
             guide = snap.guide,
+            observersAllowed = snap.observersAllowed,
+            watching = online.count { it is Principal.Observer },
         )
     }
 
@@ -512,20 +551,23 @@ class RoomService(
     private fun authenticate(snap: RoomSnapshot, token: String): Principal? = when {
         Tokens.matches(token, snap.hostTokenHash) -> Principal.Host
         else -> snap.members.firstOrNull { Tokens.matches(token, it.tokenHash) }?.let { Principal.Player(it.id) }
+            ?: snap.watchers.firstOrNull { Tokens.matches(token, it.tokenHash) }?.let { Principal.Observer(it.id) }
     }
 
     private fun viewerOf(record: GameRecord, principal: Principal): Viewer =
-        (principal as? Principal.Player)?.let { record.seats.indexOf(it.id) }?.takeIf { it >= 0 }?.let { Viewer.Player(Seat(it)) }
+        if (principal is Principal.Observer) Viewer.Observer else (principal as? Principal.Player)?.let { record.seats.indexOf(it.id) }?.takeIf { it >= 0 }?.let { Viewer.Player(Seat(it)) }
             ?: Viewer.Spectator
 
     private fun lastClientSeq(snap: RoomSnapshot, who: Principal): Long = when (who) {
         Principal.Host -> snap.hostClientSeq
         is Principal.Player -> snap.members.first { it.id == who.id }.lastClientSeq
+        is Principal.Observer -> error("observers send no commands")
     }
 
     private fun withClientSeq(snap: RoomSnapshot, who: Principal, seq: Long): RoomSnapshot = when (who) {
         Principal.Host -> snap.copy(hostClientSeq = seq)
         is Principal.Player -> snap.copy(members = snap.members.map { if (it.id == who.id) it.copy(lastClientSeq = seq) else it })
+        is Principal.Observer -> error("observers send no commands")
     }
 
     private fun number(events: List<AnyEvent>, first: Long): List<StoredEvent> =
@@ -536,10 +578,13 @@ class RoomService(
 
         /** Walkthrough pages the board accepts; generous, since the client decides how many a mode has. */
         val GUIDE_PAGES = 0..<20
+        /** Observers per room; each costs a socket and a full fan-out. */
+        const val MAX_WATCHERS = 8
         private const val CODE_ATTEMPTS = 100
         private const val MILLIS = 1000L
         private val LOBBY_ONLY = setOf(RoomStatus.LOBBY)
         private val BETWEEN_GAMES = setOf(RoomStatus.LOBBY, RoomStatus.FINISHED)
+        private val ANY_STATUS = RoomStatus.entries.toSet()
 
         /** The lobby's starting switches: every option of the mode at its default. */
         /**
@@ -550,6 +595,13 @@ class RoomService(
 
         private const val FNV_OFFSET = -0x340d631b7bdddcdbL
         private const val FNV_PRIME = 0x100000001b3L
+
+        /** An event for an observer, with who it was for. */
+        internal fun tagged(event: StoredEvent): EventView = when (val audience = event.audience) {
+            Audience.Public -> EventView(event.seq, event.event)
+            is Audience.ToPlayer -> EventView(event.seq, event.event, to = audience.seat.index)
+            is Audience.ToTeam -> EventView(event.seq, event.event, team = audience.team)
+        }
 
         fun defaults(mode: AnyMode): JsonObject = JsonObject(
             mode.configSpec.options.associate {

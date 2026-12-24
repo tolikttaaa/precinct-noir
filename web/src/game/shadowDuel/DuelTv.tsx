@@ -11,10 +11,13 @@ export function DuelTv({
   room,
   duel,
   status,
+  tags,
 }: {
   room: RoomView
   duel: DuelGame
   status?: string
+  /** The observer's name tags (see Board). */
+  tags?: ReadonlyMap<number, string>
 }) {
   const { t, i18n } = useTranslation()
   const { view, events } = duel
@@ -27,6 +30,7 @@ export function DuelTv({
           cols={view.board.cols}
           tiles={view.board.tiles}
           lastShift={view.lastShift}
+          tags={tags}
           labels
         />
       </section>
