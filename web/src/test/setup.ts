@@ -15,6 +15,19 @@ initI18n('en')
 // jsdom doesn't scroll; tests check that the app asked to.
 window.scrollTo = vi.fn() as typeof window.scrollTo
 
+// jsdom 31.3 answers media queries, saying motion is allowed, which turns on every animation. Tests that care
+// about motion stub `matchMedia` themselves; everything else gets a screen that matches no query.
+window.matchMedia = ((query: string) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addListener: () => {},
+  removeListener: () => {},
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  dispatchEvent: () => false,
+})) as typeof window.matchMedia
+
 beforeEach(() => {
   vi.mocked(window.scrollTo).mockClear()
   FakeWebSocket.reset()
