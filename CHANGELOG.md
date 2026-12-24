@@ -9,9 +9,11 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 ## Unreleased
 
+## [v0.3.2](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.3.2): observers (2026-12-24)
+
 **Observers:** someone who isn't playing can now watch a game with every secret in view.
 
-![The watch page: name tags on the board, and every identity, hand and private line below it](docs/changelog/unreleased/observer.jpg)
+![The watch page: name tags on the board, and every identity, hand and private line below it](docs/changelog/v0.3.2/observer.jpg)
 
 - **The VIP decides:** "Let observers watch" in the house rules. Once it's on, the rules show the watch
   address, `/watch/CODE`.
