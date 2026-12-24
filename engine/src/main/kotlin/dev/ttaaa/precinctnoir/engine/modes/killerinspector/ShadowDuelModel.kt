@@ -9,6 +9,8 @@ import dev.ttaaa.precinctnoir.engine.core.cards.PlayerSecret
 import dev.ttaaa.precinctnoir.engine.core.flow.Outcome
 import dev.ttaaa.precinctnoir.engine.core.ids.Seat
 import dev.ttaaa.precinctnoir.engine.core.ids.SuspectId
+import dev.ttaaa.precinctnoir.engine.core.rules.Hunch
+import dev.ttaaa.precinctnoir.engine.core.rules.Leads
 import dev.ttaaa.precinctnoir.engine.core.view.BoardView
 import dev.ttaaa.precinctnoir.engine.core.view.PendingView
 import kotlinx.serialization.SerialName
@@ -41,6 +43,7 @@ enum class ShadowDuelRole {
  *   (after their first turn) and a hand of 3.
  * @property outOfPlay exoneration cards whose suspect was removed by a collapse (`KI-8`).
  * @property turn counts every player's turns, starting at 1 with the Killer's opening kill.
+ * @property leads what each player has learned about where the other hides (schema v2).
  */
 @Serializable
 data class ShadowDuelModel(
@@ -54,6 +57,7 @@ data class ShadowDuelModel(
     val kills: Int = 0,
     val turn: Int = 1,
     val lastShift: ShiftRecord? = null,
+    val leads: Leads = Leads(),
 ) {
     init {
         require(secrets.size == 2 && killer.index in 0..1) { "Shadow Duel has exactly two seats" }
@@ -170,9 +174,12 @@ data class SeatReveal(val seat: Seat, val role: ShadowDuelRole, val identity: Su
 @Serializable
 data class Reveal(val seats: List<SeatReveal>)
 
-/** What only an observer sees, all game long: every seat's secrets and the deck from the top card down. */
+/**
+ * What only an observer sees, all game long: every seat's secrets, the deck from the top card down, and for each
+ * player the suspects they can't yet rule out as the other's identity.
+ */
 @Serializable
-data class DuelXray(val seats: List<SeatReveal>, val deck: List<SuspectId>)
+data class DuelXray(val seats: List<SeatReveal>, val deck: List<SuspectId>, val hunches: List<Hunch> = emptyList())
 
 /** One viewer's projection. The deck order and RNG state are never included, except in an observer's [xray]. */
 @Serializable

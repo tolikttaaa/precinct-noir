@@ -91,6 +91,13 @@ abstract class FlowMode<M : Any, St : Any, E : Any, V : Any> : GameMode<M, St, E
 
     protected abstract fun nudged(seat: Seat): E
 
+    /**
+     * Folds what players learned from [events] into the model (see `Leads`). Runs once per command, on the final
+     * model: no command moves the city and asks a question in the same go, so the board is as it was when each
+     * question was answered.
+     */
+    protected open fun learn(model: M, events: List<E>): M = model
+
     final override fun setup(players: Int, config: JsonObject, seed: Long): ApplyResult.Accepted<GameState<M, St>, E> {
         require(allowsPlayers(players, config)) { "$id can't be played by $players players with $config" }
         val rng = Rng.seeded(seed)
@@ -98,6 +105,7 @@ abstract class FlowMode<M : Any, St : Any, E : Any, V : Any> : GameMode<M, St, E
         val tx = Tx<M, St, E>(model, rng, actionSeq = 0, Agenda())
         tx.pushAll(firstSteps(model))
         drain(tx)
+        tx.model = learn(tx.model, tx.events.map { it.event })
         return ApplyResult.Accepted(tx.build(), tx.events)
     }
 
@@ -111,6 +119,7 @@ abstract class FlowMode<M : Any, St : Any, E : Any, V : Any> : GameMode<M, St, E
         val tx = Tx<M, St, E>(state.model, Rng.restore(state.rng), state.actionSeq + 1, state.agenda.copy(pending = null))
         resolve(tx, pending, command.choice)
         drain(tx)
+        tx.model = learn(tx.model, tx.events.map { it.event })
         return ApplyResult.Accepted(tx.build(), tx.events)
     }
 

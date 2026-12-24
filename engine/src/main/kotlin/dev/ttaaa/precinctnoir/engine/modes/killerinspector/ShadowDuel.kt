@@ -34,6 +34,7 @@ import dev.ttaaa.precinctnoir.engine.core.persist.EngineJson
 import dev.ttaaa.precinctnoir.engine.core.persist.Migration
 import dev.ttaaa.precinctnoir.engine.core.rng.Rng
 import dev.ttaaa.precinctnoir.engine.core.rules.EvidencePlacement
+import dev.ttaaa.precinctnoir.engine.core.rules.Hunch
 import dev.ttaaa.precinctnoir.engine.core.rules.Queries
 import dev.ttaaa.precinctnoir.engine.core.view.BoardView
 import dev.ttaaa.precinctnoir.engine.core.view.PendingView
@@ -95,7 +96,7 @@ object ShadowDuel : FlowMode<ShadowDuelModel, ShadowDuelStep, ShadowDuelEvent, S
     }
 
     override val id: String = "killer_inspector"
-    override val schemaVersion: Int = 1
+    override val schemaVersion: Int = 2
     override val players: IntRange = 2..2
     override val configSpec: ConfigSpec = ConfigSpec(listOf(ConfigOption.Toggle("interrogateDeadOnBoard", default = true)))
     override val serializers = ModeSerializers(
@@ -104,7 +105,8 @@ object ShadowDuel : FlowMode<ShadowDuelModel, ShadowDuelStep, ShadowDuelEvent, S
         ShadowDuelEvent.serializer(),
         ShadowDuelView.serializer(),
     )
-    override val migrations: List<Migration> = emptyList()
+    /** v2 added `leads`; a game saved before has learned nothing yet, which its default says. */
+    override val migrations: List<Migration> = listOf(Migration(1) { it })
 
     override fun begin(players: Int, config: JsonObject, rng: Rng): ShadowDuelModel {
         val settings = EngineJson.decodeFromJsonElement(ShadowDuelConfig.serializer(), config)
@@ -155,6 +157,46 @@ object ShadowDuel : FlowMode<ShadowDuelModel, ShadowDuelStep, ShadowDuelEvent, S
 
     override fun nudged(seat: Seat): ShadowDuelEvent = Nudged(seat)
 
+    /** Every public answer narrows where the other player can be. Private draws are applied when reading. */
+    override fun learn(model: ShadowDuelModel, events: List<ShadowDuelEvent>): ShadowDuelModel {
+        val board = model.board
+        val killer = model.killer
+        val inspector = model.inspector
+        val leads = events.fold(model.leads) { leads, event ->
+            when (event) {
+                is Killed -> leads.near(inspector, killer, board, board.neighbors(event.victim), inside = true).let { l ->
+                    event.inspectorAdjacent?.let { l.near(killer, inspector, board, board.neighbors(event.victim), it) } ?: l
+                }
+                is Disguised -> if (event.exonerated != null) leads.forget(killer) else leads
+                // A wrong accusation clears the suspect, and the Inspector must be in N[target] to make it.
+                is Accused -> if (event.correct) {
+                    leads
+                } else {
+                    leads.narrow(inspector, killer, board) { it != event.target }
+                        .near(killer, inspector, board, board.closedNeighbors(event.target), inside = true)
+                }
+                is Exonerated -> event.killerAdjacent?.let { leads.near(inspector, killer, board, board.neighbors(event.card), it) } ?: leads
+                is IdentityChosen -> leads.forget(event.seat)
+                else -> leads
+            }
+        }
+        return if (leads == model.leads) model else model.copy(leads = leads)
+    }
+
+    /**
+     * For each player, the suspects the other could be: the clues, limited to living suspects whose card the
+     * player hasn't seen (their own cards, the discard pile, exoneration markers). Absent before the Inspector
+     * has chosen an identity.
+     */
+    internal fun hunches(m: ShadowDuelModel): List<Hunch> = m.seats.flatMap { knower ->
+        val target = Seat(1 - knower.index)
+        if (m.secret(target).identity == null) return@flatMap emptyList()
+        val mine = m.secret(knower).let { listOfNotNull(it.identity) + it.hand }
+        val seen = (mine + m.discard).toSet()
+        val possible = m.board.cells.filter { it.alive && !it.exonerated && it.id !in seen }.map(Tile::id)
+        listOf(m.leads.resolve(knower, target, possible))
+    }
+
     /** "Play again" swaps roles: the Inspector becomes the Killer. */
     override fun rematchConfig(state: GameState<ShadowDuelModel, ShadowDuelStep>): JsonObject =
         buildJsonObject { put("killerSeat", JsonPrimitive(state.model.inspector.index)) }
@@ -177,7 +219,7 @@ object ShadowDuel : FlowMode<ShadowDuelModel, ShadowDuelStep, ShadowDuelEvent, S
             outcome = state.outcome,
             me = mine?.let { MeView(it, m.roleOf(it), m.secret(it).identity, m.secret(it).hand) },
             reveal = state.outcome?.let { reveal(m) },
-            xray = if (viewer == Viewer.Observer) DuelXray(reveal(m).seats, m.deck.cards) else null,
+            xray = if (viewer == Viewer.Observer) DuelXray(reveal(m).seats, m.deck.cards, if (state.outcome == null) hunches(m) else emptyList()) else null,
         )
     }
 
