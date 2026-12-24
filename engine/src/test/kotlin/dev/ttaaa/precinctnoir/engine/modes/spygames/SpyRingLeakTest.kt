@@ -8,6 +8,9 @@ import dev.ttaaa.precinctnoir.engine.core.rng.RngState
 import dev.ttaaa.precinctnoir.engine.core.view.Viewer
 import dev.ttaaa.precinctnoir.engine.testing.playout
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 
@@ -71,6 +74,20 @@ class SpyRingLeakTest : FunSpec({
                 json shouldNotContain "\"cards\""
                 json shouldNotContain "\"identities\""
                 if (viewer == Viewer.Spectator) json shouldNotContain "\"me\""
+            }
+        }
+    }
+
+    test("an observer sees every identity and the deck order; nobody else gets an x-ray") {
+        for (state in positions.take(150)) {
+            val m = state.model
+            val xray = SpyRing.project(state, Viewer.Observer).xray.shouldNotBeNull()
+            xray.identities shouldBe m.identities
+            xray.deck shouldBe m.deck.cards
+            SpyRing.project(state, Viewer.Observer).me.shouldBeNull()
+            SpyRing.legalActions(state, Viewer.Observer).shouldBeEmpty()
+            for (viewer in listOf(Viewer.Spectator) + m.seats.map { Viewer.Player(it) }) {
+                SpyRing.project(state, viewer).xray.shouldBeNull()
             }
         }
     }

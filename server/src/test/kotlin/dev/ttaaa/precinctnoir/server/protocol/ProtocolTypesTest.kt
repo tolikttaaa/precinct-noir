@@ -94,6 +94,7 @@ class ProtocolTypesTest {
             CreateRoomResponse::class,
             JoinRequest::class,
             JoinResponse::class,
+            ObserveResponse::class,
             RoomSummary::class,
             ModeInfo::class,
             ApiError::class,

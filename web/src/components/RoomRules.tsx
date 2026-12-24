@@ -95,6 +95,25 @@ export function RoomRules({ room, modes, editable, send }: Props) {
           </div>
         ),
       )}
+      <div className="field field--toggle">
+        <input
+          id={`${id}-observers`}
+          type="checkbox"
+          role="switch"
+          aria-describedby={`${id}-observers-hint`}
+          checked={room.observersAllowed}
+          disabled={!editable}
+          onChange={(e) => send({ t: 'set_observers', allowed: e.target.checked })}
+        />
+        <label className="field__label" htmlFor={`${id}-observers`}>
+          {t('lobby.observers')}
+        </label>
+        <span id={`${id}-observers-hint`} className="hint">
+          {t('lobby.observersHint')}
+          {room.observersAllowed &&
+            ` ${t('lobby.observersAt', { address: `${window.location.host}/watch/${room.code}` })}`}
+        </span>
+      </div>
       <fieldset className="field" disabled={!editable} aria-describedby={`${id}-timer-hint`}>
         <legend className="field__label">{t('lobby.timer')}</legend>
         <div className="segmented">

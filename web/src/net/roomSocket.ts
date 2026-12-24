@@ -13,7 +13,7 @@ import type {
 export type Connection = 'connecting' | 'open' | 'reconnecting'
 
 /** Why this device is out of the room for good: no reconnecting after these. */
-export type Ending = 'bad_token' | 'kicked' | 'room_closed' | 'left'
+export type Ending = 'bad_token' | 'kicked' | 'room_closed' | 'left' | 'observers_off'
 
 export interface RoomState {
   readonly connection: Connection
@@ -58,6 +58,7 @@ const ENDINGS: Readonly<Record<number, Ending>> = {
   4001: 'bad_token',
   4003: 'kicked',
   4004: 'room_closed',
+  4006: 'observers_off',
 }
 
 const FIRST_RETRY_MS = 500

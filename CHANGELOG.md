@@ -9,7 +9,19 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 ## Unreleased
 
-Nothing yet.
+**Observers:** someone who isn't playing can now watch a game with every secret in view.
+
+![The watch page: name tags on the board, and every identity, hand and private line below it](docs/changelog/unreleased/observer.jpg)
+
+- **The VIP decides:** "Let observers watch" in the house rules. Once it's on, the rules show the watch
+  address, `/watch/CODE`.
+- **The watch page** shows the board with a name tag on the card each player is hiding as. Under it, "The
+  whole truth" lists every player's side, identity and hand, the hit list face down, the next cards in the
+  deck, and every line told in private.
+- **Nobody is watched in secret:** while an observer is connected, the TV and every phone show a red
+  "👁 1 observer watching" stamp.
+- **Changed your mind?** During a game the VIP can send observers away (tap twice). Turning the switch off
+  closes their view at once.
 
 ## [v0.3.1](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.3.1): a tidier hit list (2026-12-02)
 

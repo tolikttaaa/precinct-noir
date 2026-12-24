@@ -65,6 +65,14 @@ sealed interface ClientMessage {
     @SerialName("show_guide")
     data class ShowGuide(override val clientSeq: Long, val page: Int? = null) : RoomCommand
 
+    /**
+     * Lets observers in, or sends them all away (`false`). VIP only, at any time: an observer sees every secret,
+     * so the room can shut them out mid-game.
+     */
+    @Serializable
+    @SerialName("set_observers")
+    data class SetObservers(override val clientSeq: Long, val allowed: Boolean) : RoomCommand
+
     @Serializable
     @SerialName("kick")
     data class Kick(override val clientSeq: Long, val playerId: Int) : RoomCommand
@@ -93,6 +101,10 @@ enum class Role {
 
     @SerialName("player")
     PLAYER,
+
+    /** Sees everything, sends nothing. */
+    @SerialName("observer")
+    OBSERVER,
 }
 
 @Serializable
@@ -118,10 +130,18 @@ data class RoomView(
     val lastResult: RoundResult?,
     /** The walkthrough page the board shows, or `null` when it's hidden. */
     val guide: Int? = null,
+    /** Whether the VIP lets observers in. */
+    val observersAllowed: Boolean = false,
+    /** Observers connected now, so everyone at the table knows someone sees every secret. */
+    val watching: Int = 0,
 )
 
+/**
+ * A case-log event. Observers also get who it was for: [to] a seat or [team] a team, when it wasn't public.
+ * Everyone else only ever receives events meant for them, so the tags would tell them nothing.
+ */
 @Serializable
-data class EventView(val seq: Long, val event: JsonElement)
+data class EventView(val seq: Long, val event: JsonElement, val to: Int? = null, val team: Int? = null)
 
 /** Why a command was refused. Deliberately coarse, like the engine's own rejections. */
 @Serializable
@@ -259,6 +279,10 @@ enum class CloseReason(val code: Int) {
     @SerialName("hello_required")
     HELLO_REQUIRED(4005),
 
+    /** The VIP turned observers off. */
+    @SerialName("observers_off")
+    OBSERVERS_OFF(4006),
+
     @SerialName("left")
     LEFT(1000),
 
@@ -284,6 +308,9 @@ data class JoinRequest(val name: String)
 
 @Serializable
 data class JoinResponse(val playerId: Int, val playerToken: String)
+
+@Serializable
+data class ObserveResponse(val observerToken: String)
 
 @Serializable
 data class RoomSummary(val code: String, val status: RoomStatus, val players: Int, val maxPlayers: Int, val mode: String)

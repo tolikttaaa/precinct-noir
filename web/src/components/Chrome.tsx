@@ -8,15 +8,18 @@ import { Link } from './Link'
 /**
  * The strip at the top of every screen: the game's name (home link), the room code, the language and
  * the sound. Screens that play music ([music]: the board and the home screen) also get its slider.
+ * Room screens say how many observers are [watching]: they see every secret, so nobody may miss it.
  */
 export function Masthead({
   code,
   named = true,
   music = false,
+  watching = 0,
 }: {
   code?: string
   named?: boolean
   music?: boolean
+  watching?: number
 }) {
   const { t } = useTranslation()
   return (
@@ -27,6 +30,12 @@ export function Masthead({
         </Link>
       )}
       {code && <span className="masthead__code">{code}</span>}
+      {watching > 0 && (
+        <span className="masthead__watching" role="status">
+          <span aria-hidden="true">👁 </span>
+          {t('observer.badge', { count: watching })}
+        </span>
+      )}
       <LanguageMenu />
       <SoundMenu music={music} />
     </header>
