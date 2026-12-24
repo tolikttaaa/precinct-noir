@@ -46,6 +46,12 @@
   --gutter: 16px;
   --radius: 3px;
 
+  /* Suspect cards. Every card is the same shape, height over width (a long name shrinks, the card never
+     does). On a board each card leans by up to --card-tilt-max either way, like cards dealt on a table;
+     change it here (0deg lays them straight). The cards shrink in their cells to fit, so they never touch. */
+  --card-aspect: 1.28;
+  --card-tilt-max: 3deg;
+
   /* Ink texture for stamps: mostly solid, with the gaps a rubber stamp leaves. */
   --ink-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.15'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23i)'/%3E%3C/svg%3E");
   --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.3' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.28 0 0 0 0 0.12 0 0 0 -1.1 0.5'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
@@ -1260,8 +1266,10 @@ select:disabled,
 .suspect-card {
   position: relative;
   display: grid;
-  grid-template-rows: auto auto;
+  grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
+  /* One shape for every card, whatever its name: the name row takes what the portrait leaves. */
+  aspect-ratio: 1 / var(--card-aspect);
   margin: 0;
   padding: 5% 5% 3%;
   border: 0;
@@ -1298,11 +1306,12 @@ button.suspect-card {
 }
 
 .suspect-card__name {
-  margin-top: 0.3em;
+  align-self: center;
   font: 700 1.1em / 1.1 var(--font-display);
   /* The whole name always shows: a long one shrinks to the card's width (--chars is its length; the
-     widest letters measure about 0.54em each, capitals spaced included). */
-  font-size: min(1.1em, 100cqi / (var(--chars, 8) * 0.55));
+     widest letters measure about 0.54em each, capitals spaced included). It never outgrows the name row
+     (a fifth of the card's width), so the card keeps its shape. */
+  font-size: min(1.1em, 20cqi, 100cqi / (var(--chars, 8) * 0.55));
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1408,6 +1417,15 @@ button.suspect-card:focus-visible {
 }
 
 .board {
+  /* A card leaning by the most it may still fits its cell: it is drawn --card-fit of the cell's width,
+     and the cell is --cell-ratio as tall as it is wide, so the grid gap always shows between cards. */
+  --card-fit: calc(
+    1 / (cos(var(--card-tilt-max)) + var(--card-aspect) * sin(var(--card-tilt-max)))
+  );
+  --cell-ratio: calc(
+    var(--card-fit) * (sin(var(--card-tilt-max)) + var(--card-aspect) * cos(var(--card-tilt-max)))
+  );
+
   display: grid;
   gap: var(--board-gap, 0.4rem);
   align-items: center;
@@ -1421,19 +1439,37 @@ button.suspect-card:focus-visible {
 }
 
 .board__cell {
+  display: grid;
+  place-items: center;
   min-width: 0;
+  aspect-ratio: 1 / var(--cell-ratio);
+}
+
+/* The card, with its observer marks, leaning by its own --tilt (-1 to 1, from the suspect's id). The cell
+   glides during a shift; the lean stays on the card. */
+.board[data-straight] {
+  --card-tilt-max: 0deg;
+}
+
+.board__card {
+  position: relative;
+  width: calc(100% * var(--card-fit));
+  transform: rotate(calc(var(--tilt, 0) * var(--card-tilt-max)));
 }
 
 .board--tv {
   --board-gap: clamp(0.35rem, 0.6vw, 0.8rem);
   /* As tall as the screen allows: the rows fill the height between the masthead and the overscan
-     margin, and a board with labels is about 0.83 as wide as it is tall. */
-  width: calc((100dvh - 8vh - 8rem) * 0.83);
+     margin: a cell is --cell-ratio as tall as it is wide. */
+  width: calc((100dvh - 8vh - 8rem) / var(--cell-ratio));
   max-width: 100%;
   font-size: clamp(0.7rem, 1.05vw, 1.25rem);
 }
 
 .board--phone {
+  /* A player's own screen keeps its cards straight (owner's request), and so does any board laid
+     straight in the masthead. */
+  --card-tilt-max: 0deg;
   --board-gap: 0.28rem;
   width: 100%;
   font-size: clamp(0.5rem, 2.4vw, 0.85rem);
@@ -1849,7 +1885,7 @@ button.suspect-card:focus-visible {
 }
 
 /* The city takes the height that's left and fits in it, whatever its rows and columns. A board of
-   cards is about 0.82 as wide as it is tall, per row and column. */
+   cells is 1 / --cell-ratio as wide as it is tall, per row and column. */
 .dossier__city {
   flex: 1 1 0;
   min-height: 0;
@@ -1857,7 +1893,7 @@ button.suspect-card:focus-visible {
 }
 
 .dossier__city .board {
-  width: min(100%, 100cqh * var(--cols) / var(--rows) * 0.82);
+  width: min(100%, 100cqh * var(--cols) / var(--rows) * 0.98 / var(--cell-ratio));
 }
 
 .dossier__hint {
@@ -2023,10 +2059,10 @@ button.suspect-card:focus-visible {
     container-type: size;
   }
 
-  /* The board as big as the field allows; a board of cards is about 0.82 as wide as it is tall per
+  /* The board as big as the field allows; a board of cells is 1 / --cell-ratio as wide as it is tall per
      row and column. */
   .duel-phone__field .board {
-    width: min(100%, 100cqh * var(--cols) / var(--rows) * 0.82);
+    width: min(100%, 100cqh * var(--cols) / var(--rows) * 0.98 / var(--cell-ratio));
   }
 
   .duel-phone__field .pick {
@@ -2318,7 +2354,7 @@ button.suspect-card:focus-visible {
   }
 }
 
-.board__cell[data-focus] {
+.board__cell[data-focus] > .board__card {
   border-radius: 4px;
   outline: 3px solid #f4f1ea;
   outline-offset: 2px;
@@ -2363,11 +2399,7 @@ button.suspect-card:focus-visible {
 }
 
 /* The Hit List: the current target wears a red crosshair, in ink as well as colour (a ring and a cross). */
-.board__cell[data-target] {
-  position: relative;
-}
-
-.board__cell[data-target]::after {
+.board__cell[data-target] > .board__card::after {
   content: '';
   position: absolute;
   inset: 12% 12% 30%;
@@ -2450,10 +2482,6 @@ button.suspect-card:focus-visible {
 /* ---------- The observer: the board with every secret ----------
    Name tags on the board say who hides where; the file below it lists hands, hidden cards and what was
    said in private. The page scrolls: it's read on a laptop or a phone, not a TV across the room. */
-.board__cell:has(.board__tag) {
-  position: relative;
-}
-
 /* Top right of the portrait: the file number has the top left, and the name strip stays readable. */
 .board__tag {
   position: absolute;
@@ -2481,10 +2509,6 @@ button.suspect-card:focus-visible {
 }
 
 /* Where a player could be: one coloured dot per player on every card they could be on. */
-.board__cell:has(.board__dots) {
-  position: relative;
-}
-
 /* Bottom right, above the name strip: one dot per player who could be here. */
 .board__dots {
   position: absolute;

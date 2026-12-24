@@ -4,6 +4,7 @@ const ru = {
   language: 'Язык',
   languageNow: 'Язык: {{name}}',
   sound: 'Звук',
+  cardTilt: 'Карты под углом',
   volume: { music: 'Музыка', effects: 'Эффекты', off: 'Выкл.' },
   languages: { en: 'English', ru: 'Русский' },
   home: {

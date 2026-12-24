@@ -200,7 +200,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
 
   return (
     <div className="screen screen--tv screen--observer">
-      <Masthead code={code} watching={room.watching} />
+      <Masthead code={code} tilt={Boolean(board && xray)} watching={room.watching} />
       <ConnectionNotice connection={state.connection} />
       {board && xray ? (
         board

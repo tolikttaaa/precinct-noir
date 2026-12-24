@@ -25,6 +25,17 @@ were recorded for: the TV on top, the players' laptops and phones below.
 - **Spy Ring, on the TV:** after an interrogation, the whole 3×3 square gets one bright frame, and the suspect
   who was asked about gets a thinner frame of its own, so it's easy to see from the sofa.
 
+**Cards on the table:** every suspect card on a board is now the same size, and on the TV and the watch page
+each card leans a little, like cards dealt on a table.
+
+![A 7×7 Spy Ring board on the watch page: same-size cards, each leaning a little, never touching](docs/changelog/unreleased/card-tilt.jpg)
+
+- **One size for every card:** a long name («Бернадетт», «Розалинда») shrinks its letters, never its card.
+- **A slight lean, up to 3° either way:** each suspect always leans the same way, wherever the card moves.
+  The cards never touch: a gap always shows between them.
+- **Straight when you want it:** players' phones and laptops keep their cards straight, and a button with
+  two cards in the TV's masthead lays them straight on that screen too.
+
 ## [v0.3.2](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.3.2): observers (2026-12-24)
 
 **Observers:** someone who isn't playing can now watch a game with every secret in view.
