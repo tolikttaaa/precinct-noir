@@ -4,7 +4,7 @@
 > built, and what is next, so development can resume from any point (a new session, a new agent,
 > or after a break). Update it in every milestone PR.
 >
-> **Last updated:** 2026-12-09. **`v0.3.0` is released and live** (2026-12-02): Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39). Next: M8, Cat Burglar.
+> **Last updated:** 2026-12-24. **`v0.3.2` is released and live** (2026-12-24) with observers (O1). Before it: Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39, `v0.3.0`). Next: O2, then M8, Cat Burglar.
 >
 > **Legend:** ✅ done and merged · 🟡 done on a branch / PR open · ⬜ not started · ⚠️ known issue or follow-up
 
@@ -84,14 +84,14 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | M6a | Spy Ring: engine rules, projections, server support (hidden from the home screen) | ✅ (hidden until M6b) | #34 |
 | M6b | Spy Ring: board and phone screens, guide EN/RU, browser games; then selectable → `v0.2.0` | ✅ (live, v0.2.0) | #35 |
 | M7 | The Hit List: engine, server, screens, guide EN/RU, browser game → `v0.3.0` | ✅ (live, v0.3.0) | #39 |
-| O1 | Observers: the VIP's switch, the watch page with every secret (identities, hands, hidden lists, the deck, private lines), the "watching" stamp on every screen (owner's request) | 🟡 (PR open) | – |
+| O1 | Observers: the VIP's switch, the watch page with every secret (identities, hands, hidden lists, the deck, private lines), the "watching" stamp on every screen (owner's request) | ✅ (live, v0.3.2) | #45 |
 | O2 | Observers: the cells each hidden player could still be in, from what their opponents know | ⬜ | – |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** finish O1 (observers, PR open), then O2 (the possible-cells overlay), then release `v0.4.0`. After
+**Next action:** O2 (the possible-cells overlay; O1 went out as `v0.3.2`), then a release. After
 that, M8, Cat Burglar: grill first, then one PR.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
