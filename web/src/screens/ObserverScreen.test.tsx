@@ -17,6 +17,8 @@ import {
 import { ObserverScreen } from './ObserverScreen'
 
 const observer = { role: 'observer' } as const
+/** Opens one of the folder's tabs beside the city: Game, View or File. */
+const folder = (tab: string | RegExp) => fireEvent.click(screen.getByRole('tab', { name: tab }))
 const name = (id: number) => suspectName(id, 'en')
 
 describe('ObserverScreen', () => {
@@ -105,11 +107,18 @@ describe('ObserverScreen', () => {
       },
     )
     expect(screen.getByText('2 observers watching')).toBeInTheDocument()
-    // With nothing learned yet, the switch says there's nobody to look for.
+    // The folder opens on the game: the TV's side panel.
+    expect(screen.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Turn 3')
+    // With nothing learned yet, the switch says there's nobody to look for, under any tab.
+    folder('View')
     fireEvent.click(screen.getByRole('switch', { name: 'Where could they be' }))
+    expect(screen.getByText('Nobody to look for yet.')).toBeInTheDocument()
+    folder('Game')
     expect(screen.getByText('Nobody to look for yet.')).toBeInTheDocument()
     expect(screen.getByText('Ann', { selector: '.board__tag' })).toBeInTheDocument()
 
+    folder('File')
     const file = screen.getByRole('region', { name: 'The whole truth' })
     const seats = within(file).getAllByRole('listitem')
     expect(seats[0]).toHaveTextContent(`KillerAnnHiding as${name(6)}In handNo cards`)
@@ -175,14 +184,14 @@ describe('ObserverScreen', () => {
       )!
 
     // The whole truth: both tags, no overlay until it's switched on.
-    expect(screen.getByRole('tab', { name: 'The whole truth' })).toHaveAttribute(
-      'aria-selected',
+    folder('View')
+    expect(screen.getByRole('button', { name: 'The whole truth' })).toHaveAttribute(
+      'aria-pressed',
       'true',
     )
     expect(container.querySelectorAll('.board__tag')).toHaveLength(2)
     expect(container.querySelectorAll('.board__dots')).toHaveLength(0)
-    const toggle = screen.getByRole('switch', { name: 'Where could they be' })
-    fireEvent.click(toggle)
+    fireEvent.click(screen.getByRole('switch', { name: 'Where could they be' }))
     expect(screen.getByText(/rivals haven’t ruled out/)).toBeInTheDocument()
     // Dots show everyone at once, each in their own colour; the chips are the key.
     expect(container.querySelectorAll('.board__dots')).toHaveLength(5)
@@ -193,13 +202,16 @@ describe('ObserverScreen', () => {
     expect(screen.getByText('Bob: 2 places')).toBeInTheDocument()
 
     // Through Bob's eyes: only his tag, his own card and hand marked, his hunch, and only what he was told.
-    fireEvent.click(screen.getByRole('tab', { name: 'Through Bob’s eyes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Through Bob’s eyes' }))
     expect(screen.getByText(/Where Bob can’t yet rule out/)).toBeInTheDocument()
+    // The View tab says whose eyes are on.
+    expect(screen.getByRole('tab', { name: 'View: Bob' })).toBeInTheDocument()
     expect([...container.querySelectorAll('.board__tag')].map((tag) => tag.textContent)).toEqual([
       'Bob',
     ])
     expect(screen.getByText('Ann: 3 places')).toBeInTheDocument()
     expect(screen.queryByText('Bob: 2 places')).not.toBeInTheDocument()
+    folder('File')
     const file = screen.getByRole('region', { name: 'What Bob knows' })
     expect(within(file).getAllByRole('listitem')[0]).toHaveTextContent(
       `InspectorBobHiding as${name(12)}`,
@@ -212,13 +224,15 @@ describe('ObserverScreen', () => {
     ).toEqual([`To Bob You drew ${[7, 8, 9].map(name).join(', ')}.`])
 
     // Switched off, the board is plain again.
-    fireEvent.click(toggle)
+    folder('View: Bob')
+    fireEvent.click(screen.getByRole('switch', { name: 'Where could they be' }))
     expect(container.querySelectorAll('.board__dots')).toHaveLength(0)
     expect(screen.queryByText('Ann: 3 places')).not.toBeInTheDocument()
 
     // Back to the whole truth: every tag again.
-    fireEvent.click(screen.getByRole('tab', { name: 'The whole truth' }))
+    fireEvent.click(screen.getByRole('button', { name: 'The whole truth' }))
     expect(container.querySelectorAll('.board__tag')).toHaveLength(2)
+    folder('File')
     expect(screen.getByRole('region', { name: 'The whole truth' })).toBeInTheDocument()
   })
 
@@ -247,6 +261,7 @@ describe('ObserverScreen', () => {
         perspectives: [],
       },
     )
+    folder('File')
     const file = screen.getByRole('region', { name: 'The whole truth' })
     expect(within(file).getAllByText('Black Orchid')).toHaveLength(2)
     expect(file).toHaveTextContent('The deck is empty.')
@@ -292,6 +307,7 @@ describe('ObserverScreen', () => {
         perspectives: [],
       },
     )
+    folder('File')
     const file = screen.getByRole('region', { name: 'The whole truth' })
     expect(file).toHaveTextContent(`The list, face down${name(20)}, ${name(21)}`)
     expect(file).toHaveTextContent(`The deck, top card first${name(12)}`)

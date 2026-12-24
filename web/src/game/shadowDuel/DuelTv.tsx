@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { RoomView } from '../../protocol/generated'
 import { Board, type ObserverMarks } from '../Board'
+import { TvSide, type SideSlot } from '../TvSide'
 import { suspectName } from '../suspects'
 import type { DuelGame } from './moves'
 import { CaseLog, DuelSeats, KillMeter, Outcome } from './parts'
@@ -12,12 +13,15 @@ export function DuelTv({
   duel,
   status,
   marks,
+  side,
 }: {
   room: RoomView
   duel: DuelGame
   status?: string
   /** What only an observer's board shows (see Board). */
   marks?: ObserverMarks
+  /** Where the side panel goes instead of beside the city (the observer's folder). */
+  side?: SideSlot
 }) {
   const { t, i18n } = useTranslation()
   const { view, events } = duel
@@ -34,7 +38,7 @@ export function DuelTv({
           labels
         />
       </section>
-      <aside className="duel-tv__side slate">
+      <TvSide slot={side}>
         <DuelSeats room={room} view={view} />
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
         <KillMeter view={view} />
@@ -55,7 +59,7 @@ export function DuelTv({
             {view.discard.map((id) => suspectName(id, i18n.language)).join(', ')}
           </p>
         )}
-      </aside>
+      </TvSide>
     </main>
   )
 }

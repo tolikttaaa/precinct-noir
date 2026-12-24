@@ -7,7 +7,9 @@ import { hitOf } from '../game/hitList/hit'
 import { HitTv } from '../game/hitList/HitTv'
 import { hitLogLine } from '../game/hitList/text'
 import { XrayFile } from '../game/observer/XrayFile'
-import { Leads } from '../game/observer/Leads'
+import { LeadsKey, ViewSheet } from '../game/observer/Leads'
+import { ObserverFolder } from '../game/observer/ObserverFolder'
+import type { SideSlot } from '../game/TvSide'
 import {
   duelXray,
   hitXray,
@@ -166,12 +168,34 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const seenDuel = duel && duelOf(seen, room)
   const seenSpy = spy && spyOf(seen, room)
   const seenHit = hit && hitOf(seen, room)
+  // The TV's side panel goes in the folder, under its first tab, beside the view controls and the file.
+  const folder: SideSlot | undefined = xray
+    ? (game) => (
+        <ObserverFolder
+          game={game}
+          viewLabel={
+            own ? t('observer.folder.viewOf', { name: own.name }) : t('observer.folder.view')
+          }
+          view={
+            <ViewSheet
+              seats={xray.seats}
+              lens={lens}
+              onLens={setLens}
+              on={leadsOn}
+              onToggle={setLeadsOn}
+            />
+          }
+          file={<XrayFile xray={xray} secrets={secrets} only={own} />}
+          footer={leadsOn ? <LeadsKey hunts={huntList} /> : undefined}
+        />
+      )
+    : undefined
   const board = seenDuel ? (
-    <DuelTv room={room} duel={seenDuel} marks={marks} />
+    <DuelTv room={room} duel={seenDuel} marks={marks} side={folder} />
   ) : seenSpy ? (
-    <SpyTv room={room} spy={seenSpy} marks={marks} />
+    <SpyTv room={room} spy={seenSpy} marks={marks} side={folder} />
   ) : seenHit ? (
-    <HitTv room={room} hit={seenHit} marks={marks} />
+    <HitTv room={room} hit={seenHit} marks={marks} side={folder} />
   ) : undefined
 
   return (
@@ -179,18 +203,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
       <Masthead code={code} watching={room.watching} />
       <ConnectionNotice connection={state.connection} />
       {board && xray ? (
-        <>
-          <Leads
-            seats={xray.seats}
-            lens={lens}
-            onLens={setLens}
-            on={leadsOn}
-            onToggle={setLeadsOn}
-            hunts={huntList}
-          />
-          {board}
-          <XrayFile xray={xray} secrets={secrets} only={own} />
-        </>
+        board
       ) : (
         <Waiting room={room} max={modes?.find((m) => m.id === room.mode)?.maxPlayers} />
       )}

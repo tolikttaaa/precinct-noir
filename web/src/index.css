@@ -2472,8 +2472,12 @@ button.suspect-card:focus-visible {
 }
 
 .screen--observer {
-  grid-template-rows: auto auto auto auto auto;
-  gap: 2rem;
+  /* One screen, no scrolling: the city and the folder fill it between the masthead and the bottom edge. */
+  padding-bottom: 0;
+}
+
+.screen--observer .duel-tv {
+  grid-template-columns: auto minmax(20rem, 44rem);
 }
 
 /* Where a player could be: one coloured dot per player on every card they could be on. */
@@ -2500,23 +2504,92 @@ button.suspect-card:focus-visible {
   border-radius: 50%;
 }
 
-.leads {
+/* The observer's case folder: the city keeps the screen, the folder sits beside it as tall as the city.
+   Manila tabs stick up from its top edge; only the sheet scrolls. */
+.observer-folder {
   display: grid;
-  gap: 0.75rem;
-  padding: clamp(0.75rem, 1.5vw, 1.25rem);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: calc(100dvh - 6vh - 5rem);
+  min-height: 0;
 }
 
-.leads__tabs {
+.observer-folder__tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.3rem;
+  padding-left: 0.75rem;
 }
 
-.leads__tab,
-.leads__hunt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+.observer-folder__tab {
+  min-height: 44px;
+  padding: 0.45rem 1.1rem 0.35rem;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--manila-edge);
+  color: #2a241c;
+  font: 700 var(--step-0) / 1.1 var(--font-typed);
+  cursor: pointer;
+  box-shadow: inset 0 -6px 8px -6px rgb(11 15 21 / 0.45);
+}
+
+.observer-folder__tab[aria-selected='true'] {
+  background: var(--manila);
+  box-shadow: none;
+}
+
+.observer-folder__tab:focus-visible {
+  outline: 2px solid var(--brass-light);
+  outline-offset: 2px;
+}
+
+.observer-folder__sheet {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(0.9rem, 1.4vw, 1.5rem);
+  border-top: 6px solid var(--manila);
+  border-radius: 0 0 6px 6px;
+  background: rgb(20 26 36 / 0.92);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+/* The file is already on a sheet: no second slate inside it. */
+.observer-folder__sheet .xray {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.observer-folder__sheet .xray__seats {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+
+.observer-folder__footer {
+  padding: 0.75rem 0 0;
+}
+
+.view-sheet {
+  display: grid;
+  gap: 1rem;
+}
+
+.view-sheet .hint {
+  margin: 0;
+}
+
+.view-sheet__lenses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view-sheet__lens {
+  width: 100%;
   min-height: 44px;
   padding: 0.4rem 0.9rem;
   border: 1px solid rgb(226 207 158 / 0.35);
@@ -2524,42 +2597,43 @@ button.suspect-card:focus-visible {
   background: transparent;
   color: var(--fog);
   font: 600 var(--step-0) / 1.2 var(--font-body);
-}
-
-.leads__tab {
+  text-align: left;
   cursor: pointer;
 }
 
-.leads__tab[aria-selected='true'] {
+.view-sheet__lens[aria-pressed='true'] {
   border-color: var(--brass);
   background: var(--brass);
   color: var(--ink);
 }
 
-.leads__tab:focus-visible {
+.view-sheet__lens:focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 2px;
 }
 
-.leads__hint {
-  margin: 0;
-  max-width: 70ch;
-}
-
-.leads__hunts {
+.leads-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.35rem 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  font: 600 0.95rem / 1.3 var(--font-body);
+  color: var(--fog);
 }
 
-.leads__dot {
+.leads-key__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.leads-key__dot {
   width: 0.8rem;
   aspect-ratio: 1;
-  border-radius: 50%;
   border: 2px solid var(--ink);
+  border-radius: 50%;
 }
 
 .xray {
@@ -2630,6 +2704,15 @@ button.suspect-card:focus-visible {
 
 @media (max-width: 900px) {
   .duel-tv {
+    grid-template-columns: 1fr;
+  }
+
+  /* On a phone the page scrolls: the folder follows the city at its natural height. */
+  .observer-folder {
+    height: auto;
+  }
+
+  .screen--observer .duel-tv {
     grid-template-columns: 1fr;
   }
 

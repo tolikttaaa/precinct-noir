@@ -201,6 +201,13 @@ const en = {
     private: 'Told in private',
     privateEmpty: 'Nothing private yet.',
     to: 'To {{name}}',
+    folder: {
+      label: 'The case folder',
+      game: 'Game',
+      view: 'View',
+      viewOf: 'View: {{name}}',
+      file: 'File',
+    },
     lens: {
       label: 'See the board as',
       truth: 'The whole truth',
@@ -208,7 +215,6 @@ const en = {
       knows: 'What {{name}} knows',
     },
     leads: {
-      controls: 'How to see the board',
       toggle: 'Where could they be',
       truthHint:
         'Each player could be on any card their rivals haven’t ruled out yet, going by the case log and their own cards.',

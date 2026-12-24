@@ -238,24 +238,28 @@ file.
   face-down names appear only in the Hitman's held-open file.
 
 ### 7c. Observers
-- **The watch page** (`/watch/CODE`, `screens/ObserverScreen.tsx`) is for a laptop or a phone, and it scrolls.
-  It shows the mode's own TV board, with a red name tag on the card each player is hiding as. Below that is
-  a slate, "The whole truth" (`game/observer/XrayFile.tsx`). It lists every player with their side, the suspect
-  they hide as and their hand, then the hit list face down, the first eight deck cards, and every line that was
-  told in private, each labelled "To Ann".
+- **The watch page** (`/watch/CODE`, `screens/ObserverScreen.tsx`) is watched from a PC or a TV, so it is one
+  screen that doesn't scroll (owner's request, 2026-12-25): the mode's own TV board on the left, with a red name
+  tag on the card each player is hiding as, and a case folder on the right (`game/observer/ObserverFolder.tsx`).
+  The folder has three manila tabs: **Game** (the TV's own side: turn, case log, teams), **View** (the "Where
+  could they be" switch and whose eyes to look through; the tab reads "View: Ann" while a lens is on) and
+  **File** ("The whole truth", `game/observer/XrayFile.tsx`: every player with their side, the suspect they
+  hide as and their hand, then the hit list face down, the first eight deck cards, and every line told in
+  private, each labelled "To Ann"). The sheet scrolls inside the folder; the colour key sits under it. Below
+  900 px the board and the folder stack and the page scrolls.
 - **Nobody is watched in secret:** while an observer is connected, every room screen (TV, phones, the watch
   page itself) shows a red "👁 1 observer watching" stamp in the masthead.
 - **The VIP's switch** is in the house rules, with the watch address once it's on. During a game the VIP gets
   a "Send observers away" button (tap twice) in the bar.
-- **Through each player's eyes** (owner's request, `game/observer/Leads.tsx`): tabs above the board, "The whole
+- **Through each player's eyes** (owner's request, `game/observer/Leads.tsx`): buttons on the View tab, "The whole
   truth" and "Through Ann's eyes" for every player. A player's tab draws the board from that player's own
-  projection, tags only their card, marks their card and hand as their phone does, and the file below becomes
+  projection, tags only their card, marks their card and hand as their phone does, and the File tab becomes
   "What Ann knows": their identity, hand and only the lines told to them (or their agency).
 - **Where could they be** (a switch, off by default): the suspects each player can't yet rule out as each other
   player, worked out by the engine (`Leads`) from the case log and the player's own cards. In a player's tab
   it's what that player knows; with the whole truth, for each player, every card at least one rival can't rule
   out yet (partners don't count). Each player's colour is a dot on every card they could be on, bottom right
-  above the name strip; the chips above the board ("Ann: 7 places") are the key. Colours are never the only
+  above the name strip; the chips under the folder ("Ann: 7 places") are the key. Colours are never the only
   cue: chips carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
   well and chose dots, 2026-12-25.)
 
