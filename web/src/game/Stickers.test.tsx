@@ -1,30 +1,65 @@
 import { render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { overlapOf } from './overlap'
+import { coversOf } from './overlap'
 import { Stickers } from './Stickers'
 
-describe('overlapOf', () => {
-  it('lets notes that fit sit apart, and shares the shortfall between the gaps', () => {
-    expect(overlapOf([], 10, 100)).toBe(0)
-    expect(overlapOf([500], 10, 100)).toBe(0)
-    expect(overlapOf([40, 40], 10, 100)).toBe(0)
+describe('coversOf', () => {
+  it('lets notes that fit sit apart', () => {
+    expect(coversOf([], 10, 100, [])).toEqual([])
+    expect(coversOf([500], 10, 100, [50])).toEqual([])
+    expect(coversOf([40, 40], 10, 100, [20, 20])).toEqual([0])
+  })
+
+  it('shares the shortfall evenly between notes alike', () => {
     // 3 × 100 + 2 × 10 = 320 in 200: each of the two later notes slides up 60.
-    expect(overlapOf([100, 100, 100], 10, 200)).toBe(60)
+    expect(coversOf([100, 100, 100], 10, 200, [30, 30, 30])).toEqual([60, 60])
+  })
+
+  it('covers the notes with the most paper under their head first, never a head while the heads fit', () => {
+    // 320 in 220. The first note's head reaches 90 down: only 100 + 10 - 90 = 20 of it may be covered,
+    // so the second note, its head 30 down, takes the other 80, all it has.
+    expect(coversOf([100, 100, 100], 10, 220, [90, 30, 30])).toEqual([20, 80])
+    // A note without a head may be covered whole; the last note's head is never covered anyway.
+    expect(coversOf([100, 100, 100], 10, 200, [90])).toEqual([20, 100])
+  })
+
+  it('keeps the notes on the screen even when the heads alone overrun it', () => {
+    // Only 20 + 20 may be covered, but 120 must be: the heads give way, evenly.
+    expect(coversOf([100, 100, 100], 10, 200, [90, 90, 90])).toEqual([60, 60])
+    // Only 20 + 60 may be covered: all of it goes, and each head gives up 20 of the 40 still missing.
+    expect(coversOf([100, 100, 100], 10, 200, [90, 50, 90])).toEqual([40, 80])
   })
 })
 
-/** Three notes in a list laid out as [direction], inside the folder's edge. */
-function pile(direction: 'column' | 'row', rowGap = '10px') {
-  const view = render(
+/** Three notes in a list laid out as [direction], inside the folder's edge, each with a marked head. */
+function pile(direction: 'column' | 'row', rowGap = '10px', moving?: number) {
+  const notes = () => (
     <Stickers>
       <ul style={{ display: 'flex', flexDirection: direction, rowGap }}>
         {[0, 1, 2].map((i) => (
-          <li key={i}>Note {i}</li>
+          <li key={i} data-moving={i === moving || undefined}>
+            <span data-head={i === 0 ? '' : undefined}>Note {i}</span>
+          </li>
         ))}
       </ul>
-    </Stickers>,
+    </Stickers>
   )
-  return { edge: view.container.firstElementChild as HTMLElement, unmount: view.unmount }
+  const view = render(notes())
+  const edge = view.container.firstElementChild as HTMLElement
+  const covers = () =>
+    [...edge.querySelectorAll('li')].map((li) => li.style.getPropertyValue('--cover'))
+  return { edge, covers, again: () => view.rerender(notes()), unmount: view.unmount }
+}
+
+/** Notes 100 high in a folder edge [room] high; heads (the spans) 60 high from 20 down. */
+function measure(room: number) {
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this.tagName === 'SPAN' ? 60 : 100
+  })
+  vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(20)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(room)
 }
 
 describe('Stickers', () => {
@@ -45,29 +80,39 @@ describe('Stickers', () => {
         disconnect = disconnect
       },
     )
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100)
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
-    const { edge, unmount } = pile('column')
+    measure(200)
+    const { edge, covers, unmount } = pile('column')
     expect(edge).toHaveClass('case-folder__stickers')
-    expect(edge.style.getPropertyValue('--overlap')).toBe('60px')
+    // 320 in 200. The first note's head reaches 20 + 60 + 6 = 86 down, so the second note may cover only
+    // 100 + 10 - 86 = 24 of it; the third (over a note with no marked head) slides up the other 96.
+    expect(covers()).toEqual(['', '24px', '96px'])
     // The edge and every note are watched, and let go of on the way out.
     expect(watched).toHaveLength(4)
     unmount()
     expect(disconnect).toHaveBeenCalled()
   })
 
+  it('slides nothing under the note whose turn it is, which lies on top whole', () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    measure(300)
+    // 320 in 300: the middle note is moving, so the last note stays clear of it and the second takes all 20.
+    expect(pile('column', '10px', 1).covers()).toEqual(['', '20px', '0px'])
+  })
+
   it('counts no gap when the list sets none', () => {
     vi.stubGlobal('ResizeObserver', undefined)
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100)
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
-    // 3 × 100 in 200: each of the two later notes slides up 50.
-    expect(pile('column', 'normal').edge.style.getPropertyValue('--overlap')).toBe('50px')
+    measure(250)
+    // 300 in 250: the second note covers 14 of the first (up to its head), the third the other 36.
+    expect(pile('column', 'normal').covers()).toEqual(['', '14px', '36px'])
   })
 
   it('leaves notes in a row alone, and copes without ResizeObserver', () => {
     vi.stubGlobal('ResizeObserver', undefined)
-    const { edge } = pile('row')
-    expect(edge.style.getPropertyValue('--overlap')).toBe('')
+    const { edge, covers, again } = pile('row')
+    // A note left slid up from when the notes stood in a column lies flat again.
+    edge.querySelectorAll('li')[1].style.setProperty('--cover', '9px')
+    again()
+    expect(covers()).toEqual(['', '', ''])
   })
 
   it('does nothing without a list inside', () => {

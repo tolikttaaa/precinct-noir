@@ -32,7 +32,9 @@ export function DuelSeats({
           style={{ '--note': seatColor(s.seat) } as CSSProperties}
         >
           <Stamp tone={s.role === 'killer' ? 'red' : 'blue'}>{t(`duel.role.${s.role}`)}</Stamp>
-          <span className="duel-seats__name">{seatName(room, s.seat)}</span>
+          <span className="duel-seats__name" data-head="">
+            {seatName(room, s.seat)}
+          </span>
           {notes?.(s.seat)}
         </li>
       ))}

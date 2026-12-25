@@ -1488,6 +1488,13 @@ button.suspect-card:focus-visible {
   font-size: clamp(0.5rem, 2.4vw, 0.85rem);
 }
 
+/* On a short phone the board gives way, so the turn's actions under it still clear the bar at the foot:
+   about 27rem of the height goes to the masthead, the turn sheet's prompt and tabs, and the bar. It
+   never shrinks past 15rem; below that the page scrolls. */
+.screen--phone .board--phone {
+  width: min(100%, max(15rem, (100dvh - 27rem) * var(--cols) / var(--rows) / var(--cell-ratio)));
+}
+
 .board__label {
   display: grid;
   place-items: center;
@@ -2919,7 +2926,7 @@ button.suspect-card:focus-visible {
 }
 
 .case-folder__stickers > ul > li + li {
-  margin-top: calc(-1 * var(--overlap, 0px));
+  margin-top: calc(-1 * var(--cover, 0px));
 }
 
 /* A note that grows (its turn, or under the pointer) grows into the folder, never past its top or bottom. */
@@ -2948,6 +2955,18 @@ button.suspect-card:focus-visible {
     0 0 6px 1px color-mix(in srgb, var(--note, var(--agency)) 40%, transparent),
     2px 10px 16px -6px rgb(0 0 0 / 0.55);
   transform: scale(1.03);
+}
+
+/* A short screen (a 720p TV) has room for nine names and scores only if the notes sit tighter. */
+@media (max-height: 800px) {
+  .case-folder__stickers .duel-seats__seat,
+  .case-folder__stickers .spy-notes__spy {
+    padding-block: 0.4rem 0.45rem;
+  }
+
+  .case-folder__stickers .spy-notes__spy {
+    gap: 0.1rem;
+  }
 }
 
 .view-sheet {

@@ -15,14 +15,16 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 - **On the TV,** beside the city stands a case folder with a typed sheet: the turn, the tally, the
   prompt and the case log. The players are sticky notes on its edge, each in their own colour; whoever's
-  turn it is gets a bigger note that glows.
+  turn it is gets a bigger note that glows. With many players the notes pile up like real paper, but every
+  name and score stays readable; point at a note to bring it to the front.
 - **The TV lobby** is the room's case folder lying open: the room code stamped like a real rubber stamp
   with the QR code under it, and the players as sticky notes on a clipped sheet, with the seats still
   free and the game.
 - **In the case log,** every player's name is marked with a highlighter in their colour.
 - **On a laptop,** the board fills the left and the folder stands on the right with three tabs: Turn,
   The case and More (help and the room buttons). A new turn opens Turn by itself.
-- **On a phone,** the board comes first, so it fits on the first screen; the sheets follow below it.
+- **On a phone,** the board comes first, so it fits on the first screen; the sheets follow below it. On a
+  small phone the board shrinks a little, so the turn's buttons fit above the bar at the bottom.
 
 **Observers, part two:** see the board through each player's eyes, and where everyone could be hiding.
 

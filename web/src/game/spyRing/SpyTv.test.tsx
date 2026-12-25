@@ -49,13 +49,18 @@ describe('SpyTv', () => {
       'Waiting',
     )
     expect(screen.getByRole('group', { name: 'The city' })).toBeInTheDocument()
-    // Each agency is a card with its spies' notes on it, in shades of its colour.
+    // Each agency is a card with its spies' notes on it, in shades of its colour. Its score sits in its
+    // head, under the code name, so it shows even when the cards pile up.
     const cards = [...document.querySelectorAll('.spy-notes > li')]
     expect(cards.map((li) => li.textContent)).toEqual([
-      'Black OrchidAnnCyTrophies: 1 of 3Gus',
-      'Grey FedoraBobDiTrophies: 0 of 3',
+      'Black OrchidTrophies: 1 of 3AnnCyGus',
+      'Grey FedoraTrophies: 0 of 3BobDi',
     ])
     expect(cards.every((li) => li.classList.contains('spy-notes__file'))).toBe(true)
+    expect(cards.map((li) => li.querySelector('[data-head]')!.className)).toEqual([
+      'spy-sides__trophies',
+      'spy-sides__trophies',
+    ])
     const spies = [...document.querySelectorAll<HTMLElement>('.spy-notes__spy')]
     expect(spies.map((li) => li.textContent)).toEqual(['Ann', 'Cy', 'Bob', 'Di'])
     expect(spies[1].style.getPropertyValue('--note')).toBe('#ff8a3d')
@@ -83,8 +88,12 @@ describe('SpyTv', () => {
     expect(screen.queryByText('Black Orchid')).toBeNull()
     expect(screen.getAllByText('0 of 4')).toHaveLength(3)
     expect(document.querySelector('.spy-notes')).not.toHaveAttribute('data-teams')
-    // Alone, each spy's note carries their own trophies.
+    // Alone, each spy's note carries their own trophies, in its head under the name.
     expect(document.querySelectorAll('.spy-notes__file')).toHaveLength(0)
+    const first = document.querySelector('.spy-notes > li')!
+    expect(first.textContent).toBe('AnnTrophies: 0 of 4')
+    expect(first.querySelectorAll('[data-head]')).toHaveLength(1)
+    expect(first.querySelector('[data-head]')).toHaveClass('spy-sides__trophies')
   })
 
   it('outlines the interrogated square and marks raised hands, for a few seconds', () => {

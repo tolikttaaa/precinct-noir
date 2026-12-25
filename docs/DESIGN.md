@@ -388,6 +388,10 @@ file.
     they don't fit its height, each slides up over the one before it, like notes stuck in a pile. The
     note under the pointer comes to the front whole, with barely a glow; the one whose turn it is stays
     the biggest and brightest. Notes at the top and bottom grow inward, never past the folder.
+  - **Every name and score stays readable without a pointer** (owner's request, 2026-12-25): a TV has
+    none. Each note's head (marked `data-head`: the name, and in Spy Ring the score under it) is never
+    covered while the heads fit; the paper below a head goes under the next note first, and nothing
+    slides under the note whose turn it is. On a screen under 800px tall the notes sit tighter.
 - **The case folder's paper** (`.case-folder__sheet`): off-white typed paper with ink. The light
   colours made for the dark slate are re-inked on it by swapping the light tokens inside the sheet.
   In the case log every player's name is run over with a highlighter in their colour

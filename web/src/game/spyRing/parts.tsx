@@ -88,9 +88,11 @@ export function SpySides({ room, view, you }: Omit<SidesProps, 'notes' | 'hands'
 export function SpyStickers({ room, view, hands, notes }: Omit<SidesProps, 'you'>) {
   const { t, i18n } = useTranslation()
   const moving = view.outcome === undefined ? view.pending?.actor : undefined
+  // The score sits in the note's head, under the name, so it still shows when the notes pile up; its
+  // tally strokes and the suspects caught may go under the next note.
   const score = (trophies: readonly number[]) => (
     <>
-      <p className="spy-sides__trophies">
+      <p className="spy-sides__trophies" data-head="">
         <span className="visually-hidden">{t('spy.trophies')}: </span>
         {t('spy.trophiesOf', { count: trophies.length, goal: view.trophiesToWin })}
       </p>
@@ -103,13 +105,14 @@ export function SpyStickers({ room, view, hands, notes }: Omit<SidesProps, 'you'
           />
         ))}
       </div>
-      {trophies.length > 0 && (
-        <p className="hint spy-sides__caught">
-          {trophies.map((id) => suspectName(id, i18n.language)).join(', ')}
-        </p>
-      )}
     </>
   )
+  const caught = (trophies: readonly number[]) =>
+    trophies.length > 0 && (
+      <p className="hint spy-sides__caught">
+        {trophies.map((id) => suspectName(id, i18n.language)).join(', ')}
+      </p>
+    )
   const spy = (seat: number, note: string, trophies?: readonly number[]) => (
     <li
       key={seat}
@@ -118,10 +121,13 @@ export function SpyStickers({ room, view, hands, notes }: Omit<SidesProps, 'you'
       data-hand={hands?.has(seat) || undefined}
       style={{ '--note': note } as CSSProperties}
     >
-      <span className="spy-sides__name">{seatName(room, seat)}</span>
+      <span className="spy-sides__name" data-head={trophies ? undefined : ''}>
+        {seatName(room, seat)}
+      </span>
+      {trophies && score(trophies)}
       {hands?.has(seat) && <span className="spy-sides__hand">{t('spy.handUp')}</span>}
       {notes?.(seat)}
-      {trophies && score(trophies)}
+      {trophies && caught(trophies)}
     </li>
   )
   return (
@@ -135,10 +141,11 @@ export function SpyStickers({ room, view, hands, notes }: Omit<SidesProps, 'you'
                 style={{ '--agency': agencyColor(view, i) } as CSSProperties}
               >
                 <p className="spy-notes__agency">{agencyName(t, i)}</p>
+                {score(side.trophies)}
                 <ul className="spy-notes__team">
                   {side.seats.map((seat) => spy(seat, spyNoteColor(view, seat)))}
                 </ul>
-                {score(side.trophies)}
+                {caught(side.trophies)}
               </li>,
             ]
           : side.seats.map((seat) => spy(seat, spyNoteColor(view, seat), side.trophies)),
