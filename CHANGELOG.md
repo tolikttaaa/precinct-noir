@@ -9,9 +9,11 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 ## Unreleased
 
+## [v0.4.0](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.4.0): case folders (2026-12-25)
+
 **Case folders everywhere:** the TV and the players' screens look like the watch page now.
 
-![The TV during a game: the city, and the case folder beside it with the players as sticky notes](docs/changelog/unreleased/tv-folder.jpg)
+![The TV during a game: the city, and the case folder beside it with the players as sticky notes](docs/changelog/v0.4.0/tv-folder.jpg)
 
 - **On the TV,** beside the city stands a case folder with a typed sheet: the turn, the tally, the
   prompt and the case log. The players are sticky notes on its edge, each in their own colour; whoever's
@@ -27,7 +29,7 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 **Observers, part two:** see the board through each player's eyes, and where everyone could be hiding.
 
-![The watch page on a PC: the whole board, and the case folder beside it open on View](docs/changelog/unreleased/observer-folder.jpg)
+![The watch page on a PC: the whole board, and the case folder beside it open on View](docs/changelog/v0.4.0/observer-folder.jpg)
 
 - **One screen for the PC or the TV:** the whole board fits on the screen, with a case folder beside it. Its
   tabs are Game (turn and case log), View (whose eyes, and the dots on or off) and File (every secret), and
@@ -44,7 +46,7 @@ were recorded for: the TV on top, the players' laptops and phones below.
 **Cards on the table:** every suspect card on a board is now the same size, and on the TV and the watch page
 each card leans a little, like cards dealt on a table.
 
-![A 7×7 Spy Ring board on the watch page: same-size cards, each leaning a little, never touching](docs/changelog/unreleased/card-tilt.jpg)
+![A 7×7 Spy Ring board on the watch page: same-size cards, each leaning a little, never touching](docs/changelog/v0.4.0/card-tilt.jpg)
 
 - **One size for every card:** a long name («Бернадетт», «Розалинда») shrinks its letters, never its card.
 - **A slight lean, up to 3° either way:** each suspect always leans the same way, wherever the card moves.

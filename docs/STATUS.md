@@ -4,7 +4,7 @@
 > built, and what is next, so development can resume from any point (a new session, a new agent,
 > or after a break). Update it in every milestone PR.
 >
-> **Last updated:** 2026-12-25. **`v0.3.2` is released and live** (2026-12-24) with observers (O1). Before it: Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39, `v0.3.0`). O2 (#51) is merged. Next: D1 (case folders), `v0.4.0`, then M8, Cat Burglar.
+> **Last updated:** 2026-12-25. **`v0.4.0` is released** (2026-12-25): observers part two (O2 #51), same-size leaning cards (B1 #52) and case folders on every screen (D1 #53). Before it: `v0.3.2` with observers (O1), Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39, `v0.3.0`). Next: M8, Cat Burglar.
 >
 > **Legend:** ✅ done and merged · 🟡 done on a branch / PR open · ⬜ not started · ⚠️ known issue or follow-up
 
@@ -87,14 +87,13 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | O1 | Observers: the VIP's switch, the watch page with every secret (identities, hands, hidden lists, the deck, private lines), the "watching" stamp on every screen (owner's request) | ✅ (live, v0.3.2) | #45 |
 | O2 | Observers: through each player's eyes, and where each player could still be (a switch, as coloured dots) | ✅ | #51 |
 | B1 | Board cards: one size for every card, a slight lean on the TV (`--card-tilt-max`, 3°), straight on players' screens or by a masthead toggle (owner's request, 2026-12-25) | ✅ | #52 |
-| D1 | Case folders on the TV and the players' screens: typed paper, players as coloured sticky notes, names highlighted in the log; on a phone the board comes first | 🟡 (PR open) | #53 |
+| D1 | Case folders on the TV and the players' screens: typed paper, players as coloured sticky notes, names highlighted in the log; on a phone the board comes first | ✅ (`v0.4.0`) | #53 |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** merge D1 (case folders), then release `v0.4.0`. After
-that, M8, Cat Burglar: grill first, then one PR.
+**Next action:** M8, Cat Burglar: grill first, then one PR.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
 
