@@ -41,8 +41,10 @@ export function coversOf(notes: readonly NoteSize[], gap: number, room: number):
     // A mover keeps its grown bottom clear; any other note keeps its head clear of the next note's top,
     // which reaches higher when that note is a grown mover.
     const spare = note.mover ? gap - down(i) : note.height + gap - note.head - up(i + 1)
-    const low = Math.min(0, spare)
-    const most = Math.max(low, note.height + gap - MIN_SHOW - up(i + 1))
+    // At least MIN_SHOW of the note stays in sight, even under a mover grown past its head.
+    const strip = note.height + gap - MIN_SHOW - up(i + 1)
+    const low = Math.min(0, spare, strip)
+    const most = Math.max(low, strip)
     lo.push(low)
     hi.push(Math.max(low, Math.min(spare, most)))
     hard.push(most)

@@ -50,6 +50,8 @@ describe('coversOf', () => {
 
   it('never shows less than a strip of a note, even one without a head', () => {
     expect(coversOf([n(100, 0), n(100, 0)], 10, 100)).toEqual([90])
+    // A mover grown 60 up over a 40 note: it is pushed down 30, so 20 of it still shows.
+    expect(coversOf([n(40, 0), n(500, 40, true, 60)], 10, 600)).toEqual([-30])
   })
 
   it('keeps a grown mover clear of its neighbours, on the side it grows', () => {
