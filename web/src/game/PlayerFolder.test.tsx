@@ -55,4 +55,17 @@ describe('a player’s case folder', () => {
     fireEvent.keyDown(tabs, { key: 'a' })
     expect(tab('Your turn')).toHaveAttribute('aria-selected', 'true')
   })
+
+  it('takes the keyboard focus along to the turn tab when a new decision opens it', () => {
+    const { rerender } = render(folder(1))
+    const tab = (name: string) => screen.getByRole('tab', { name })
+    fireEvent.keyDown(screen.getByRole('tablist'), { key: 'End' })
+    expect(tab('More')).toHaveFocus()
+    rerender(folder(2))
+    expect(tab('Your turn')).toHaveFocus()
+    // Focus elsewhere in the page stays where it is.
+    tab('Your turn').blur()
+    rerender(folder(3))
+    expect(document.body).toHaveFocus()
+  })
 })

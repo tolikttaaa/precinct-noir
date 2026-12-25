@@ -140,13 +140,29 @@ export class Player {
    */
   async identity(): Promise<number> {
     const folder = this.page.locator('.dossier__folder')
-    // To the middle of the screen, clear of the phone's sticky bar at the bottom.
-    await folder.evaluate((node) => node.scrollIntoView({ block: 'center' }))
-    const box = await folder.boundingBox()
-    if (!box) throw new Error(`${this.name}'s file isn't on screen`)
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await this.page.mouse.down()
     const open = this.page.locator('.dossier__open')
+    // The file sits under the turn's actions, so it moves when a turn starts: press only once it stands
+    // still, and press again if it moved away under the pointer all the same.
+    for (let tries = 0; ; tries++) {
+      // To the middle of the screen, clear of the phone's sticky bar at the bottom.
+      await folder.evaluate((node) => node.scrollIntoView({ block: 'center' }))
+      let box = await folder.boundingBox()
+      for (let still = false; !still;) {
+        await this.page.waitForTimeout(150)
+        const again = await folder.boundingBox()
+        still = again?.y === box?.y
+        box = again
+      }
+      if (!box) throw new Error(`${this.name}'s file isn't on screen`)
+      await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await this.page.mouse.down()
+      const opened = await open
+        .waitFor({ state: 'visible', timeout: 2000 })
+        .then(() => true)
+        .catch(() => false)
+      if (opened || tries === 2) break
+      await this.page.mouse.up()
+    }
     expect(await open.boundingBox()).toEqual({ x: 0, y: 0, ...this.page.viewportSize() })
     const label = await open.locator('.dossier__identity .suspect-card').getAttribute('aria-label')
     if (!label) throw new Error(`${this.name} has no identity`)

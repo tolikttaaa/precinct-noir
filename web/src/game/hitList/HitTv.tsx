@@ -45,7 +45,8 @@ export function HitTv({
         stickers={<HitSeats room={room} view={view} notes={marks?.notes} />}
       >
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
-        <HitListStrip view={view} />
+        {/* Once the round is over the verdict needs the room: the target is named, not shown. */}
+        <HitListStrip view={view} compact={view.outcome !== undefined} />
         {view.outcome ? (
           <HitOutcome room={room} view={view} outcome={view.outcome} />
         ) : (

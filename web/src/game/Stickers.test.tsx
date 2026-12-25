@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { coversOf } from './overlap'
 import { Stickers } from './Stickers'
@@ -29,16 +29,24 @@ describe('coversOf', () => {
     // Only 20 + 60 may be covered: all of it goes, and each head gives up 20 of the 40 still missing.
     expect(coversOf([100, 100, 100], 10, 200, [90, 50, 90])).toEqual([40, 80])
   })
+
+  it('never loses the shortfall to rounding with a fractional gap', () => {
+    const covers = coversOf([81, 72, 72, 72, 72, 72, 72, 72, 72], 14.4, 480, Array(9).fill(51))
+    const total = 81 + 8 * 72 + 8 * 14.4 - covers.reduce((sum, c) => sum + c, 0)
+    expect(total).toBeLessThanOrEqual(480)
+    expect(covers.every((c) => c > 0)).toBe(true)
+  })
 })
 
 /** Three notes in a list laid out as [direction], inside the folder's edge, each with a marked head. */
-function pile(direction: 'column' | 'row', rowGap = '10px') {
+function pile(direction: 'column' | 'row', rowGap = '10px', moving?: number, nested = false) {
   const notes = () => (
     <Stickers>
       <ul style={{ display: 'flex', flexDirection: direction, rowGap }}>
         {[0, 1, 2].map((i) => (
-          <li key={i}>
+          <li key={i} data-moving={(i === moving && !nested) || undefined}>
             <span data-head={i === 0 ? '' : undefined}>Note {i}</span>
+            {i === moving && nested && <span data-moving="">Spy</span>}
           </li>
         ))}
       </ul>
@@ -90,6 +98,26 @@ describe('Stickers', () => {
     expect(watched).toHaveLength(4)
     unmount()
     expect(disconnect).toHaveBeenCalled()
+  })
+
+  it('slides nothing under the note whose turn it is, or the agency card holding it', () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    measure(300)
+    // 320 in 300: the middle note is moving, so the last note stays clear of it and the second takes all 20.
+    expect(pile('column', '10px', 1).covers()).toEqual(['', '20px', '0px'])
+    cleanup()
+    expect(pile('column', '10px', 1, true).covers()).toEqual(['', '20px', '0px'])
+  })
+
+  it('lets every note in the pile be focused, and none in a row', () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    const column = pile('column')
+    expect([...column.edge.querySelectorAll('li')].map((li) => li.tabIndex)).toEqual([0, 0, 0])
+    cleanup()
+    const row = pile('row')
+    row.edge.querySelectorAll('li')[0].tabIndex = 0
+    row.again()
+    expect(row.edge.querySelectorAll('[tabindex]')).toHaveLength(0)
   })
 
   it('counts no gap when the list sets none', () => {

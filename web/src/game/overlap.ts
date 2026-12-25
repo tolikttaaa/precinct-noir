@@ -31,7 +31,8 @@ export function coversOf(
   let open = gaps
   let level = 0
   for (const f of [...free].sort((a, b) => a - b)) {
-    if (f * open >= left) {
+    // The last note left takes all that is left, whatever the rounding of the sums before.
+    if (f * open >= left || open === 1) {
       level = Math.ceil(left / open)
       break
     }

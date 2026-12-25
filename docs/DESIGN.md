@@ -218,7 +218,7 @@ file.
   - **Drawn cards** (the inspector's identity, the card to clear) show as a 2×2 pick, with a switch
     to "In the city", where the same cards are lit. A choice made on either shows on both. A card whose
     suspect is dead keeps its X; one who has left the city shows among the cards only.
-- **The player's file** is a slim strip above the board (your side, and "Hold to look"). It holds
+- **The player's file** is a slim strip below the board and the turn's actions (your side, and "Hold to look"). It holds
   the secrets: identity and evidence in hand.
   - Pressed and held (or Space/Enter held), it opens over the whole screen: the identity card, the
     evidence cards, and the city. It closes on release.
@@ -257,16 +257,16 @@ file.
 
 ### 7c. Observers
 - **The watch page** (`/watch/CODE`, `screens/ObserverScreen.tsx`) is watched from a PC or a TV, so it is one
-  screen that doesn't scroll (owner's request, 2026-12-25): the mode's own TV board on the left, with a red name
-  tag on the card each player is hiding as, and a case folder on the right (`game/observer/ObserverFolder.tsx`).
+  screen that doesn't scroll (owner's request, 2026-12-25): the mode's own TV board on the left, with a name
+  tag in the player's colour on the card each player is hiding as, and a case folder on the right
+  (`game/observer/ObserverFolder.tsx`).
   The folder has three manila tabs: **Game** (the TV's own side: turn, case log, teams), **View** (the "Where
   could they be" switch and whose eyes to look through; the tab reads "View: Ann" while a lens is on) and
-  **File** ("The whole truth", `game/observer/XrayFile.tsx`: every player with their side, the suspect they
-  hide as and their hand, then the hit list face down, the first eight deck cards, and every line told in
-  private, each labelled "To Ann"). The sheet is a typed document clipped in the folder: off-white paper with ink on it (the TV's light colours
-  are re-inked by swapping the light tokens inside `.case-folder__sheet`), and it scrolls inside the
-  folder. Below
-  900 px the board and the folder stack and the page scrolls.
+  **File** ("The whole truth", `game/observer/XrayFile.tsx`: the hit list face down, the next three deck cards,
+  and every line told in private, each labelled "To Ann"; who each player hides as and their hand are on
+  their notes, below). The sheet is a typed document clipped in the folder: off-white paper with ink on it
+  (the TV's light colours are re-inked by swapping the light tokens inside `.case-folder__sheet`), and it
+  scrolls inside the folder. Below 900 px the board and the folder stack and the page scrolls.
 - **Nobody is watched in secret:** while an observer is connected, every room screen (TV, phones, the watch
   page itself) shows a red "👁 1 observer watching" stamp in the masthead.
 - **The VIP's switch** is in the house rules, with the watch address once it's on. During a game the VIP gets
@@ -285,8 +285,8 @@ file.
   sit in a row above the sheet. Each note carries that player's secrets in small type: a little spy before
   who they hide as, a fan of cards before their hand (the words stay for screen readers; owner's request,
   2026-12-25). So the File tab keeps only the hidden list, the next three cards of the deck and the private
-  lines. Colours are never the only
-  cue: stickers carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
+  lines. A note buried in the pile comes to the front under the pointer or on keyboard focus. Colours are
+  never the only cue: stickers carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
   well and chose dots, 2026-12-25.)
 
 ## 8. How to play
@@ -391,8 +391,9 @@ file.
   - **Every name and score stays readable without a pointer** (owner's request, 2026-12-25): a TV has
     none. Each note's head (marked `data-head`: the name, and in Spy Ring the score under it) is never
     covered while the heads fit; the paper below the heads goes under the next note, as evenly as it
-    can. In front lies the note under the pointer, then the note whose turn it is (in a team game its
-    agency's whole card), then the rest in order. On a screen under 800px tall the notes sit tighter.
+    can, and nothing slides under the note whose turn it is (in a team game, its agency's whole card).
+    In front lies the note under the pointer or keyboard focus, then the note whose turn it is (or its
+    agency's card), then the rest in order. On a screen under 800px tall the notes sit tighter.
 - **The case folder's paper** (`.case-folder__sheet`): off-white typed paper with ink. The light
   colours made for the dark slate are re-inked on it by swapping the light tokens inside the sheet.
   In the case log every player's name is run over with a highlighter in their colour

@@ -7,7 +7,8 @@ const HEAD_MARGIN = 6
 /**
  * The players' notes stuck down a folder's left edge. They never run off the screen: when the column is
  * taller than the folder, each note slides up over the one before it, like real notes stuck in a pile,
- * and the one under the pointer (or the one whose turn it is) comes to the front whole. A note never
+ * and the one under the pointer or keyboard focus (or the one whose turn it is) comes to the front whole.
+ * Nothing slides under the note whose turn it is. A note never
  * covers the head of the one before it (the element marked `data-head` and everything above it: the name,
  * and the score where there is one), so every name stays readable on a TV with no pointer.
  */
@@ -23,13 +24,21 @@ export function Stickers({ children }: { children: ReactNode }) {
       const notes = [...list.children] as HTMLElement[]
       // Notes in a row (a phone) wrap instead; only a column piles up.
       if (style.flexDirection !== 'column') {
-        for (const note of notes) note.style.removeProperty('--cover')
+        for (const note of notes) {
+          note.style.removeProperty('--cover')
+          note.removeAttribute('tabindex')
+        }
         return
       }
+      // A note in the pile can be brought to the front from the keyboard too, by focusing it.
+      for (const note of notes) note.tabIndex = 0
       const pad = getComputedStyle(edge)
       const room = edge.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom)
       const heights = notes.map((note) => note.offsetHeight)
       const heads = notes.map((note) => {
+        // The note whose turn it is (in a team game, its agency's card) lies on top of the pile, whole:
+        // were the next note slid under it, its head would be hidden. So nothing slides under it.
+        if (note.matches('[data-moving]') || note.querySelector('[data-moving]')) return Infinity
         const head = note.querySelector<HTMLElement>('[data-head]')
         return head ? head.offsetTop + head.offsetHeight + HEAD_MARGIN : 0
       })

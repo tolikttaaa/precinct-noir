@@ -45,6 +45,12 @@ export function PlayerFolder({
     setSeen(key)
     setOpen('turn')
   }
+  // A new decision opens the turn sheet; a keyboard user on another tab moves with it, so the arrows
+  // go on from the tab that is shown.
+  useEffect(() => {
+    const tabs = [...tabRefs.current.values()]
+    if (tabs.some((tab) => tab === document.activeElement)) tabRefs.current.get('turn')?.focus()
+  }, [seen])
   // The round can end while the player reads another sheet or the board below: bring the verdict into view.
   useEffect(() => {
     if (!over) return

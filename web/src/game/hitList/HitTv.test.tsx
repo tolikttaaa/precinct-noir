@@ -74,6 +74,9 @@ describe('HitTv', () => {
     expect(screen.getByText('Bob wins')).toBeInTheDocument()
     expect(screen.getByText('The sleuth exposed the hitman.')).toBeInTheDocument()
     expect(screen.getByText('Still face down: Mabel, Milo')).toBeInTheDocument()
+    // The verdict needs the room: the target still face up is named in a line, not shown as a card.
+    expect(document.querySelector('.hit-list__target')).toBeNull()
+    expect(document.querySelector('.hit-list__line')).toHaveTextContent(/^Target: \S+/)
     expect(screen.getByText('Hand: Abe, Beatrice')).toBeInTheDocument()
     expect(screen.getByText('No identity')).toBeInTheDocument()
     expect(screen.getByText('Waiting for Ann')).toBeInTheDocument()

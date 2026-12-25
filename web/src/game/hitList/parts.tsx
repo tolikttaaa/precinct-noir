@@ -44,9 +44,10 @@ export function HitSeats({
 
 /**
  * The hit list: the current target face up, the cards still to come face down, and the names already
- * crossed off. Nobody sees the face-down cards here, the Hitman included.
+ * crossed off. Nobody sees the face-down cards here, the Hitman included. [compact] names the target in a
+ * line instead of showing its card, so the verdict under it fits the TV's sheet.
  */
-export function HitListStrip({ view }: { view: HitListView }) {
+export function HitListStrip({ view, compact = false }: { view: HitListView; compact?: boolean }) {
   const { t, i18n } = useTranslation()
   const titleId = useId()
   return (
@@ -56,6 +57,10 @@ export function HitListStrip({ view }: { view: HitListView }) {
       </h2>
       {view.target === undefined ? (
         <p className="hint">{t('hit.list.done')}</p>
+      ) : compact ? (
+        <p className="hit-list__line">
+          {t('hit.list.target')}: {suspectName(view.target, i18n.language)}
+        </p>
       ) : (
         <div className="hit-list__cards">
           <div className="hit-list__target">

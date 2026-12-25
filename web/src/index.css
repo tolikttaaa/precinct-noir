@@ -1117,6 +1117,8 @@ select:disabled,
 .action-bar {
   position: sticky;
   bottom: 0;
+  /* Above the players' notes, even the raised one whose turn it is, so its buttons always take the tap. */
+  z-index: 5;
   display: grid;
   gap: 0.5rem;
   padding: 1.5rem 0 calc(0.75rem + env(safe-area-inset-bottom));
@@ -2546,6 +2548,11 @@ button.suspect-card:focus-visible {
   color: var(--smoke-light);
 }
 
+.hit-list__line {
+  margin: 0;
+  font: 700 var(--step-0) / 1.3 var(--font-ui);
+}
+
 .hit-list__struck {
   color: var(--smoke-light);
 }
@@ -2814,6 +2821,11 @@ button.suspect-card:focus-visible {
   transform: scale(1.12);
 }
 
+/* A lone spy's note whose turn it is grows like any other, whatever tilt its place in the column gives. */
+.case-folder__stickers .spy-notes > li.spy-notes__spy[data-moving]:nth-child(n) {
+  transform: scale(1.12);
+}
+
 .case-folder__stickers .spy-sides__member,
 .case-folder__sheet .spy-sides__member {
   padding: 0.1rem 0;
@@ -2938,7 +2950,9 @@ button.suspect-card:focus-visible {
 }
 
 /* Lifted to the front with barely a glow; the note whose turn it is stays the biggest and brightest. */
-.case-folder__stickers > ul > li:is(.duel-seats__seat, .spy-sides__side, .spy-notes > li):hover {
+.case-folder__stickers
+  > ul
+  > li:is(.duel-seats__seat, .spy-sides__side, .spy-notes > li):is(:hover, :focus-visible) {
   z-index: 3;
 }
 
@@ -2948,7 +2962,7 @@ button.suspect-card:focus-visible {
     .duel-seats__seat:not([data-moving]),
     .spy-sides__side:not(:has([data-moving])),
     .spy-notes > li:not([data-moving])
-  ):hover {
+  ):is(:hover, :focus-visible) {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--note, var(--agency)) 70%, white),
     0 0 6px 1px color-mix(in srgb, var(--note, var(--agency)) 40%, transparent),
