@@ -1,11 +1,10 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Stamp } from '../../components/Stamp'
 import { suspectName } from '../suspects'
 import type { PrivateLine, Xray, XraySeat } from './xray'
 
-/** How many deck cards the file lists; the rest is a count. */
-const DECK_SHOWN = 8
+/** How many deck cards the file lists (the next draws); the rest is a count. */
+const DECK_SHOWN = 3
 
 /** Names of suspects, comma-separated in the reader's language. */
 function Names({ ids }: { ids: readonly number[] }) {
@@ -14,9 +13,31 @@ function Names({ ids }: { ids: readonly number[] }) {
 }
 
 /**
- * Everything the players can't see, for an observer: who each one is hiding as and what they hold, the
- * hidden list, the deck from the top, and every line of the case log that was told in private. Seen through
- * one player's eyes ([only]), just what that player knows: who they are, their cards and what they were told.
+ * What a player's note says for an observer: who they're hiding as and the cards they hold. The notes sit
+ * on the folder's edge beside the board, so the secrets stay next to whom they belong to.
+ */
+export function SeatNote({ seat }: { seat: XraySeat }) {
+  const { t } = useTranslation()
+  return (
+    <dl className="seat-note">
+      <dt>{t('observer.hiding')}</dt>
+      <dd>
+        {seat.identity === undefined ? t('observer.noIdentity') : <Names ids={[seat.identity]} />}
+      </dd>
+      {seat.hand && (
+        <>
+          <dt>{t('observer.hand')}</dt>
+          <dd>{seat.hand.length === 0 ? t('observer.noHand') : <Names ids={seat.hand} />}</dd>
+        </>
+      )}
+    </dl>
+  )
+}
+
+/**
+ * The rest of what the players can't see, for an observer: the hidden list, the next cards in the deck, and
+ * every line of the case log that was told in private (who hides as whom is on the players' notes). Seen
+ * through one player's eyes ([only]), just what that player was told.
  */
 export function XrayFile({
   xray,
@@ -36,38 +57,6 @@ export function XrayFile({
       <h2 id={titleId} className="section-title">
         {only ? t('observer.lens.knows', { name: only.name }) : t('observer.xray')}
       </h2>
-      <ul className="xray__seats">
-        {(only ? [only] : xray.seats).map((s) => (
-          <li key={s.seat} className="xray__seat">
-            <p className="xray__who">
-              {s.role && <Stamp tone={s.tone}>{s.role}</Stamp>}
-              <span className="xray__name">{s.name}</span>
-            </p>
-            <dl className="xray__facts">
-              <dt>{t('observer.hiding')}</dt>
-              <dd>
-                {s.identity === undefined ? (
-                  <span className="hint">{t('observer.noIdentity')}</span>
-                ) : (
-                  <Names ids={[s.identity]} />
-                )}
-              </dd>
-              {s.hand && (
-                <>
-                  <dt>{t('observer.hand')}</dt>
-                  <dd>
-                    {s.hand.length === 0 ? (
-                      <span className="hint">{t('observer.noHand')}</span>
-                    ) : (
-                      <Names ids={s.hand} />
-                    )}
-                  </dd>
-                </>
-              )}
-            </dl>
-          </li>
-        ))}
-      </ul>
       {!only && (
         <dl className="xray__facts">
           {xray.hitList && xray.hitList.length > 0 && (

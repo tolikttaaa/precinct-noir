@@ -6,7 +6,7 @@ import { playingIds } from '../components/seats'
 import { hitOf } from '../game/hitList/hit'
 import { HitTv } from '../game/hitList/HitTv'
 import { hitLogLine } from '../game/hitList/text'
-import { XrayFile } from '../game/observer/XrayFile'
+import { SeatNote, XrayFile } from '../game/observer/XrayFile'
 import { LeadsKey, ViewSheet } from '../game/observer/Leads'
 import { ObserverFolder } from '../game/observer/ObserverFolder'
 import type { SideSlot } from '../game/TvSide'
@@ -135,6 +135,11 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
       mine: own?.identity,
       evidence: own?.hand && new Set(own.hand),
       dots: leadsOn ? huntDots(huntList) : undefined,
+      // Each player's secrets on their note; through one player's eyes, only that player's.
+      notes: (seat) => {
+        const s = xray.seats.find((x) => x.seat === seat)
+        return s && (!own || own.seat === seat) ? <SeatNote seat={s} /> : undefined
+      },
     }
   }, [xray, own, leadsOn, huntList])
 
@@ -168,9 +173,10 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const seenDuel = duel && duelOf(seen, room)
   const seenSpy = spy && spyOf(seen, room)
   const seenHit = hit && hitOf(seen, room)
-  // The TV's side panel goes in the folder, under its first tab, beside the view controls and the file.
+  // The TV's side panel goes in the folder, under its first tab, beside the view controls and the file;
+  // the players' notes stay on its edge, and the hints' key goes on the View sheet with the switch.
   const folder: SideSlot | undefined = xray
-    ? (game) => (
+    ? (game, seats) => (
         <ObserverFolder
           game={game}
           viewLabel={
@@ -183,10 +189,12 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
               onLens={setLens}
               on={leadsOn}
               onToggle={setLeadsOn}
-            />
+            >
+              {leadsOn && <LeadsKey hunts={huntList} />}
+            </ViewSheet>
           }
           file={<XrayFile xray={xray} secrets={secrets} only={own} />}
-          stickers={leadsOn ? <LeadsKey hunts={huntList} /> : undefined}
+          stickers={seats}
         />
       )
     : undefined

@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Stamp } from '../../components/Stamp'
 import type { HitListEvent, HitListView, RoomView } from '../../protocol/generated'
@@ -10,7 +10,16 @@ import { suspectName } from '../suspects'
 import { hitCaseLog, hitReason } from './text'
 
 /** Who plays which side, and whose move it is. Roles are public in The Hit List. */
-export function HitSeats({ room, view }: { room: RoomView; view: HitListView }) {
+export function HitSeats({
+  room,
+  view,
+  notes,
+}: {
+  room: RoomView
+  view: HitListView
+  /** An observer's extra lines on each note (see ObserverMarks). */
+  notes?: (seat: number) => ReactNode
+}) {
   const { t } = useTranslation()
   const moving = view.outcome === undefined ? view.pending?.actor : undefined
   return (
@@ -24,6 +33,7 @@ export function HitSeats({ room, view }: { room: RoomView; view: HitListView }) 
         >
           <Stamp tone={s.role === 'hitman' ? 'red' : 'blue'}>{t(`hit.role.${s.role}`)}</Stamp>
           <span className="duel-seats__name">{seatName(room, s.seat)}</span>
+          {notes?.(s.seat)}
         </li>
       ))}
     </ul>

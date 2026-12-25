@@ -145,6 +145,19 @@ a {
   white-space: nowrap;
 }
 
+/* On a phone the stamp gets a line of its own under the wordmark, so the masthead never widens the page. */
+@media (max-width: 600px) {
+  .masthead {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+
+  .masthead__watching {
+    order: 10;
+    white-space: normal;
+  }
+}
+
 .connection {
   position: sticky;
   top: 0;
@@ -2588,7 +2601,7 @@ button.suspect-card:focus-visible {
   cursor: default;
 }
 
-/* With the hints on, a column of stickers runs down the folder's left edge. */
+/* The players' notes run in a column down the folder's left edge (the TV and the watch page). */
 .case-folder[data-stickers] {
   grid-template-columns: auto minmax(0, 1fr);
 }
@@ -2739,6 +2752,16 @@ button.suspect-card:focus-visible {
   padding: 0.1rem 0;
 }
 
+/* An observer's lines on a spy go under the name, across the note. */
+.spy-sides__member:has(.seat-note) {
+  flex-wrap: wrap;
+}
+
+.spy-sides__member .seat-note {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
 .case-folder__stickers .spy-sides__member[data-moving],
 .case-folder__sheet .spy-sides__member[data-moving] {
   background: none;
@@ -2758,10 +2781,6 @@ button.suspect-card:focus-visible {
   background: none;
   border: 0;
   box-shadow: none;
-}
-
-.case-folder__sheet .xray__seats {
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 }
 
 .case-folder__stickers {
@@ -2816,10 +2835,12 @@ button.suspect-card:focus-visible {
   outline-offset: 2px;
 }
 
-/* The hints' key: a sticky note per player, in their colour, stuck on the folder's edge. */
+/* The hints' key on the View sheet: a sticky note per player, in their colour, with how many places
+   they could be. */
 .leads-key {
-  display: grid;
-  gap: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 0.9rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2881,35 +2902,6 @@ button.suspect-card:focus-visible {
   padding: clamp(0.75rem, 1.5vw, 1.5rem);
 }
 
-.xray__seats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.xray__seat {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid rgb(226 207 158 / 0.25);
-  border-radius: 4px;
-}
-
-.xray__who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.xray__name {
-  font: 700 var(--step-1) / 1.1 var(--font-display);
-}
-
 .xray__facts {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -2923,6 +2915,28 @@ button.suspect-card:focus-visible {
 
 .xray__facts dd {
   margin: 0;
+}
+
+/* An observer's lines on a player's note: who they hide as and what they hold, typed small. */
+.seat-note {
+  display: grid;
+  gap: 0.05rem;
+  margin: 0.35rem 0 0;
+  font: 400 0.8rem / 1.25 var(--font-typed);
+}
+
+.seat-note dt {
+  color: var(--ribbon-faint);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.seat-note dd {
+  margin: 0 0 0.2rem;
+  color: var(--ribbon);
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 /* Every private line reads the same: unlike the case log, the newest isn't set larger. */
@@ -2967,11 +2981,6 @@ button.suspect-card:focus-visible {
   .case-folder__stickers {
     grid-row: 2;
     margin: 0 0 0.5rem;
-  }
-
-  .leads-key {
-    display: flex;
-    flex-wrap: wrap;
   }
 
   .screen--observer .duel-tv {
@@ -3022,6 +3031,36 @@ button.suspect-card:focus-visible {
   display: grid;
   justify-items: start;
   gap: 0.4rem;
+}
+
+/* On a phone's watch page the folder follows the city at its natural height, its notes in a row on top. */
+@media (max-width: 900px) {
+  .screen--observer .case-folder {
+    height: auto;
+    align-content: start;
+  }
+
+  /* The notes above the tabs, so the tabs stay on their sheet. */
+  .case-folder__stickers {
+    grid-row: 1;
+    padding: 0.3rem 0 0.4rem;
+  }
+
+  .case-folder[data-stickers] .case-folder__tabs {
+    grid-row: 2;
+  }
+
+  .case-folder__stickers .duel-seats,
+  .case-folder__stickers .spy-sides {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .case-folder__stickers .duel-seats__seat,
+  .case-folder__stickers .spy-sides__side {
+    width: auto;
+    min-width: 7rem;
+  }
 }
 
 /* A player's name in the case log, run over with a highlighter in their colour. */

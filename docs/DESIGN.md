@@ -273,14 +273,19 @@ file.
   a "Send observers away" button (tap twice) in the bar.
 - **Through each player's eyes** (owner's request, `game/observer/Leads.tsx`): buttons on the View tab, "The whole
   truth" and "Through Ann's eyes" for every player. A player's tab draws the board from that player's own
-  projection, tags only their card, marks their card and hand as their phone does, and the File tab becomes
-  "What Ann knows": their identity, hand and only the lines told to them (or their agency).
+  projection, tags only their card, marks their card and hand as their phone does, only their note shows
+  their secrets, and the File tab becomes "What Ann knows": only the lines told to them (or their agency).
 - **Where could they be** (a switch, off by default): the suspects each player can't yet rule out as each other
   player, worked out by the engine (`Leads`) from the case log and the player's own cards. In a player's tab
   it's what that player knows; with the whole truth, for each player, every card at least one rival can't rule
   out yet (partners don't count). Each player's colour is a dot on every card they could be on, bottom right
-  above the name strip; the key is a column of sticky notes stuck down the folder's left edge, one per player in their colour
-  ("Ann / 7 places"), slightly askew like real notes. Colours are never the only
+  above the name strip; the key is a row of sticky notes on the View tab under the switch, one per player in their
+  colour ("Ann / 7 places"), slightly askew like real notes.
+- **The players' notes** run down the folder's left edge, as on the TV: one sticky note per player in their
+  colour (an agency's in Spy Ring team play), whatever the tab. On a phone they sit in a row above the sheet.
+  Each note carries that player's secrets in small type, who they hide as and their cards (owner's request,
+  2026-12-25), so the File tab keeps only the hidden list, the next three cards of the deck and the private
+  lines. Colours are never the only
   cue: stickers carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
   well and chose dots, 2026-12-25.)
 

@@ -28,6 +28,8 @@ export interface ObserverMarks {
   /** Seen through one player's eyes: their own card and their hand, as their phone marks them. */
   readonly mine?: number
   readonly evidence?: ReadonlySet<number>
+  /** What goes on each player's note beside the board: who they hide as and what they hold. */
+  readonly notes?: (seat: number) => ReactNode
 }
 
 export interface ShiftControls {

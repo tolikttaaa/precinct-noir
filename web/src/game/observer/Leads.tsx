@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Hunt, XraySeat } from './xray'
 
@@ -9,13 +9,15 @@ interface ViewProps {
   readonly onLens: (seat: number | undefined) => void
   readonly on: boolean
   readonly onToggle: (on: boolean) => void
+  /** The hints' key, under the switch while the hints are on. */
+  readonly children?: ReactNode
 }
 
 /**
  * The "View" sheet of the observer's folder: whose eyes to see the board through, and whether to show where
  * each player could be, going by what the others have learned so far.
  */
-export function ViewSheet({ seats, lens, onLens, on, onToggle }: ViewProps) {
+export function ViewSheet({ seats, lens, onLens, on, onToggle, children }: ViewProps) {
   const { t } = useTranslation()
   const id = useId()
   const choices: { seat?: number; label: string }[] = [
@@ -41,6 +43,7 @@ export function ViewSheet({ seats, lens, onLens, on, onToggle }: ViewProps) {
           ? t('observer.leads.truthHint')
           : t('observer.leads.eyesHint', { name: seats.find((s) => s.seat === lens)?.name })}
       </p>
+      {children}
       <h3 className="section-title section-title--minor">{t('observer.lens.label')}</h3>
       <ul className="view-sheet__lenses">
         {choices.map((choice) => (

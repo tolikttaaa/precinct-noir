@@ -39,7 +39,11 @@ export function HitTv({
           labels
         />
       </section>
-      <TvSide code={room.code} slot={side} stickers={<HitSeats room={room} view={view} />}>
+      <TvSide
+        code={room.code}
+        slot={side}
+        stickers={<HitSeats room={room} view={view} notes={marks?.notes} />}
+      >
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
         <HitListStrip view={view} />
         {view.outcome ? (

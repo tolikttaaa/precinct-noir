@@ -115,24 +115,30 @@ describe('ObserverScreen', () => {
     // The folder opens on the game: the TV's side panel.
     expect(screen.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Turn 3')
-    // With nothing learned yet, the switch says there's nobody to look for, under any tab.
+    // The players are notes on the folder's edge, in their colours, under every tab.
+    const notes = () => [...document.querySelectorAll('.case-folder__stickers .duel-seats__seat')]
+    // Each note says who the player hides as and what they hold.
+    expect(notes().map((note) => note.textContent)).toEqual([
+      `KillerAnnHiding as${name(6)}In handNo cards`,
+      `InspectorBobHiding asNot chosen yetIn hand${[7, 8, 9].map(name).join(', ')}`,
+    ])
+    expect(screen.getByRole('tabpanel').querySelector('.duel-seats')).toBeNull()
+    // With nothing learned yet, the switch says there's nobody to look for, on the View sheet.
     folder('View')
+    expect(notes()).toHaveLength(2)
     fireEvent.click(screen.getByRole('switch', { name: 'Where could they be' }))
     expect(screen.getByText('Nobody to look for yet.')).toBeInTheDocument()
     folder('Game')
-    expect(screen.getByText('Nobody to look for yet.')).toBeInTheDocument()
+    expect(screen.queryByText('Nobody to look for yet.')).toBeNull()
     expect(screen.getByText('Ann', { selector: '.board__tag' })).toBeInTheDocument()
 
     folder('File')
     const file = screen.getByRole('region', { name: 'The whole truth' })
-    const seats = within(file).getAllByRole('listitem')
-    expect(seats[0]).toHaveTextContent(`KillerAnnHiding as${name(6)}In handNo cards`)
-    expect(seats[1]).toHaveTextContent(
-      `InspectorBobHiding asNot chosen yetIn hand${[7, 8, 9].map(name).join(', ')}`,
-    )
+    // The file keeps the rest: the next draws, then a count.
     expect(file).toHaveTextContent(
-      `The deck, top card first${deck.slice(0, 8).map(name).join(', ')} … 2 cards left in the deck`,
+      `The deck, top card first${deck.slice(0, 3).map(name).join(', ')} … ${deck.length - 3} cards left in the deck`,
     )
+    expect(file).not.toHaveTextContent('Hiding as')
     const told = within(file).getByRole('list', { name: 'Told in private' })
     expect(
       within(told)
@@ -203,7 +209,7 @@ describe('ObserverScreen', () => {
     expect(within(cell(6)).getByLabelText('Ann')).toBeInTheDocument()
     expect(within(cell(13)).getByLabelText('Bob')).toBeInTheDocument()
     expect(within(cell(7)).queryByLabelText(/Ann|Bob/)).toBeNull()
-    // The key: a sticker per player on the folder's edge, with the number of places they could be.
+    // The key, on the View sheet: a sticker per player, with the number of places they could be.
     expect(sticker('Ann')).toHaveTextContent('Ann3 places')
     expect(sticker('Bob')).toHaveTextContent('Bob2 places')
 
@@ -219,9 +225,12 @@ describe('ObserverScreen', () => {
     expect(sticker('Bob')).toBeUndefined()
     folder('File')
     const file = screen.getByRole('region', { name: 'What Bob knows' })
-    expect(within(file).getAllByRole('listitem')[0]).toHaveTextContent(
-      `InspectorBobHiding as${name(12)}`,
-    )
+    // Only Bob's note shows his secrets.
+    const notes = [...container.querySelectorAll('.case-folder__stickers .duel-seats__seat')]
+    expect(notes.map((note) => note.textContent)).toEqual([
+      'KillerAnn',
+      `InspectorBobHiding as${name(12)}In hand${[7, 8, 9].map(name).join(', ')}`,
+    ])
     expect(file).not.toHaveTextContent('The deck')
     expect(
       within(within(file).getByRole('list', { name: 'Told in private' }))
@@ -269,7 +278,9 @@ describe('ObserverScreen', () => {
     )
     folder('File')
     const file = screen.getByRole('region', { name: 'The whole truth' })
-    expect(within(file).getAllByText('Black Orchid')).toHaveLength(2)
+    // On each agency's sticker, every spy says whom they hide as (seats 0 and 2, then 1 and 3).
+    const spies = [...document.querySelectorAll('.case-folder__stickers .spy-sides__member')]
+    expect(spies.map((spy) => spy.querySelector('dd')?.textContent)).toEqual([4, 6, 5, 7].map(name))
     expect(file).toHaveTextContent('The deck is empty.')
     expect(file).toHaveTextContent('Nothing private yet.')
 

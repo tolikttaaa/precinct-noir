@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Stamp } from '../../components/Stamp'
 import type { RoomView, SpyRingEvent, SpyRingView } from '../../protocol/generated'
@@ -16,13 +16,15 @@ interface SidesProps {
   readonly hands?: ReadonlySet<number>
   /** The viewer's own seat, marked "you". */
   readonly you?: number
+  /** An observer's extra lines on each spy (see ObserverMarks). */
+  readonly notes?: (seat: number) => ReactNode
 }
 
 /**
  * Who plays with whom and how many trophies each side holds. In a team game every agency has a ribbon in
  * its colour and its code name; alone, every spy is their own line. Who is who stays secret.
  */
-export function SpySides({ room, view, hands, you }: SidesProps) {
+export function SpySides({ room, view, hands, you, notes }: SidesProps) {
   const { t, i18n } = useTranslation()
   const moving = view.outcome === undefined ? view.pending?.actor : undefined
   return (
@@ -51,6 +53,7 @@ export function SpySides({ room, view, hands, you }: SidesProps) {
                 <span className="spy-sides__name">{seatName(room, seat)}</span>
                 {seat === you && <span className="spy-sides__you">{t('spy.you')}</span>}
                 {hands?.has(seat) && <span className="spy-sides__hand">{t('spy.handUp')}</span>}
+                {notes?.(seat)}
               </li>
             ))}
           </ul>
