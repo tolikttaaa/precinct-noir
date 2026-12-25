@@ -22,9 +22,11 @@ export function coversOf(
   const free = heights.slice(0, -1).map((h, i) => Math.max(0, h + gap - (heads[i] ?? 0)))
   const allFree = free.reduce((sum, f) => sum + f, 0)
   if (allFree < short) {
-    // Even the heads overrun: all the free paper goes, and the heads share what is still missing.
-    const more = Math.ceil((short - allFree) / gaps)
-    return free.map((f) => f + more)
+    // Even the heads overrun: all the free paper goes, and the heads share what is still missing. A note
+    // that is all head (the one whose turn it is) never gives way, unless every note is like it.
+    const yielding = heads.slice(0, -1).filter((h) => h !== Infinity).length
+    const more = Math.ceil((short - allFree) / (yielding || gaps))
+    return free.map((f, i) => (heads[i] === Infinity && yielding > 0 ? f : f + more))
   }
   // Fill evenly up to a level, each note only as far as its free paper allows.
   let left = short

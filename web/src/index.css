@@ -2956,6 +2956,13 @@ button.suspect-card:focus-visible {
   z-index: 3;
 }
 
+/* The keyboard's note wins over the pointer's. */
+.case-folder__stickers
+  > ul
+  > li:is(.duel-seats__seat, .spy-sides__side, .spy-notes > li):focus-visible {
+  z-index: 4;
+}
+
 .case-folder__stickers
   > ul
   > li:is(

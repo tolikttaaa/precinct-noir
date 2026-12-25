@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { coversOf } from './overlap'
 import { Stickers } from './Stickers'
@@ -28,6 +28,13 @@ describe('coversOf', () => {
     expect(coversOf([100, 100, 100], 10, 200, [90, 90, 90])).toEqual([60, 60])
     // Only 20 + 60 may be covered: all of it goes, and each head gives up 20 of the 40 still missing.
     expect(coversOf([100, 100, 100], 10, 200, [90, 50, 90])).toEqual([40, 80])
+  })
+
+  it('never slides a note under the one whose turn it is, even when the heads overrun', () => {
+    // Only 24 may be covered of the first and none of the mover, but 90 must be: the first gives it all.
+    expect(coversOf([100, 100, 100], 10, 230, [86, Infinity, 86])).toEqual([90, 0])
+    // Every note is a mover: staying on the screen still wins.
+    expect(coversOf([100, 100], 10, 100, [Infinity, 0])).toEqual([110])
   })
 
   it('never loses the shortfall to rounding with a fractional gap', () => {
@@ -118,6 +125,34 @@ describe('Stickers', () => {
     row.edge.querySelectorAll('li')[0].tabIndex = 0
     row.again()
     expect(row.edge.querySelectorAll('[tabindex]')).toHaveLength(0)
+  })
+
+  it('keeps more of the note before a grown mover showing, and names each note after its player', () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    measure(290)
+    const { container } = render(
+      <Stickers>
+        <ul style={{ display: 'flex', flexDirection: 'column', rowGap: '10px' }}>
+          {['Ann', 'Bob', 'Cy'].map((name, i) => (
+            <li key={name} data-moving={i === 2 || undefined}>
+              <span className="duel-seats__name" data-head="">
+                {name}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Stickers>,
+    )
+    const notes = [...container.querySelectorAll<HTMLElement>('li')]
+    // 320 in 290. Ann may be covered 110 - 86 = 24; Bob, under the mover that grows 12% of 100 over
+    // him, only 12: Ann gives 18, Bob 12.
+    expect(notes.map((li) => li.style.getPropertyValue('--cover'))).toEqual(['', '18px', '12px'])
+    expect(notes.map((li) => li.getAttribute('aria-labelledby') !== null)).toEqual([
+      true,
+      true,
+      true,
+    ])
+    expect(screen.getByRole('listitem', { name: 'Bob' })).toBe(notes[1])
   })
 
   it('counts no gap when the list sets none', () => {

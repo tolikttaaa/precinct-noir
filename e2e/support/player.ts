@@ -142,12 +142,12 @@ export class Player {
     const folder = this.page.locator('.dossier__folder')
     const open = this.page.locator('.dossier__open')
     // The file sits under the turn's actions, so it moves when a turn starts: press only once it stands
-    // still, and press again if it moved away under the pointer all the same.
+    // still (for a few seconds at most), and press again only if it moved away under the pointer.
     for (let tries = 0; ; tries++) {
       // To the middle of the screen, clear of the phone's sticky bar at the bottom.
       await folder.evaluate((node) => node.scrollIntoView({ block: 'center' }))
       let box = await folder.boundingBox()
-      for (let still = false; !still;) {
+      for (let wait = 0, still = false; !still && wait < 20; wait++) {
         await this.page.waitForTimeout(150)
         const again = await folder.boundingBox()
         still = again?.y === box?.y
@@ -160,8 +160,11 @@ export class Player {
         .waitFor({ state: 'visible', timeout: 2000 })
         .then(() => true)
         .catch(() => false)
-      if (opened || tries === 2) break
+      if (opened) break
       await this.page.mouse.up()
+      // A file that stood still and didn't open is a real bug, not a missed press.
+      const after = await folder.boundingBox()
+      if (tries === 2 || after?.y === box.y) throw new Error(`${this.name}'s file didn't open`)
     }
     expect(await open.boundingBox()).toEqual({ x: 0, y: 0, ...this.page.viewportSize() })
     const label = await open.locator('.dossier__identity .suspect-card').getAttribute('aria-label')

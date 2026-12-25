@@ -405,7 +405,7 @@ file.
   - Touch targets are at least 44px.
   - **During a game** (`game/PlayerFolder.tsx`): the field (the board, or the cards to choose from)
     comes first, at the top, so the board fits on the first screen. Then the folder's typed sheets, one
-    under another, each with its own manila tab: **Turn** (prompt, the player's file, the action tabs),
+    under another, each with its own manila tab: **Turn** (prompt, the action tabs, then the player's file),
     **The case** (sides or players as sticky notes, the tally, the hit list, the case log) and **More**
     (what each action does, How to play, the room buttons).
 - **Laptop** (a player's screen at least 1024px wide, in landscape):
