@@ -134,10 +134,15 @@ sealed interface CatBurglarEvent {
     @SerialName("you_drew")
     data class YouDrew(val cards: List<SuspectId>) : CatBurglarEvent
 
-    /** Private: your (new) active identity, or the Chief's plainclothes officer. */
+    /** Private: the Thief's (new) active identity. */
     @Serializable
     @SerialName("your_identity")
     data class YourIdentity(val card: SuspectId) : CatBurglarEvent
+
+    /** Private: the Chief's plainclothes officer. */
+    @Serializable
+    @SerialName("your_officer")
+    data class YourOfficer(val card: SuspectId) : CatBurglarEvent
 
     /** The Chief's uniformed officers take their posts at the start. */
     @Serializable

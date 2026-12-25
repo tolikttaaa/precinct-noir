@@ -1040,6 +1040,7 @@ export type CatBurglarEvent =
   | CatBurglarEventTurnStarted
   | CatBurglarEventYouDrew
   | CatBurglarEventYourIdentity
+  | CatBurglarEventYourOfficer
 
 export interface CatBurglarEventAccused {
   t: 'accused'
@@ -1136,5 +1137,10 @@ export interface CatBurglarEventYouDrew {
 
 export interface CatBurglarEventYourIdentity {
   t: 'your_identity'
+  card: SuspectId
+}
+
+export interface CatBurglarEventYourOfficer {
+  t: 'your_officer'
   card: SuspectId
 }

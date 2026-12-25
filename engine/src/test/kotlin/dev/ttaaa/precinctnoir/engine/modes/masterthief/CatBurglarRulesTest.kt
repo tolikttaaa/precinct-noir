@@ -39,6 +39,7 @@ import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.SwornIn
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.TurnStarted
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.YouDrew
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.YourIdentity
+import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.YourOfficer
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -94,7 +95,7 @@ class CatBurglarRulesTest : FunSpec({
             start.events.map { it.event } shouldContainExactly listOf(
                 GameStarted(THIEF, CHIEF),
                 OfficersPosted(CHIEF, m.uniformed),
-                YourIdentity(m.plainclothes!!),
+                YourOfficer(m.plainclothes!!),
                 CardsDrawn(THIEF, 3),
                 YouDrew(m.secret(THIEF).hand),
             )
@@ -127,7 +128,7 @@ class CatBurglarRulesTest : FunSpec({
             picked.model.secret(CHIEF).hand.shouldBeEmpty()
             picked.model.uniformed shouldContainExactlyInAnyOrder drawn.take(2)
             picked.public.take(2) shouldBe listOf(OfficersPosted(CHIEF, drawn.take(2)), CardsDrawn(THIEF, 3))
-            picked.privateTo(CHIEF) shouldBe listOf(YourIdentity(drawn[2]))
+            picked.privateTo(CHIEF) shouldBe listOf(YourOfficer(drawn[2]))
             picked.pending!!.let {
                 it.actor shouldBe THIEF
                 it.prompt shouldBe Prompts.CHOOSE_IDENTITY

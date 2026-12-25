@@ -90,7 +90,9 @@ class CatBurglarPlayoutTest : FunSpec({
                     // Events: numbered in order; private payloads go to exactly one player.
                     step.events.map { it.n } shouldBe step.events.indices.toList()
                     step.events.forEach { record ->
-                        val private = record.event is CatBurglarEvent.YouDrew || record.event is CatBurglarEvent.YourIdentity
+                        val private = record.event is CatBurglarEvent.YouDrew ||
+                            record.event is CatBurglarEvent.YourIdentity ||
+                            record.event is CatBurglarEvent.YourOfficer
                         (record.audience is Audience.ToPlayer) shouldBe private
                     }
                     // Whoever must act next always has a satisfiable menu, and junk is refused.

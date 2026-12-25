@@ -53,6 +53,7 @@ import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.SwornIn
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.TurnStarted
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.YouDrew
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.YourIdentity
+import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent.YourOfficer
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarStep.BeginTurn
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarStep.DealThief
 import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarStep.EndTurn
@@ -321,7 +322,7 @@ object CatBurglar : FlowMode<CatBurglarModel, CatBurglarStep, CatBurglarEvent, C
             secrets = m.secrets.replace(m.chief, PlayerSecret(plainclothes)),
         )
         tx.public(OfficersPosted(m.chief, officers))
-        tx.toPlayer(m.chief, YourIdentity(plainclothes))
+        tx.toPlayer(m.chief, YourOfficer(plainclothes))
     }
 
     private fun dealThief(tx: CatTx) {
