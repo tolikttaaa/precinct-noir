@@ -12,10 +12,9 @@ class AppPropertiesTest {
     }
 
     @Test
-    fun `every mode but Cat Burglar is offered by default, and hidden modes are left out of what the server offers`() {
-        assertThat(AppProperties().hiddenModes).containsExactly("master_thief")
-        assertThat(offeredModes(AppProperties()).map { it.id }).containsExactly("killer_inspector", "spy_games", "hitman_sleuth")
-        assertThat(offeredModes(AppProperties(hiddenModes = emptyList())).map { it.id })
+    fun `every mode is offered by default, and hidden modes are left out of what the server offers`() {
+        assertThat(AppProperties().hiddenModes).isEmpty()
+        assertThat(offeredModes(AppProperties()).map { it.id })
             .containsExactly("killer_inspector", "spy_games", "hitman_sleuth", "master_thief")
         assertThat(offeredModes(AppProperties(hiddenModes = listOf("spy_games", "master_thief"))).map { it.id }).containsExactly("killer_inspector", "hitman_sleuth")
     }

@@ -26,6 +26,11 @@ const CELLS: Readonly<Record<string, string>> = {
   h: 'hand',
   H: 'hitman',
   T: 'target',
+  C: 'thief',
+  O: 'officer',
+  p: 'plainclothes',
+  $: 'treasure',
+  o: 'robbed',
 }
 
 /** How long a page takes to turn; keep in step with `--turn-ms` in paper.css. */
@@ -50,6 +55,11 @@ const KEY = [
   'hand',
   'hitman',
   'target',
+  'thief',
+  'officer',
+  'plainclothes',
+  'treasure',
+  'robbed',
   'near',
   'body',
   'cleared',
@@ -68,6 +78,9 @@ function useMarks(): Readonly<Record<string, string>> {
     hand: t('guide.marks.hand'),
     hitman: t('hit.role.hitman').charAt(0),
     target: t('guide.marks.target'),
+    thief: t('cat.role.thief').charAt(0),
+    officer: '★',
+    plainclothes: t('guide.marks.plainclothes'),
     body: '✕',
     cleared: '✓',
     moving: '→',

@@ -135,6 +135,7 @@ export function Board(props: Props) {
       data-marked={marked?.has(tile.id) || undefined}
       data-focus={focus === tile.id || undefined}
       data-target={target === tile.id || undefined}
+      data-officer={tile.officer ? true : undefined}
       ref={(node) => {
         // With a cleanup function returned, React never calls this with null.
         nodes.current.set(tile.id, node as HTMLDivElement)
@@ -156,6 +157,15 @@ export function Board(props: Props) {
           evidence={(evidence ?? marks?.evidence)?.has(tile.id)}
           onPick={onTile && lit?.has(tile.id) ? () => onTile(tile.id) : undefined}
         />
+        {/* Cat Burglar: the treasure still on a suspect, and a uniformed officer's ribbon. */}
+        {tile.tokens.includes('treasure') && (
+          <span className="board__treasure" role="img" aria-label={t('board.treasure')} />
+        )}
+        {tile.officer && (
+          <span className="board__ribbon" role="img" aria-label={t('board.officer')}>
+            <span aria-hidden="true">{t('board.police')}</span>
+          </span>
+        )}
         {marks?.tags?.has(tile.id) && (
           <span
             className="board__tag"

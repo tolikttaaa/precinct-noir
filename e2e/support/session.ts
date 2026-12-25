@@ -95,7 +95,7 @@ export class Session {
    * picks [mode] (Shadow Duel is already chosen) and opens a room; returns its code.
    */
   async openRoom(
-    mode: 'killer_inspector' | 'spy_games' | 'hitman_sleuth' = 'killer_inspector',
+    mode: 'killer_inspector' | 'spy_games' | 'hitman_sleuth' | 'master_thief' = 'killer_inspector',
   ): Promise<string> {
     const t = TEXTS.en
     const duel = t.modes.killer_inspector.name
@@ -106,7 +106,7 @@ export class Session {
     await game.click()
     const secret = this.tv.getByRole('dialog', { name: t.home.cases.title })
     await expect(secret).toBeVisible()
-    const later = secret.getByRole('listitem').filter({ hasText: t.modes.master_thief.name })
+    const later = secret.getByRole('listitem').filter({ hasText: t.modes.fbi_mafia.name })
     await expect(later.getByText(t.home.host.later)).toBeVisible()
     await expect(later.getByRole('button')).toHaveCount(0)
     await expect(
