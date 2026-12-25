@@ -67,6 +67,9 @@ const en = {
   },
   lobby: {
     codeLabel: 'Room code',
+    openSeats_one: '+ {{count}} more seat',
+    openSeats_other: '+ {{count}} more seats',
+    allSeats: 'Every seat is taken.',
     joinAt: 'Join at {{address}}',
     scan: 'Or point a phone camera here',
     players: 'Players',

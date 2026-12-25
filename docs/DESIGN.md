@@ -360,6 +360,14 @@ file.
   - Two columns: on the left, the case file with the stamped code, QR and join address; on the right,
     the line-up and status.
   - Names are about 3.6vw tall.
+  - **The lobby** (owner's choice of four layouts, 2026-12-25): the room's case folder lies open like a
+    book, labelled "Case BKTR". The left page is the manila cover with the room code as a real rubber
+    stamp (`components/CodeStamp.tsx`: a double frame, "★ ROOM CODE ★", worn red ink from an SVG
+    filter with fixed seeds), centred on that page, then the QR code and the address (host on one
+    line, the code in red on the next). The right page is a typed sheet held by a paperclip: the
+    players as sticky notes in their seat colours (two columns, three from five players), a dashed
+    empty note for the seats still free ("+ 6 more seats"), what the room waits for ("Every seat is
+    taken." once full), and the game. A walkthrough page or an unknown game keeps the old two columns.
   - **During a game** (owner's request, 2026-12-25): the city on the left, and beside it a case folder
     (`game/TvSide.tsx`) with one typed sheet of paper (turn, tally, prompt, case log, deck) and a
     manila tab that only labels it, "Case BKTR". The players are sticky notes stuck down the folder's

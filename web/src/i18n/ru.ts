@@ -69,6 +69,11 @@ const ru = {
   },
   lobby: {
     codeLabel: 'Код комнаты',
+    openSeats_one: '+ ещё {{count}} место',
+    openSeats_few: '+ ещё {{count}} места',
+    openSeats_many: '+ ещё {{count}} мест',
+    openSeats_other: '+ ещё {{count}} места',
+    allSeats: 'Все места заняты.',
     joinAt: 'Входите на {{address}}',
     scan: 'Или наведите сюда камеру телефона',
     players: 'Игроки',

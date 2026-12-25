@@ -3103,3 +3103,182 @@ button.suspect-card:focus-visible {
 .case-folder__sheet .lineup__wall .suspect[data-offline] .suspect__name {
   color: var(--ribbon-faint);
 }
+
+/* ---------- The TV lobby: the room's case folder, open like a book ----------
+   Left, the manila cover: the room code as a rubber stamp, then the QR code and the address. Right, a
+   typed sheet clipped in: the players as sticky notes in their colours (two columns, three from five
+   players), an empty dashed note for the seats still free, what the room waits for and the game. */
+.tv--spread {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.room-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  justify-self: center;
+  width: 100%;
+  max-width: 112rem;
+  height: calc(100dvh - 8vh - 7.5rem);
+  min-height: 0;
+  margin-top: 2.6rem;
+  border-radius: 6px;
+  background: var(--fibre), linear-gradient(172deg, #ead9ab, var(--manila) 45%, #d8c48f);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.9);
+}
+
+.room-spread__tab {
+  position: absolute;
+  bottom: 100%;
+  left: 3rem;
+}
+
+.room-spread__cover {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5vh;
+  min-width: 0;
+  padding: 3vh 3vw;
+  color: var(--ribbon);
+}
+
+.room-spread__spine {
+  background: linear-gradient(90deg, #c9b27c, #b39a62 45%, #c9b27c);
+  box-shadow:
+    inset 6px 0 8px -6px rgb(0 0 0 / 0.35),
+    inset -6px 0 8px -6px rgb(0 0 0 / 0.35);
+}
+
+.room-spread__join {
+  gap: 2.5rem;
+}
+
+.room-spread__join .hint {
+  color: var(--ribbon-faint);
+}
+
+.room-spread__address span {
+  display: block;
+}
+
+.room-spread__code {
+  color: var(--stamp-red);
+  font: 700 var(--step-3) / 1.05 var(--font-typed);
+  letter-spacing: 0.04em;
+}
+
+.room-spread__sheet {
+  position: relative;
+  align-self: stretch;
+  margin: 3.5vh 2.5vw 3.5vh 1.6vw;
+  overflow: visible;
+  border: 0;
+  border-radius: 3px;
+}
+
+/* A paperclip holds the sheet in the folder, near its top right corner. */
+.room-spread__sheet::before {
+  content: '';
+  position: absolute;
+  top: -2.4rem;
+  right: 4rem;
+  width: 1.7rem;
+  height: 4.8rem;
+  background: var(--paperclip) center / contain no-repeat;
+}
+
+.room-spread__sheet .lineup__wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.room-spread__sheet .lineup__wall:has(> :nth-child(5)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.room-spread__sheet .lineup__wall .suspect {
+  min-width: 0;
+}
+
+.room-spread__sheet .lineup__wall:has(> :nth-child(5)) .suspect__name {
+  font-size: clamp(1.8rem, 2.5vw, 3rem);
+}
+
+.lineup__open {
+  display: grid;
+  place-items: center;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 3px dashed rgb(42 36 28 / 0.3);
+  border-radius: 1px 1px 1px 12px;
+  color: rgb(42 36 28 / 0.5);
+  font: 700 var(--step-1) / 1.1 var(--font-display);
+}
+
+/* The stamp itself: inked in red, worn by the filter in CodeStamp. */
+.code-stamp {
+  width: min(100%, 40rem);
+  height: auto;
+  overflow: visible;
+}
+
+.code-stamp__frame,
+.code-stamp__inner {
+  fill: none;
+  stroke: var(--stamp-red);
+}
+
+.code-stamp__frame {
+  stroke-width: 12;
+}
+
+.code-stamp__inner {
+  stroke-width: 4;
+}
+
+.code-stamp__label {
+  fill: var(--stamp-red);
+  text-transform: uppercase;
+  font: 700 30px var(--font-typed);
+  letter-spacing: 10px;
+}
+
+.code-stamp__code {
+  fill: var(--stamp-red);
+  font: 900 156px var(--font-ui);
+  letter-spacing: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .code-stamp {
+    animation: code-stamp-in 420ms cubic-bezier(0.2, 1.5, 0.45, 1) both;
+  }
+}
+
+@keyframes code-stamp-in {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .room-spread {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .room-spread__spine {
+    display: none;
+  }
+
+  .room-spread__sheet {
+    margin: 0 1rem 1.5rem;
+  }
+}

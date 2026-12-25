@@ -15,10 +15,12 @@ interface Props {
   readonly mode: { readonly name: string; readonly players: number }
   /** Shown to the VIP in the lobby: remove another player. */
   readonly onRemove?: (id: number) => void
+  /** Seats still free in the lobby, shown as one dashed empty note at the end (the TV's line-up). */
+  readonly openSeats?: number
 }
 
 /** The line-up wall: who is in the room, in the order they joined, which decides who plays. */
-export function Lineup({ members, playing, vip, you, mode, onRemove }: Props) {
+export function Lineup({ members, playing, vip, you, mode, onRemove, openSeats }: Props) {
   const { t } = useTranslation()
   const players = members.filter((m) => playing.has(m.id))
   const watchers = members.filter((m) => !playing.has(m.id))
@@ -54,7 +56,12 @@ export function Lineup({ members, playing, vip, you, mode, onRemove }: Props) {
       {members.length === 0 ? (
         <p className="lineup__empty">{t('lobby.empty')}</p>
       ) : (
-        <ol className="lineup__wall">{players.map(row)}</ol>
+        <ol className="lineup__wall">
+          {players.map(row)}
+          {openSeats !== undefined && openSeats > 0 && (
+            <li className="lineup__open">{t('lobby.openSeats', { count: openSeats })}</li>
+          )}
+        </ol>
       )}
       {watchers.length > 0 && (
         <>
