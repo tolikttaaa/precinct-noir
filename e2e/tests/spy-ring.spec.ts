@@ -56,7 +56,7 @@ test('a living-room session: three spies play Spy Ring until one holds four trop
           // The first spy to move questions themselves: their own hand goes up, on the TV too.
           interrogated = true
           await player.spyStrike('interrogate', me)
-          const line = tv.locator('.spy-sides__member').filter({ hasText: player.name })
+          const line = tv.locator('.spy-notes__spy').filter({ hasText: player.name })
           await expect(line.getByText(en.spy.handUp)).toBeVisible()
           await expect(tv.locator('.board__cell[data-marked]').first()).toBeVisible()
           return

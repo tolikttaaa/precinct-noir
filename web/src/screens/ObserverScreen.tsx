@@ -23,6 +23,8 @@ import {
 import { DuelTv } from '../game/shadowDuel/DuelTv'
 import { duelOf } from '../game/shadowDuel/moves'
 import { logLine } from '../game/shadowDuel/text'
+import { spyNoteColor } from '../game/spyRing/colors'
+import { seatColor } from '../game/seatColors'
 import { spyOf } from '../game/spyRing/spy'
 import { SpyTv } from '../game/spyRing/SpyTv'
 import { spyLogLine } from '../game/spyRing/text'
@@ -127,11 +129,10 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const own = lens === undefined ? undefined : xray?.seats.find((s) => s.seat === lens)
   const marks = useMemo((): ObserverMarks | undefined => {
     if (!xray) return undefined
-    const tags = own
-      ? new Map(own.identity === undefined ? [] : [[own.identity, own.name]])
-      : identityTags(xray)
+    // A tag wears its player's note colour; through one player's eyes, only their own tag shows.
+    const color = (seat: number) => (spy ? spyNoteColor(spy.view, seat) : seatColor(seat))
     return {
-      tags,
+      tags: identityTags(xray, color, own),
       mine: own?.identity,
       evidence: own?.hand && new Set(own.hand),
       dots: leadsOn ? huntDots(huntList) : undefined,
@@ -141,7 +142,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
         return s && (!own || own.seat === seat) ? <SeatNote seat={s} /> : undefined
       },
     }
-  }, [xray, own, leadsOn, huntList])
+  }, [xray, own, leadsOn, huntList, spy])
 
   if (state.ending) {
     return (

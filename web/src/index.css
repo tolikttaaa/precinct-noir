@@ -2539,8 +2539,8 @@ button.suspect-card:focus-visible {
   padding: 0.1rem 0.45rem;
   overflow: hidden;
   border-radius: 3px;
-  background: var(--stamp-red);
-  color: #fff;
+  background: color-mix(in srgb, var(--tag, var(--stamp-red)) 70%, #fbf6e4);
+  color: var(--ribbon);
   font: 700 clamp(0.7rem, 1vw, 1rem) / 1.3 var(--font-typed);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2684,7 +2684,8 @@ button.suspect-card:focus-visible {
 .case-folder__sheet .duel-seats,
 .case-folder__sheet .spy-sides,
 .case-folder__stickers .duel-seats,
-.case-folder__stickers .spy-sides {
+.case-folder__stickers .spy-sides,
+.case-folder__stickers .spy-notes {
   display: flex;
   flex-wrap: wrap;
   align-items: start;
@@ -2695,7 +2696,8 @@ button.suspect-card:focus-visible {
 .case-folder__sheet .duel-seats__seat,
 .case-folder__sheet .spy-sides__side,
 .case-folder__stickers .duel-seats__seat,
-.case-folder__stickers .spy-sides__side {
+.case-folder__stickers .spy-sides__side,
+.case-folder__stickers .spy-notes__spy {
   --note: #f3e48a;
 
   color: var(--ribbon);
@@ -2714,15 +2716,22 @@ button.suspect-card:focus-visible {
 .case-folder__sheet .duel-seats__seat:nth-child(even),
 .case-folder__sheet .spy-sides__side:nth-child(even),
 .case-folder__stickers .duel-seats__seat:nth-child(even),
-.case-folder__stickers .spy-sides__side:nth-child(even) {
+.case-folder__stickers .spy-sides__side:nth-child(even),
+.case-folder__stickers .spy-notes > li:nth-child(even) {
   transform: rotate(1.3deg);
 }
 
 .case-folder__sheet .duel-seats__seat:nth-child(3n),
 .case-folder__sheet .spy-sides__side:nth-child(3n),
 .case-folder__stickers .duel-seats__seat:nth-child(3n),
-.case-folder__stickers .spy-sides__side:nth-child(3n) {
+.case-folder__stickers .spy-sides__side:nth-child(3n),
+.case-folder__stickers .spy-notes > li:nth-child(3n) {
   transform: rotate(-0.5deg);
+}
+
+/* An agency's code name is typed in ink on its note, whatever its colour. */
+.case-folder__sheet .spy-sides__agency {
+  color: var(--ribbon);
 }
 
 .case-folder__sheet .spy-sides[data-teams] .spy-sides__side,
@@ -2736,7 +2745,8 @@ button.suspect-card:focus-visible {
 .case-folder__sheet .duel-seats__seat[data-moving],
 .case-folder__sheet .spy-sides__side:has(.spy-sides__member[data-moving]),
 .case-folder__stickers .duel-seats__seat[data-moving],
-.case-folder__stickers .spy-sides__side:has(.spy-sides__member[data-moving]) {
+.case-folder__stickers .spy-sides__side:has(.spy-sides__member[data-moving]),
+.case-folder__stickers .spy-notes__spy[data-moving] {
   position: relative;
   z-index: 1;
   box-shadow:
@@ -2750,16 +2760,6 @@ button.suspect-card:focus-visible {
 .case-folder__stickers .spy-sides__member,
 .case-folder__sheet .spy-sides__member {
   padding: 0.1rem 0;
-}
-
-/* An observer's lines on a spy go under the name, across the note. */
-.spy-sides__member:has(.seat-note) {
-  flex-wrap: wrap;
-}
-
-.spy-sides__member .seat-note {
-  flex-basis: 100%;
-  margin-top: 0;
 }
 
 .case-folder__stickers .spy-sides__member[data-moving],
@@ -2791,6 +2791,106 @@ button.suspect-card:focus-visible {
   overflow: visible;
   margin-right: -0.9rem;
   padding: 0.6rem 0.2rem 0.6rem 0.4rem;
+}
+
+/* The spies' notes on the folder's edge: one per spy, the name and an observer's secrets in a column. In a
+   team game each agency is a bigger manila card sticking out past the edge, its colour down the spine, its
+   code name typed on and its spies' notes stuck on it. */
+.spy-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spy-notes__spy {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+}
+
+.case-folder__stickers .spy-notes > .spy-notes__file {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  width: calc(clamp(8rem, 8.5vw, 11rem) + 1.6rem);
+  margin-left: -1.6rem;
+  padding: 0.5rem 0.6rem 0.55rem 0.8rem;
+  border-left: 6px solid var(--agency);
+  border-radius: 2px 6px 6px 2px;
+  background: var(--manila);
+  color: var(--ribbon);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.12),
+    2px 7px 12px -5px rgb(0 0 0 / 0.5);
+  transform: rotate(-0.8deg);
+}
+
+.spy-notes__team {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-folder__stickers .spy-notes__team .spy-notes__spy {
+  padding: 0.4rem 0.6rem 0.45rem;
+}
+
+.case-folder__stickers .spy-notes__team .spy-notes__spy:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.case-folder__stickers .spy-notes__team .spy-notes__spy[data-moving] {
+  transform: scale(1.08);
+}
+
+.spy-notes__agency {
+  margin: 0;
+  font: 700 0.85rem / 1.1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Too many notes for the folder's height: each slides up over the one before it (Stickers works out how
+   far), like notes stuck in a pile. The one under the pointer comes to the front whole. */
+.case-folder__stickers > ul > li {
+  position: relative;
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.case-folder__stickers > ul > li + li {
+  margin-top: calc(-1 * var(--overlap, 0px));
+}
+
+/* A note that grows (its turn, or under the pointer) grows into the folder, never past its top or bottom. */
+.case-folder__stickers > ul > li:first-child {
+  transform-origin: top center;
+}
+
+.case-folder__stickers > ul > li:last-child {
+  transform-origin: bottom center;
+}
+
+/* Lifted to the front with barely a glow; the note whose turn it is stays the biggest and brightest. */
+.case-folder__stickers > ul > li:is(.duel-seats__seat, .spy-sides__side, .spy-notes > li):hover {
+  z-index: 3;
+}
+
+.case-folder__stickers
+  > ul
+  > li:is(
+    .duel-seats__seat:not([data-moving]),
+    .spy-sides__side:not(:has([data-moving])),
+    .spy-notes > li:not([data-moving])
+  ):hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--note) 70%, white),
+    0 0 6px 1px color-mix(in srgb, var(--note) 40%, transparent),
+    2px 10px 16px -6px rgb(0 0 0 / 0.55);
+  transform: scale(1.03);
 }
 
 .view-sheet {
@@ -2917,26 +3017,37 @@ button.suspect-card:focus-visible {
   margin: 0;
 }
 
-/* An observer's lines on a player's note: who they hide as and what they hold, typed small. */
+/* An observer's lines on a player's note: a little spy before who they hide as, a fan of cards before
+   what they hold, typed small. */
 .seat-note {
   display: grid;
-  gap: 0.05rem;
-  margin: 0.35rem 0 0;
-  font: 400 0.8rem / 1.25 var(--font-typed);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.15rem 0.35rem;
+  margin: 0.3rem 0 0;
+  font: 700 0.8rem / 1.3 var(--font-typed);
 }
 
 .seat-note dt {
-  color: var(--ribbon-faint);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  display: flex;
+  padding-top: 0.05rem;
 }
 
 .seat-note dd {
-  margin: 0 0 0.2rem;
+  margin: 0;
   color: var(--ribbon);
-  font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.seat-note__icon {
+  width: 1rem;
+  height: 1rem;
+  fill: var(--ribbon);
+}
+
+.seat-note__none {
+  color: var(--ribbon-faint);
+  font-weight: 400;
 }
 
 /* Every private line reads the same: unlike the case log, the newest isn't set larger. */
@@ -3009,7 +3120,8 @@ button.suspect-card:focus-visible {
 
 /* On the TV the players' notes run down the folder's left edge, one under another, ink on paper. */
 .case-folder__stickers .duel-seats,
-.case-folder__stickers .spy-sides {
+.case-folder__stickers .spy-sides,
+.case-folder__stickers .spy-notes {
   --fog: var(--ribbon);
   --smoke-light: var(--ribbon-faint);
   --brass-light: #7a4f12;
@@ -3022,7 +3134,8 @@ button.suspect-card:focus-visible {
 }
 
 .case-folder__stickers .duel-seats__seat,
-.case-folder__stickers .spy-sides__side {
+.case-folder__stickers .spy-sides__side,
+.case-folder__stickers .spy-notes > li {
   width: clamp(8rem, 8.5vw, 11rem);
   min-width: 0;
 }
@@ -3051,15 +3164,22 @@ button.suspect-card:focus-visible {
   }
 
   .case-folder__stickers .duel-seats,
-  .case-folder__stickers .spy-sides {
+  .case-folder__stickers .spy-sides,
+  .case-folder__stickers .spy-notes {
     flex-direction: row;
     flex-wrap: wrap;
   }
 
   .case-folder__stickers .duel-seats__seat,
-  .case-folder__stickers .spy-sides__side {
+  .case-folder__stickers .spy-sides__side,
+  .case-folder__stickers .spy-notes > li {
     width: auto;
     min-width: 7rem;
+  }
+
+  .case-folder__stickers .spy-notes > .spy-notes__file {
+    width: auto;
+    margin-left: 0;
   }
 }
 

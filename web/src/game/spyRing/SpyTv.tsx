@@ -4,7 +4,7 @@ import type { RoomView } from '../../protocol/generated'
 import { Board, type ObserverMarks } from '../Board'
 import { TvSide, type SideSlot } from '../TvSide'
 import { suspectName } from '../suspects'
-import { SpyCaseLog, SpyOutcome, SpySides } from './parts'
+import { SpyCaseLog, SpyOutcome, SpyStickers } from './parts'
 import { around, lastInterrogation, type SpyGame } from './spy'
 import { spyPromptText } from './text'
 
@@ -62,7 +62,7 @@ export function SpyTv({
         code={room.code}
         slot={side}
         stickers={
-          <SpySides
+          <SpyStickers
             room={room}
             view={view}
             hands={showing ? new Set(asked.hands) : undefined}

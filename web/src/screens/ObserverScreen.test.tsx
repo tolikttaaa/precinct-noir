@@ -278,9 +278,14 @@ describe('ObserverScreen', () => {
     )
     folder('File')
     const file = screen.getByRole('region', { name: 'The whole truth' })
-    // On each agency's sticker, every spy says whom they hide as (seats 0 and 2, then 1 and 3).
-    const spies = [...document.querySelectorAll('.case-folder__stickers .spy-sides__member')]
+    // Every spy's note says whom they hide as, agency by agency (seats 0 and 2, then 1 and 3).
+    const spies = [...document.querySelectorAll('.case-folder__stickers .spy-notes__spy')]
     expect(spies.map((spy) => spy.querySelector('dd')?.textContent)).toEqual([4, 6, 5, 7].map(name))
+    // Each tag on the board wears the colour of its spy's note: Bob, first of the cool agency, blue.
+    const tag = [...document.querySelectorAll<HTMLElement>('.board__tag')].find(
+      (t) => t.textContent === 'Bob',
+    )!
+    expect(tag.style.getPropertyValue('--tag')).toBe('#3e9bff')
     expect(file).toHaveTextContent('The deck is empty.')
     expect(file).toHaveTextContent('Nothing private yet.')
 

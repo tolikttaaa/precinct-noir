@@ -20,9 +20,15 @@ export interface Dot {
 }
 
 /** What only an observer's board shows. */
+/** A player's name tag on the card they hide as, in the colour of their note. */
+export interface BoardTag {
+  readonly name: string
+  readonly color: string
+}
+
 export interface ObserverMarks {
   /** Who is hiding as which suspect: a name tag on the card. */
-  readonly tags?: ReadonlyMap<number, string>
+  readonly tags?: ReadonlyMap<number, BoardTag>
   /** Per card, the players who could be hiding there. */
   readonly dots?: ReadonlyMap<number, readonly Dot[]>
   /** Seen through one player's eyes: their own card and their hand, as their phone marks them. */
@@ -150,7 +156,14 @@ export function Board(props: Props) {
           evidence={(evidence ?? marks?.evidence)?.has(tile.id)}
           onPick={onTile && lit?.has(tile.id) ? () => onTile(tile.id) : undefined}
         />
-        {marks?.tags?.has(tile.id) && <span className="board__tag">{marks.tags.get(tile.id)}</span>}
+        {marks?.tags?.has(tile.id) && (
+          <span
+            className="board__tag"
+            style={{ '--tag': marks.tags.get(tile.id)!.color } as CSSProperties}
+          >
+            {marks.tags.get(tile.id)!.name}
+          </span>
+        )}
         {marks?.dots?.has(tile.id) && (
           <span
             className="board__dots"

@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Stickers } from '../Stickers'
 
 export type FolderTab = 'game' | 'view' | 'file'
 
@@ -22,7 +23,7 @@ export function ObserverFolder({
   view: ReactNode
   file: ReactNode
   /** Stuck down the left edge of the folder (the players' notes). */
-  stickers?: ReactNode
+  stickers: ReactNode
   /** The View tab's label, saying whose eyes are on (e.g. "View: Hana"). */
   viewLabel: string
 }) {
@@ -32,7 +33,7 @@ export function ObserverFolder({
   const label = (tab: FolderTab) => (tab === 'view' ? viewLabel : t(`observer.folder.${tab}`))
   const content = { game, view, file }[open]
   return (
-    <aside className="case-folder" data-stickers={stickers ? '' : undefined}>
+    <aside className="case-folder" data-stickers="">
       <div role="tablist" aria-label={t('observer.folder.label')} className="case-folder__tabs">
         {TABS.map((tab) => (
           <button
@@ -57,7 +58,7 @@ export function ObserverFolder({
       >
         {content}
       </div>
-      {stickers && <div className="case-folder__stickers">{stickers}</div>}
+      <Stickers>{stickers}</Stickers>
     </aside>
   )
 }

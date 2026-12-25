@@ -11,6 +11,7 @@ import { seatName } from '../shadowDuel/moves'
 import { sideOf } from '../spyRing/spy'
 import { agencyName } from '../spyRing/text'
 import { seatColor } from '../seatColors'
+import type { BoardTag } from '../Board'
 
 /** One player as only an observer sees them. */
 export interface XraySeat {
@@ -86,11 +87,16 @@ export function hitXray(t: TFunction, room: RoomView, view: HitListView): Xray |
   }
 }
 
-/** Name tags for the board: which suspect each player is hiding as. */
-export function identityTags(xray: Xray): Map<number, string> {
-  const tags = new Map<number, string>()
-  for (const seat of xray.seats) {
-    if (seat.identity !== undefined) tags.set(seat.identity, seat.name)
+/** Name tags for the board: which suspect each player (or only [only]) is hiding as, in their note's colour. */
+export function identityTags(
+  xray: Xray,
+  color: (seat: number) => string,
+  only?: XraySeat,
+): Map<number, BoardTag> {
+  const tags = new Map<number, BoardTag>()
+  for (const seat of only ? [only] : xray.seats) {
+    if (seat.identity !== undefined)
+      tags.set(seat.identity, { name: seat.name, color: color(seat.seat) })
   }
   return tags
 }

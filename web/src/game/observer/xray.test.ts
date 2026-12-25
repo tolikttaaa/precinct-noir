@@ -33,7 +33,9 @@ describe('xray', () => {
       ['?', undefined, 5],
       ['?', undefined, 6],
     ])
-    expect([...identityTags(xray).keys()]).toEqual([4, 5, 6])
+    const tags = identityTags(xray, (seat) => `c${seat}`)
+    expect([...tags.keys()]).toEqual([4, 5, 6])
+    expect(tags.get(4)).toEqual({ name: xray.seats[0].name, color: 'c0' })
   })
 
   it('keeps only tagged events that make a line', () => {

@@ -8,6 +8,7 @@ import { Marked } from '../Marked'
 import { SuspectCard } from '../SuspectCard'
 import { suspectName } from '../suspects'
 import { agencyName, spyCaseLog, spyWinner } from './text'
+import { agencyColor, spyNoteColor } from './colors'
 
 interface SidesProps {
   readonly room: RoomView
@@ -21,10 +22,10 @@ interface SidesProps {
 }
 
 /**
- * Who plays with whom and how many trophies each side holds. In a team game every agency has a ribbon in
+ * On a player's phone: who plays with whom and how many trophies each side holds. In a team game every agency has a ribbon in
  * its colour and its code name; alone, every spy is their own line. Who is who stays secret.
  */
-export function SpySides({ room, view, hands, you, notes }: SidesProps) {
+export function SpySides({ room, view, you }: Omit<SidesProps, 'notes' | 'hands'>) {
   const { t, i18n } = useTranslation()
   const moving = view.outcome === undefined ? view.pending?.actor : undefined
   return (
@@ -35,7 +36,7 @@ export function SpySides({ room, view, hands, you, notes }: SidesProps) {
           className="spy-sides__side"
           style={
             {
-              '--agency': `var(--agency-${i})`,
+              '--agency': agencyColor(view, i),
               // Alone, a spy's note wears their own colour; an agency's, the agency's.
               ...(view.teamPlay ? {} : { '--note': seatColor(side.seats[0]) }),
             } as CSSProperties
@@ -48,12 +49,9 @@ export function SpySides({ room, view, hands, you, notes }: SidesProps) {
                 key={seat}
                 className="spy-sides__member"
                 data-moving={seat === moving || undefined}
-                data-hand={hands?.has(seat) || undefined}
               >
                 <span className="spy-sides__name">{seatName(room, seat)}</span>
                 {seat === you && <span className="spy-sides__you">{t('spy.you')}</span>}
-                {hands?.has(seat) && <span className="spy-sides__hand">{t('spy.handUp')}</span>}
-                {notes?.(seat)}
               </li>
             ))}
           </ul>
@@ -77,6 +75,74 @@ export function SpySides({ room, view, hands, you, notes }: SidesProps) {
           )}
         </li>
       ))}
+    </ul>
+  )
+}
+
+/**
+ * The spies on the folder's edge (the TV and the watch page): one sticky note per spy. Alone, a spy's note
+ * wears their own colour and carries their trophies. In a team game each agency is a bigger manila card
+ * sticking out past the edge, its code name and trophies on it and its spies' notes stuck on it, in
+ * colours of the agency's family (see colors.ts).
+ */
+export function SpyStickers({ room, view, hands, notes }: Omit<SidesProps, 'you'>) {
+  const { t, i18n } = useTranslation()
+  const moving = view.outcome === undefined ? view.pending?.actor : undefined
+  const score = (trophies: readonly number[]) => (
+    <>
+      <p className="spy-sides__trophies">
+        <span className="visually-hidden">{t('spy.trophies')}: </span>
+        {t('spy.trophiesOf', { count: trophies.length, goal: view.trophiesToWin })}
+      </p>
+      <div className="spy-sides__tally" aria-hidden="true">
+        {Array.from({ length: view.trophiesToWin }, (_, n) => (
+          <span
+            key={n}
+            className="spy-sides__stroke"
+            data-done={n < trophies.length || undefined}
+          />
+        ))}
+      </div>
+      {trophies.length > 0 && (
+        <p className="hint spy-sides__caught">
+          {trophies.map((id) => suspectName(id, i18n.language)).join(', ')}
+        </p>
+      )}
+    </>
+  )
+  const spy = (seat: number, note: string, trophies?: readonly number[]) => (
+    <li
+      key={seat}
+      className="spy-notes__spy"
+      data-moving={seat === moving || undefined}
+      data-hand={hands?.has(seat) || undefined}
+      style={{ '--note': note } as CSSProperties}
+    >
+      <span className="spy-sides__name">{seatName(room, seat)}</span>
+      {hands?.has(seat) && <span className="spy-sides__hand">{t('spy.handUp')}</span>}
+      {notes?.(seat)}
+      {trophies && score(trophies)}
+    </li>
+  )
+  return (
+    <ul className="spy-notes" data-teams={view.teamPlay || undefined}>
+      {view.sides.flatMap((side, i) =>
+        view.teamPlay
+          ? [
+              <li
+                key={`agency-${i}`}
+                className="spy-notes__file"
+                style={{ '--agency': agencyColor(view, i) } as CSSProperties}
+              >
+                <p className="spy-notes__agency">{agencyName(t, i)}</p>
+                <ul className="spy-notes__team">
+                  {side.seats.map((seat) => spy(seat, spyNoteColor(view, seat)))}
+                </ul>
+                {score(side.trophies)}
+              </li>,
+            ]
+          : side.seats.map((seat) => spy(seat, spyNoteColor(view, seat), side.trophies)),
+      )}
     </ul>
   )
 }

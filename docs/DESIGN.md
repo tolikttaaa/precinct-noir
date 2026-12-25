@@ -35,7 +35,7 @@ screens must read from across a room in English and Russian.
 | `--brass` | `#b8945a` (`#dcbb80` light) | primary buttons, focus ring, VIP |
 | `--card-aspect` | `1.28` | every suspect card's height over its width: one shape for all cards, whatever the name |
 | `--card-tilt-max` | `3deg` | the most a card on the board leans either way (owner's request, 2026-12-25). Change it here; `0deg` lays every card straight |
-| `--agency-0`…`--agency-3` | `#a98bd1` `#b7bec8` `#6fc2b4` `#e08a6a` | Spy Ring agencies (Black Orchid, Grey Fedora, Silver Key, Red Ledger); always with the code name, never colour alone |
+| `--agency-0`…`--agency-3` | `#a98bd1` `#b7bec8` `#6fc2b4` `#e08a6a` | The rules pages' pictures of Spy Ring. In a game an agency's colour is its family of seat colours (`game/spyRing/colors.ts`, below); always with the code name, never colour alone |
 
 The game is dark-only on purpose: it is played in living rooms and on TVs.
 
@@ -281,10 +281,10 @@ file.
   out yet (partners don't count). Each player's colour is a dot on every card they could be on, bottom right
   above the name strip; the key is a row of sticky notes on the View tab under the switch, one per player in their
   colour ("Ann / 7 places"), slightly askew like real notes.
-- **The players' notes** run down the folder's left edge, as on the TV: one sticky note per player in their
-  colour (an agency's in Spy Ring team play), whatever the tab. On a phone they sit in a row above the sheet.
-  Each note carries that player's secrets in small type, who they hide as and their cards (owner's request,
-  2026-12-25), so the File tab keeps only the hidden list, the next three cards of the deck and the private
+- **The players' notes** run down the folder's left edge, as on the TV, whatever the tab; on a phone they
+  sit in a row above the sheet. Each note carries that player's secrets in small type: a little spy before
+  who they hide as, a fan of cards before their hand (the words stay for screen readers; owner's request,
+  2026-12-25). So the File tab keeps only the hidden list, the next three cards of the deck and the private
   lines. Colours are never the only
   cue: stickers carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
   well and chose dots, 2026-12-25.)
@@ -378,7 +378,16 @@ file.
     manila tab that only labels it, "Case BKTR". The players are sticky notes stuck down the folder's
     left edge, each in the player's own colour (`game/seatColors.ts`, the same colour as their dots
     and sticker on the watch page), a little askew. Whose turn it is: that note is bigger and glows
-    in its colour.
+    in its colour. In a Spy Ring team game each agency is a bigger manila card sticking out past the
+    edge (its colour down the spine, code name, trophies, who it caught) with its spies' notes stuck on
+    it. The nine seat colours are dealt out by family (`game/spyRing/colors.ts`, owner's request,
+    2026-12-25): warm for one agency, cool for another, green and yellow for a third, so partners look
+    alike and rivals apart; the agency's colour is its family's. The board's name tags on the watch page
+    wear the same colours.
+  - **The notes never run off the folder** (`game/Stickers.tsx`, owner's request, 2026-12-25): when
+    they don't fit its height, each slides up over the one before it, like notes stuck in a pile. The
+    note under the pointer comes to the front whole, with barely a glow; the one whose turn it is stays
+    the biggest and brightest. Notes at the top and bottom grow inward, never past the folder.
 - **The case folder's paper** (`.case-folder__sheet`): off-white typed paper with ink. The light
   colours made for the dark slate are re-inked on it by swapping the light tokens inside the sheet.
   In the case log every player's name is run over with a highlighter in their colour

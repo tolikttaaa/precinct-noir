@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Stickers } from './Stickers'
 
 /**
  * Puts the TV's side panel somewhere else (the observer's folder) instead of beside the city: the sheet's
@@ -37,7 +38,7 @@ export function TvSide({
           {t('game.folder.tv', { code })}
         </span>
       </div>
-      <div className="case-folder__stickers">{stickers}</div>
+      <Stickers>{stickers}</Stickers>
       <div className="case-folder__sheet">{children}</div>
     </aside>
   )
