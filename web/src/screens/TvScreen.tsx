@@ -11,6 +11,8 @@ import { GuideBoard } from '../game/Guide'
 import { hasGuide } from '../game/guides'
 import { DuelTv } from '../game/shadowDuel/DuelTv'
 import { duelOf } from '../game/shadowDuel/moves'
+import { catOf } from '../game/catBurglar/cat'
+import { CatTv } from '../game/catBurglar/CatTv'
 import { hitOf } from '../game/hitList/hit'
 import { HitTv } from '../game/hitList/HitTv'
 import { spyOf } from '../game/spyRing/spy'
@@ -101,6 +103,16 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
         <Masthead music tilt watching={room.watching} />
         <ConnectionNotice connection={state.connection} />
         <HitTv room={room} hit={hit} status={room.status === 'finished' ? rematch : undefined} />
+      </div>
+    )
+  }
+  const cat = catOf(state, room)
+  if (cat) {
+    return (
+      <div className="screen screen--tv">
+        <Masthead music tilt watching={room.watching} />
+        <ConnectionNotice connection={state.connection} />
+        <CatTv room={room} cat={cat} status={room.status === 'finished' ? rematch : undefined} />
       </div>
     )
   }

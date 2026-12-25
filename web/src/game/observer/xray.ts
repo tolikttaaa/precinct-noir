@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import type {
+  CatBurglarView,
   EventView,
   HitListView,
   Hunch,
@@ -82,6 +83,23 @@ export function hitXray(t: TFunction, room: RoomView, view: HitListView): Xray |
       hand: s.hand,
     })),
     hitList: xray.hitList,
+    deck: xray.deck,
+    hunches: xray.hunches,
+  }
+}
+
+export function catXray(t: TFunction, room: RoomView, view: CatBurglarView): Xray | undefined {
+  const xray = view.xray
+  if (!xray) return undefined
+  return {
+    seats: xray.seats.map((s) => ({
+      seat: s.seat,
+      name: seatName(room, s.seat),
+      role: t(`cat.role.${s.role}`),
+      tone: s.role === 'thief' ? 'red' : 'blue',
+      identity: s.identity,
+      hand: s.hand,
+    })),
     deck: xray.deck,
     hunches: xray.hunches,
   }

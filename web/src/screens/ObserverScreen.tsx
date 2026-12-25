@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { ConnectionNotice, Masthead } from '../components/Chrome'
 import { Lineup } from '../components/Lineup'
 import { playingIds } from '../components/seats'
+import { catOf } from '../game/catBurglar/cat'
+import { CatTv } from '../game/catBurglar/CatTv'
+import { catLogLine } from '../game/catBurglar/text'
 import { hitOf } from '../game/hitList/hit'
 import { HitTv } from '../game/hitList/HitTv'
 import { hitLogLine } from '../game/hitList/text'
@@ -11,6 +14,7 @@ import { LeadsKey, ViewSheet } from '../game/observer/Leads'
 import { ObserverFolder } from '../game/observer/ObserverFolder'
 import type { SideSlot } from '../game/TvSide'
 import {
+  catXray,
   duelXray,
   hitXray,
   huntDots,
@@ -39,7 +43,13 @@ import {
   saveCredentials,
   type Credentials,
 } from '../net/credentials'
-import type { HitListEvent, RoomView, ShadowDuelEvent, SpyRingEvent } from '../protocol/generated'
+import type {
+  CatBurglarEvent,
+  HitListEvent,
+  RoomView,
+  ShadowDuelEvent,
+  SpyRingEvent,
+} from '../protocol/generated'
 import type { RoomState } from '../net/roomSocket'
 import { navigate } from '../routing'
 import { Connecting, Ended, RoundOver, StoppedEarly } from './RoomParts'
@@ -115,6 +125,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const duel = room && duelOf(state, room)
   const spy = room && spyOf(state, room)
   const hit = room && hitOf(state, room)
+  const cat = room && catOf(state, room)
   const xray: Xray | undefined = room
     ? duel
       ? duelXray(t, room, duel.view)
@@ -122,7 +133,9 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
         ? spyXray(t, room, spy.view)
         : hit
           ? hitXray(t, room, hit.view)
-          : undefined
+          : cat
+            ? catXray(t, room, cat.view)
+            : undefined
     : undefined
   // Eyes chosen for a player who is no longer in the game (a new round with fewer) fall back to the truth.
   const own = chosen === undefined ? undefined : xray?.seats.find((s) => s.seat === chosen)
@@ -171,12 +184,15 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
             ? logLine(t, language, room, event as ShadowDuelEvent)
             : spy
               ? spyLogLine(t, language, room, event as SpyRingEvent)
-              : hitLogLine(t, language, room, event as HitListEvent),
+              : hit
+                ? hitLogLine(t, language, room, event as HitListEvent)
+                : catLogLine(t, language, room, event as CatBurglarEvent),
         lens === undefined ? undefined : { seat: lens, team },
       )
   const seenDuel = duel && duelOf(seen, room)
   const seenSpy = spy && spyOf(seen, room)
   const seenHit = hit && hitOf(seen, room)
+  const seenCat = cat && catOf(seen, room)
   // The TV's side panel goes in the folder, under its first tab, beside the view controls and the file;
   // the players' notes stay on its edge, and the hints' key goes on the View sheet with the switch.
   const folder: SideSlot | undefined = xray
@@ -208,6 +224,8 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
     <SpyTv room={room} spy={seenSpy} marks={marks} side={folder} />
   ) : seenHit ? (
     <HitTv room={room} hit={seenHit} marks={marks} side={folder} />
+  ) : seenCat ? (
+    <CatTv room={room} cat={seenCat} marks={marks} side={folder} />
   ) : undefined
 
   return (

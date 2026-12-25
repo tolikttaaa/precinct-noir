@@ -8,6 +8,7 @@ import type {
   ShadowDuelView,
   SpyRingView,
   HitListView,
+  CatBurglarView,
   TileView,
   You,
 } from '../protocol/generated'
@@ -204,6 +205,54 @@ export function hitView(patch: Partial<HitListView> = {}): HitListView {
     turn: 3,
     interrogateDeadOnBoard: true,
     hitListVisibleToHitman: false,
+    pending: { id: 7, actor: 0, kind: 'turn', prompt: 'turn' },
+    ...patch,
+  }
+}
+
+export const catBurglar: ModeInfo = {
+  id: 'master_thief',
+  minPlayers: 2,
+  maxPlayers: 2,
+  config: {
+    options: [
+      { t: 'toggle', key: 'chiefChoosesOfficers', default: false },
+      { t: 'toggle', key: 'matchPlay', default: false },
+    ],
+  },
+}
+
+/**
+ * A 5×5 Cat Burglar view over suspects 0–24, treasure on all but [stolen] (by default 3, 4 and 5), uniformed
+ * officers on 0 and 24: seat 0 is the Thief (two disguises in hand), seat 1 the Chief, and seat 0 is to move.
+ */
+export function catView(
+  patch: Partial<CatBurglarView> = {},
+  stolen: readonly number[] = [3, 4, 5],
+): CatBurglarView {
+  return {
+    board: {
+      rows: 5,
+      cols: 5,
+      tiles: Array.from({ length: 25 }, (_, id) =>
+        tile(id, {
+          tokens: stolen.includes(id) ? [] : ['treasure'],
+          officer: id === 0 || id === 24 ? { stunned: false } : undefined,
+        }),
+      ),
+      removed: [],
+    },
+    deckCount: 17,
+    discard: [],
+    seats: [
+      { seat: 0, role: 'thief', handCount: 2 },
+      { seat: 1, role: 'chief', handCount: 0 },
+    ],
+    stolen: stolen.length,
+    treasureTotal: 25,
+    turn: 3,
+    chiefChoosesOfficers: false,
+    matchPlay: false,
     pending: { id: 7, actor: 0, kind: 'turn', prompt: 'turn' },
     ...patch,
   }

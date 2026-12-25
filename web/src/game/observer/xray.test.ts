@@ -1,8 +1,9 @@
 import i18next from 'i18next'
 import { describe, expect, it } from 'vitest'
-import { duelView, hitView, roomView, spyView } from '../../test/fixtures'
+import { catView, member, duelView, hitView, roomView, spyView } from '../../test/fixtures'
 import {
   duelXray,
+  catXray,
   hitXray,
   huntDots,
   hunts,
@@ -20,6 +21,7 @@ describe('xray', () => {
     expect(duelXray(t, room, duelView())).toBeUndefined()
     expect(spyXray(t, room, spyView())).toBeUndefined()
     expect(hitXray(t, room, hitView())).toBeUndefined()
+    expect(catXray(t, room, catView())).toBeUndefined()
   })
 
   it('marks a seat whose player has left, and leaves spies without an agency alone', () => {
@@ -110,5 +112,29 @@ describe('xray', () => {
       privateLines(t, room, events, () => 'line', only).map((l) => l.seq)
     expect(seqs({ seat: 0, team: 0 })).toEqual([3, 1])
     expect(seqs({ seat: 1 })).toEqual([2])
+  })
+})
+
+describe('catXray', () => {
+  it('names the sides and their secrets', () => {
+    const xray = catXray(
+      t,
+      roomView({ members: [member(1, 'Ann'), member(2, 'Bob')], seats: [1, 2] }),
+      catView({
+        xray: {
+          seats: [
+            { seat: 0, role: 'thief', identity: 12, hand: [6, 18] },
+            { seat: 1, role: 'chief', identity: 2, hand: [] },
+          ],
+          deck: [9],
+          hunches: [],
+        },
+      }),
+    )!
+    expect(xray.seats.map((s) => [s.name, s.role, s.tone, s.identity])).toEqual([
+      ['Ann', 'Cat burglar', 'red', 12],
+      ['Bob', 'Police chief', 'blue', 2],
+    ])
+    expect(xray.deck).toEqual([9])
   })
 })

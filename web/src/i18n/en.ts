@@ -156,6 +156,16 @@ const en = {
       players: '2 players',
       summary:
         'Two players. A cat burglar steals from all over the city; the police chief and their officers try to catch them in the act.',
+      config: {
+        chiefChoosesOfficers: {
+          label: 'The chief picks the officers',
+          hint: 'The police chief draws three cards and chooses which one is the plainclothes officer. Off: the first card drawn is.',
+        },
+        matchPlay: {
+          label: 'A match of two games',
+          hint: 'Play two games, swapping sides after the first. Whoever steals more treasure over both games wins the match.',
+        },
+      },
     },
     fbi_mafia: {
       name: 'Feds vs. Mob',
@@ -556,6 +566,120 @@ const en = {
       rest: 'Still face down',
     },
   },
+  cat: {
+    role: { thief: 'Cat burglar', chief: 'Police chief' },
+    youAre: { thief: 'You’re the cat burglar', chief: 'You’re the police chief' },
+    prompt: {
+      choose_officer: '{{name}}, the police chief, is choosing the plainclothes officer.',
+      choose_identity: '{{name}}, the cat burglar, is choosing who to be.',
+      turn: '{{name}} to move.',
+      dismiss: '{{name}}, the police chief, is choosing an officer to send home.',
+      free_grab: '{{name}}, the cat burglar, is grabbing a treasure for free.',
+    },
+    yourPrompt: {
+      choose_officer:
+        'You drew three suspects. Pick your plainclothes officer, known only to you. The other two put on uniforms.',
+      choose_identity:
+        'You drew three suspects. Pick the one you’ll be. The other two are your disguises for later.',
+      turn: 'Your turn. Take one action.',
+      dismiss: 'Three officers are in uniform now. Pick the one who goes home.',
+      free_grab: 'The chief swore in an officer. Grab any treasure in the city, for free.',
+    },
+    action: {
+      steal: 'Steal',
+      disguise: 'Disguise',
+      accuse: 'Accuse',
+      swear_in: 'Swear in',
+      shift: 'Shift',
+      grab: 'Grab',
+    },
+    explain: {
+      steal:
+        'Take the treasure from yourself or a suspect in one of the eight tiles around you. Steal all 25 and you win.',
+      disguise:
+        'Become any of your three cards: your identity goes back to your disguises. Picking the same card again is allowed, and nobody can tell.',
+      accuse:
+        'Arrest a suspect next to your plainclothes officer or next to a uniformed officer, the officers included. If it’s the cat burglar, you win. Nobody learns which officer made the arrest.',
+      swear_in:
+        'The top card of the deck puts on a uniform. Then send one uniformed officer home, maybe the new one. The cat burglar grabs a treasure for free.',
+      shift:
+        'Tap an arrow to slide that row or column one step. The suspect pushed off the end comes back on the other side.',
+      grab: 'Take the treasure from any suspect in the city.',
+    },
+    unavailable: {
+      steal:
+        'No treasure is left on you or next to you. Shift a row or column, or change your disguise.',
+      disguise: 'You can’t change your disguise right now.',
+      accuse: 'No one can be accused right now.',
+      swear_in: 'The deck is empty, so no one is left to swear in.',
+      shift: 'No row or column can move right now.',
+      grab: 'There is no treasure left to grab.',
+    },
+    pickTarget: {
+      steal: 'Tap a lit suspect to rob.',
+      accuse: 'Tap a lit suspect to accuse.',
+      grab: 'Tap any suspect with treasure.',
+      disguise: 'Pick the card you’ll be.',
+    },
+    confirmTarget: {
+      steal: 'Rob {{name}}',
+      accuse: 'Accuse {{name}}',
+      grab: 'Grab from {{name}}',
+      disguise: 'Become {{name}}',
+      stay: 'Stay {{name}}',
+    },
+    pick: {
+      choose_identity: 'Be {{name}}',
+      choose_officer: 'Make {{name}} my officer',
+      dismiss: 'Send {{name}} home',
+    },
+    haul: {
+      title: 'Stolen',
+      of_one: 'of {{count}}',
+      of_other: 'of {{count}}',
+      matchStart: 'A match of two games: this is the first.',
+      firstGame_one: 'Game 2 of 2. In game 1, {{name}} stole {{count}} treasure.',
+      firstGame_other: 'Game 2 of 2. In game 1, {{name}} stole {{count}} treasures.',
+    },
+    file: {
+      officer: 'Your plainclothes officer',
+      disguises: 'Your other disguises',
+      drawn: 'The cards you drew',
+    },
+    dismissedList: 'Sent home',
+    log: {
+      started: '{{thief}} is the cat burglar. {{chief}} is the police chief.',
+      matchGame: 'Game {{n}} of 2.',
+      posted: 'Officers in uniform: {{names}}.',
+      stole_one: 'The cat burglar robbed {{name}}. {{count}} treasure stolen.',
+      stole_other: 'The cat burglar robbed {{name}}. {{count}} treasures stolen.',
+      disguised: 'The cat burglar slipped into a disguise.',
+      caught: '{{player}} accused {{name}}: that’s the cat burglar!',
+      missed: '{{player}} accused {{name}}: not the cat burglar.',
+      swornIn: '{{name}} puts on a uniform.',
+      dismissed: '{{name}} is sent home.',
+      grabbed_one:
+        'The cat burglar grabbed the treasure of {{name}} for free. {{count}} treasure stolen.',
+      grabbed_other:
+        'The cat burglar grabbed the treasure of {{name}} for free. {{count}} treasures stolen.',
+      yourOfficer: 'Your plainclothes officer is {{name}}.',
+    },
+    over: {
+      match: 'Match over',
+      draw: 'A draw',
+      officer: 'Plainclothes officer',
+      disguises: 'Spare disguises',
+      haul_one: '{{name}} stole {{count}} treasure.',
+      haul_other: '{{name}} stole {{count}} treasures.',
+      reason: {
+        all_stolen: 'The cat burglar stole every treasure in the city.',
+        thief_caught: 'The police chief caught the cat burglar.',
+        match_won: 'Over both games, they stole more.',
+        match_drawn: 'Both stole the same amount.',
+      },
+    },
+  },
+  board: { treasure: 'Treasure', officer: 'Officer in uniform' },
   guide: {
     title: 'How to play {{mode}}',
     back: 'Back',
@@ -581,8 +705,13 @@ const en = {
       hand: 'Raises a hand',
       hitman: 'The hitman',
       target: 'The target',
+      thief: 'The cat burglar',
+      officer: 'An officer in uniform',
+      plainclothes: 'The plainclothes officer',
+      treasure: 'Treasure',
+      robbed: 'Already robbed',
     },
-    marks: { spy: 'S', partner: 'P', hand: '!', target: '◎' },
+    marks: { spy: 'S', partner: 'P', hand: '!', target: '◎', plainclothes: 'P' },
     killer_inspector: {
       crowd: {
         title: 'Two hunters in one crowd',
@@ -703,6 +832,48 @@ const en = {
       win: {
         title: 'How it ends',
         body: 'The hitman wins by finishing the list, or when the sleuth has no cover left to take. The sleuth wins by exposing the hitman.',
+      },
+    },
+    master_thief: {
+      heist: {
+        title: 'A city full of treasure',
+        body: 'The board is a city of 25 suspects, each holding a treasure. One of you is the cat burglar, secretly one of the suspects. The other is the police chief.',
+      },
+      secret: {
+        title: 'Your secret',
+        body: 'Your phone keeps your secrets face down. Hold your file to look, and let go to hide it. The cat burglar keeps two spare disguises there; the chief, their plainclothes officer.',
+      },
+      officers: {
+        title: 'The police',
+        body: 'The chief has two officers in uniform, marked on the board for everyone, and one in plain clothes that only the chief knows.',
+      },
+      near: {
+        title: 'Next to you',
+        body: 'Stealing and arrests reach only the suspects touching a card, diagonals included. The edges don’t wrap around.',
+      },
+      steal: {
+        title: 'The cat burglar steals',
+        body: 'Take the treasure from yourself or from a suspect next to you. Everyone sees which treasure goes, so every theft gives away roughly where you are. Steal all 25 to win.',
+      },
+      disguise: {
+        title: 'A quick disguise',
+        body: 'Instead of stealing, become any of your three cards. Picking the same card again looks just the same, so a disguise may be a bluff.',
+      },
+      accuse: {
+        title: 'The chief makes arrests',
+        body: 'Accuse a suspect next to any officer, uniformed or plain-clothed, or one of the officers themselves. Only the cat burglar’s current identity counts: the spare disguises are safe. A wrong guess is only a miss.',
+      },
+      swear: {
+        title: 'Swearing in',
+        body: 'The chief can turn the deck’s top card into a new uniformed officer, then sends one officer home. It costs: the cat burglar grabs any treasure in the city for free.',
+      },
+      shift: {
+        title: 'Move the city',
+        body: 'Instead of acting, slide any row or column one step. Everyone on it moves with their card and their treasure. You can’t undo the last shift straight away.',
+      },
+      win: {
+        title: 'How it ends',
+        body: 'The cat burglar wins with all 25 treasures. The chief wins by arresting the cat burglar. In a match of two games you swap sides, and whoever stole more wins.',
       },
     },
   },

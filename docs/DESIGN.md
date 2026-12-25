@@ -255,6 +255,20 @@ file.
   Sleuth's are Expose, Clear a suspect, Shift and Collapse. With `hitListVisibleToHitman`, the
   face-down names appear only in the Hitman's held-open file.
 
+### 7d. Cat Burglar
+- **The board** reuses Shadow Duel's city, seats, case log, deck and discard (owner's pick from the mockups,
+  2026-12-25). Each suspect who still has their treasure carries a small gold money bag with `$` in the card's
+  top-right corner (`.board__treasure`); it is not round, so it never looks like an observer's dot (bottom right),
+  and it moves down when an observer's name tag takes the corner.
+- **A uniformed officer** wears a dark-navy frame with brass piping around the card and a blue shield badge low on
+  the left (`.board__badge`), so it can't be mistaken for the light-blue "this is you" frame. The plainclothes
+  officer is never marked on the board; only the Chief's file and the observers' File tab name them.
+- **The haul** in the folder: "3 of 25" and a row of 25 bags, the stolen ones as empty outlines; with match play,
+  a line says which game this is and, in the second, the first game's haul.
+- **The phone** is Shadow Duel's layout. The Thief's tabs are Steal, Disguise and Shift; the Chief's are Accuse,
+  Swear in and Shift. Choosing the plainclothes officer or the identity, sending an officer home and the free grab
+  are decisions with their own prompt. A correct arrest sounds a slam and a stamp, not a shot: nobody dies here.
+
 ### 7c. Observers
 - **The watch page** (`/watch/CODE`, `screens/ObserverScreen.tsx`) is watched from a PC or a TV, so it is one
   screen that doesn't scroll (owner's request, 2026-12-25): the mode's own TV board on the left, with a name

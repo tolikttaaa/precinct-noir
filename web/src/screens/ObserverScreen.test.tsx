@@ -6,6 +6,7 @@ import { FakeWebSocket } from '../test/fakeWebSocket'
 import {
   duelView,
   hitView,
+  catView,
   json,
   push,
   roomView,
@@ -333,6 +334,47 @@ describe('ObserverScreen', () => {
     const file = screen.getByRole('region', { name: 'The whole truth' })
     expect(file).toHaveTextContent(`The list, face down${name(20)}, ${name(21)}`)
     expect(file).toHaveTextContent(`The deck, top card first${name(12)}`)
+    expect(screen.getByText('Bob', { selector: '.board__tag' })).toBeInTheDocument()
+  })
+
+  it('shows Cat Burglar with every secret and the private lines', () => {
+    stubFetch({ 'GET /api/modes': () => json(200, [shadowDuel]) })
+    saveCredentials('BKTR', 'observer', { token: 'o', clientSeq: 0 })
+    render(<ObserverScreen code="BKTR" />)
+    serve(
+      observer,
+      {
+        t: 'room',
+        room: roomView({ mode: 'master_thief', status: 'in_game', round: 1, seats: [1, 2] }),
+      },
+      {
+        t: 'game',
+        round: 1,
+        mode: 'master_thief',
+        view: catView({
+          xray: {
+            seats: [
+              { seat: 0, role: 'thief', identity: 3, hand: [10, 11] },
+              { seat: 1, role: 'chief', identity: 4, hand: [] },
+            ],
+            deck: [12],
+            hunches: [],
+          },
+        }),
+        legal: [],
+        perspectives: [],
+      },
+      {
+        t: 'events',
+        round: 1,
+        replay: true,
+        events: [{ seq: 1, event: { t: 'your_officer', card: 4 }, to: 1 }],
+      },
+    )
+    folder('File')
+    const file = screen.getByRole('region', { name: 'The whole truth' })
+    expect(file).toHaveTextContent(`The deck, top card first${name(12)}`)
+    expect(file).toHaveTextContent(`Your plainclothes officer is ${name(4)}.`)
     expect(screen.getByText('Bob', { selector: '.board__tag' })).toBeInTheDocument()
   })
 

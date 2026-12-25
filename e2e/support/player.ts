@@ -11,6 +11,8 @@ export type Device = 'phone' | 'laptop'
 export type Action = 'kill' | 'accuse' | 'disguise' | 'exonerate' | 'shift' | 'collapse'
 export type SpyAction = 'catch' | 'interrogate'
 export type HitAction = 'kill' | 'expose'
+export type CatAction = 'steal' | 'accuse' | 'grab'
+export type CatTab = CatAction | 'disguise' | 'swear_in' | 'shift'
 
 /** Pause after each move, so a recording can be followed by eye. */
 export const PACE = Number(process.env.E2E_PACE ?? (process.env.E2E_VIDEO ? 900 : 100))
@@ -351,6 +353,74 @@ export class Player {
     await this.page.waitForTimeout(PACE)
     const confirm = this.t.spy.confirmTarget[action]
     await this.button(fill(confirm, { name: nameOf(id, this.language) })).click()
+  }
+
+  /** Cat Burglar: whether this player's file says they're the cat burglar. */
+  async isThief(): Promise<boolean> {
+    return (await this.page.locator('.dossier__role').innerText()) === this.t.cat.youAre.thief
+  }
+
+  /** Cat Burglar: switch to an action's tab; nothing to do when the decision has no tabs (the free grab). */
+  private async catChoose(tab: CatTab): Promise<void> {
+    const button = this.page.getByRole('tab', { name: this.t.cat.action[tab], exact: true })
+    if ((await button.count()) === 0) return
+    if ((await button.getAttribute('aria-selected')) !== 'true') {
+      await button.click()
+      await this.page.waitForTimeout(PACE / 2)
+    }
+  }
+
+  /** Cat Burglar: the suspects lit on [action]'s tab, or none when it can't be used. */
+  async catTargets(action: CatAction): Promise<number[]> {
+    const tab = this.page.getByRole('tab', { name: this.t.cat.action[action], exact: true })
+    if ((await tab.count()) > 0 && (await tab.getAttribute('data-off')) !== null) return []
+    await this.catChoose(action)
+    return this.litOnBoard()
+  }
+
+  /** Cat Burglar: steal from, accuse or grab from [id]. */
+  async catStrike(action: CatAction, id: number): Promise<void> {
+    await this.catChoose(action)
+    await this.card(this.board, id).click()
+    await this.page.waitForTimeout(PACE)
+    const confirm = this.t.cat.confirmTarget[action]
+    await this.button(fill(confirm, { name: nameOf(id, this.language) })).click()
+  }
+
+  /** Cat Burglar: a quick disguise as [id], picked from the cards. */
+  async catDisguise(id: number): Promise<void> {
+    await this.catChoose('disguise')
+    await this.card(this.page.locator('.pick'), id).click()
+    await this.page.waitForTimeout(PACE)
+    await this.button(
+      fill(this.t.cat.confirmTarget.disguise, { name: nameOf(id, this.language) }),
+    ).click()
+  }
+
+  /** Cat Burglar: the cards offered for a quick disguise. */
+  async catDisguises(): Promise<number[]> {
+    await this.catChoose('disguise')
+    const names = await this.page
+      .locator('.pick button.suspect-card')
+      .evaluateAll((nodes) => nodes.map((n) => (n.getAttribute('aria-label') ?? '').split(', ')[0]))
+    return names.map(idOf)
+  }
+
+  /** Cat Burglar: the Chief swears in the deck's top card. */
+  async swearIn(): Promise<void> {
+    await this.catChoose('swear_in')
+    await this.button(this.t.cat.action.swear_in).click()
+  }
+
+  /** Cat Burglar: one of the cards offered for a decision of its own, by [label] (e.g. "Be {{name}}"). */
+  async catPick(label: string, which: 'first' | 'last' = 'first'): Promise<number> {
+    const cards = this.page.locator('.pick button.suspect-card')
+    const card = which === 'first' ? cards.first() : cards.last()
+    const id = idOf(((await card.getAttribute('aria-label')) ?? '').split(', ')[0])
+    await this.card(this.page.locator('.pick'), id).click()
+    await this.page.waitForTimeout(PACE)
+    await this.button(fill(label, { name: nameOf(id, this.language) })).click()
+    return id
   }
 
   /** The Hit List: whether this player's file says they're the hitman. */

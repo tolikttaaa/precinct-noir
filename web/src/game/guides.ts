@@ -6,7 +6,8 @@ export interface GuidePageSpec {
   /**
    * A small picture of the city, one string per row: `.` a suspect, `n` one next to you, `Y` you,
    * `K` the killer, `I` the inspector, `x` a body, `c` a cleared suspect, `>` a row on the move,
-   * `S` another spy, `P` a partner, `h` a spy who raises a hand, `H` the hitman, `T` the target.
+   * `S` another spy, `P` a partner, `h` a spy who raises a hand, `H` the hitman, `T` the target,
+   * `C` the cat burglar, `O` a uniformed officer, `p` the plainclothes officer, `$` treasure, `o` robbed.
    */
   readonly diagram?: readonly string[]
 }
@@ -45,6 +46,18 @@ export const GUIDES: Readonly<Record<string, readonly GuidePageSpec[]>> = {
     { id: 'escape', diagram: ['.....', '.c...', '.....', '...H.', '.....'] },
     { id: 'sleuth', diagram: ['.....', '.nnn.', '.nYn.', '.nnn.', '....c'] },
     { id: 'cover', diagram: ['.....', '.....', '.Hx..', '.....', '.....'] },
+    { id: 'shift', diagram: ['.....', '.....', '>>>>>', '.....', '.....'] },
+    { id: 'win' },
+  ],
+  master_thief: [
+    { id: 'heist', diagram: ['$$$$$', '$$$$$', '$$C$$', '$$$$$', '$$$$$'] },
+    { id: 'secret' },
+    { id: 'officers', diagram: ['O....', '.....', '..p..', '.....', '....O'] },
+    { id: 'near', diagram: ['.....', '.nnn.', '.nYn.', '.nnn.', '.....'] },
+    { id: 'steal', diagram: ['$$$$$', '$oo$$', '$$Co$', '$$$$$', '$$$$$'] },
+    { id: 'disguise' },
+    { id: 'accuse', diagram: ['O....', '.....', '..p..', '.....', '....O'] },
+    { id: 'swear', diagram: ['O....', '.....', '..O..', '.....', '.....'] },
     { id: 'shift', diagram: ['.....', '.....', '>>>>>', '.....', '.....'] },
     { id: 'win' },
   ],

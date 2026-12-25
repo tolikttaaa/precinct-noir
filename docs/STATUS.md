@@ -4,7 +4,7 @@
 > built, and what is next, so development can resume from any point (a new session, a new agent,
 > or after a break). Update it in every milestone PR.
 >
-> **Last updated:** 2026-12-25. **`v0.4.0` is released** (2026-12-25): observers part two (O2 #51), same-size leaning cards (B1 #52) and case folders on every screen (D1 #53). Before it: `v0.3.2` with observers (O1), Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39, `v0.3.0`). Next: M8, Cat Burglar (M8a engine and server in progress).
+> **Last updated:** 2026-12-25. **`v0.4.0` is released** (2026-12-25): observers part two (O2 #51), same-size leaning cards (B1 #52) and case folders on every screen (D1 #53). Before it: `v0.3.2` with observers (O1), Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39, `v0.3.0`). Next: M8, Cat Burglar (M8a engine and server #57, M8b screens in review).
 >
 > **Legend:** ✅ done and merged · 🟡 done on a branch / PR open · ⬜ not started · ⚠️ known issue or follow-up
 
@@ -88,13 +88,13 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | O2 | Observers: through each player's eyes, and where each player could still be (a switch, as coloured dots) | ✅ | #51 |
 | B1 | Board cards: one size for every card, a slight lean on the TV (`--card-tilt-max`, 3°), straight on players' screens or by a masthead toggle (owner's request, 2026-12-25) | ✅ | #52 |
 | D1 | Case folders on the TV and the players' screens: typed paper, players as coloured sticky notes, names highlighted in the log; on a phone the board comes first | ✅ (`v0.4.0`) | #53 |
-| M8a | Cat Burglar: engine rules, projections, server support (hidden from the home screen) | 🟡 (this PR) | – |
-| M8b | Cat Burglar: board and phone screens (mockups first, owner's choice), guide EN/RU, browser game; then selectable | ⬜ | – |
+| M8a | Cat Burglar: engine rules, projections, server support (hidden from the home screen) | 🟡 #57 | – |
+| M8b | Cat Burglar: board and phone screens (mockups first, owner's choice), guide EN/RU, browser game; then selectable | 🟡 (this PR) | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** M8b, Cat Burglar's screens, with the look the owner picked from the mockups.
+**Next action:** merge M8a (#57) and M8b; release Cat Burglar; then M9.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
 
@@ -435,12 +435,19 @@ two PRs like M6; the board's look gets 2–3 mockups before the screens are buil
   matches); leak tests; hunches always hold the truth; golden v1 snapshot.
 - [x] Server: `app.hidden-modes` defaults to `master_thief` until M8b; the protocol types are generated.
 
-**M8b: screens ⬜**
+**M8b: screens 🟡**
 - [x] Mockups of the board marks; the owner's pick (2026-12-25): a small gold money bag with `$` in each card's
   top-right corner while its treasure is there (not round, so it never looks like an observer's dot, bottom right);
   a uniformed officer wears a dark-navy frame with brass piping (unlike the light-blue "this is you" frame) and a
   blue shield badge low on the left; the haul counter is a row of bags.
-- [ ] TV, phones, lobby switches, guide EN/RU, sounds, browser game; `app.hidden-modes` empty again; changelog.
+- [x] TV (`game/catBurglar/CatTv.tsx`) and phones (`CatPhone.tsx`): seats, the haul, the case log, the outcome
+  with the reveal and both hauls in match play; tabs Steal, Disguise, Shift and Accuse, Swear in, Shift; the
+  setup choices, the dismissal and the free grab as their own decisions.
+- [x] Lobby switches (`chiefChoosesOfficers`, `matchPlay`), ten guide pages EN/RU with diagrams, game sounds, the
+  observers' File tab (`catXray`).
+- [x] Browser game `e2e/tests/cat-burglar.spec.ts`: a steal, a disguise, a swear-in with a dismissal and a free
+  grab, a miss, then the arrest.
+- [x] `app.hidden-modes` empty again; changelog lines and pictures.
 
 ### M9–M10: remaining modes ⬜
 Each mode follows the same recipe: engine rules + tests (every pinned ID) → projections → UI panels + tutorial (EN/RU) → E2E → deploy. Follow `CLAUDE.md` → *Engine conventions*.

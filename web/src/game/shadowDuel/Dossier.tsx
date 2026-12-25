@@ -23,6 +23,10 @@ interface Props {
   readonly list?: readonly number[]
   /** The city with the player's own tile marked, shown inside the open file. */
   readonly city?: ReactNode
+  /** What the identity is called, when not "You are" (Cat Burglar's Chief: "Your plainclothes officer"). */
+  readonly identityLabel?: string
+  /** What the hand is called, when not evidence (Cat Burglar's Thief: "Your other disguises"). */
+  readonly handLabel?: string
 }
 
 /**
@@ -31,7 +35,16 @@ interface Props {
  * and it closes on release, so a glance at the phone gives nothing away. The open file is part of the
  * strip, so the finger that holds it never leaves it.
  */
-export function Dossier({ role, identity, hand = [], partners = [], list = [], city }: Props) {
+export function Dossier({
+  role,
+  identity,
+  hand = [],
+  partners = [],
+  list = [],
+  city,
+  identityLabel,
+  handLabel,
+}: Props) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
   const keyDown = (e: KeyboardEvent) => {
@@ -48,8 +61,10 @@ export function Dossier({ role, identity, hand = [], partners = [], list = [], c
     identity === undefined
       ? t('duel.file.none')
       : [
-          t('duel.log.yourIdentity', { name: name(identity) }),
-          hand.length > 0 && `${t('duel.file.hand')}: ${hand.map(name).join(', ')}.`,
+          identityLabel
+            ? `${identityLabel}: ${name(identity)}.`
+            : t('duel.log.yourIdentity', { name: name(identity) }),
+          hand.length > 0 && `${handLabel ?? t('duel.file.hand')}: ${hand.map(name).join(', ')}.`,
           list.length > 0 && `${t('duel.file.list')}: ${list.map(name).join(', ')}.`,
           ...partners.map((p) =>
             p.identity === undefined
@@ -89,7 +104,7 @@ export function Dossier({ role, identity, hand = [], partners = [], list = [], c
             <div className="dossier__people">
               <div className="dossier__group">
                 <span className="dossier__label dossier__label--you">
-                  {t('duel.file.identity')}
+                  {identityLabel ?? t('duel.file.identity')}
                 </span>
                 {identity === undefined ? (
                   <span className="dossier__none">{t('duel.file.none')}</span>
@@ -121,7 +136,7 @@ export function Dossier({ role, identity, hand = [], partners = [], list = [], c
               {hand.length > 0 && (
                 <div className="dossier__group">
                   <span className="dossier__label dossier__label--evidence">
-                    {t('duel.file.hand')}
+                    {handLabel ?? t('duel.file.hand')}
                   </span>
                   <span
                     className="dossier__hand"

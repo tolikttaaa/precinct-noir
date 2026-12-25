@@ -12,6 +12,7 @@ import {
   shadowDuel,
   spyView,
   hitView,
+  catView,
   stubFetch,
 } from '../test/fixtures'
 import { TvScreen } from './TvScreen'
@@ -192,6 +193,20 @@ describe('TvScreen', () => {
     expect(screen.getByRole('group', { name: 'The city' })).toBeInTheDocument()
     expect(screen.getByText('The hit list')).toBeInTheDocument()
     expect(document.querySelectorAll('[data-target]')).toHaveLength(1)
+  })
+
+  it('shows a Cat Burglar game on the board, with its treasure and haul', () => {
+    saveCredentials('BKTR', 'host', { token: 'h', clientSeq: 0 })
+    render(<TvScreen code="BKTR" />)
+    const members = [member(1, 'Ann'), member(2, 'Bob')]
+    const ws = serve(host, {
+      t: 'room',
+      room: roomView({ mode: 'master_thief', members, status: 'in_game', round: 1, seats: [1, 2] }),
+    })
+    push(ws, { t: 'game', round: 1, mode: 'master_thief', view: catView(), legal: [] })
+    expect(screen.getByRole('group', { name: 'The city' })).toBeInTheDocument()
+    expect(screen.getByText('Stolen')).toBeInTheDocument()
+    expect(document.querySelectorAll('.board__treasure')).toHaveLength(22)
   })
 
   it('offers a new room when this one closes', () => {
