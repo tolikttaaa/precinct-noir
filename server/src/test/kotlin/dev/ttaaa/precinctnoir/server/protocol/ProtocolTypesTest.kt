@@ -4,6 +4,8 @@ import dev.ttaaa.precinctnoir.engine.modes.hitmansleuth.HitListEvent
 import dev.ttaaa.precinctnoir.engine.modes.hitmansleuth.HitListView
 import dev.ttaaa.precinctnoir.engine.modes.killerinspector.ShadowDuelEvent
 import dev.ttaaa.precinctnoir.engine.modes.killerinspector.ShadowDuelView
+import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarEvent
+import dev.ttaaa.precinctnoir.engine.modes.masterthief.CatBurglarView
 import dev.ttaaa.precinctnoir.engine.modes.spygames.SpyRingEvent
 import dev.ttaaa.precinctnoir.engine.modes.spygames.SpyRingView
 import kotlinx.serialization.SerialName
@@ -105,6 +107,8 @@ class ProtocolTypesTest {
             SpyRingEvent::class,
             HitListView::class,
             HitListEvent::class,
+            CatBurglarView::class,
+            CatBurglarEvent::class,
         )
     }
 }

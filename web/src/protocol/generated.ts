@@ -965,3 +965,176 @@ export interface HitListEventYourIdentity {
   t: 'your_identity'
   card: SuspectId
 }
+
+export interface CatBurglarView {
+  board: BoardView
+  deckCount: number
+  discard: SuspectId[]
+  seats: CatSeatView[]
+  stolen: number
+  treasureTotal: number
+  turn: number
+  lastShift?: ShiftRecord
+  chiefChoosesOfficers: boolean
+  matchPlay: boolean
+  game?: number
+  firstGame?: FirstGame
+  pending?: PendingView
+  outcome?: Outcome
+  me?: CatMeView
+  reveal?: CatReveal
+  xray?: CatXray
+}
+
+export interface CatSeatView {
+  seat: Seat
+  role: CatRole
+  handCount: number
+}
+
+export type CatRole = 'thief' | 'chief'
+
+export interface FirstGame {
+  thief: number
+  stolen: number
+}
+
+export interface CatMeView {
+  seat: Seat
+  role: CatRole
+  identity?: SuspectId
+  hand: SuspectId[]
+}
+
+export interface CatReveal {
+  seats: CatSeatReveal[]
+}
+
+export interface CatSeatReveal {
+  seat: Seat
+  role: CatRole
+  identity?: SuspectId
+  hand: SuspectId[]
+}
+
+export interface CatXray {
+  seats: CatSeatReveal[]
+  deck: SuspectId[]
+  hunches: Hunch[]
+}
+
+export type CatBurglarEvent =
+  | CatBurglarEventAccused
+  | CatBurglarEventCardsDrawn
+  | CatBurglarEventDisguised
+  | CatBurglarEventDismissed
+  | CatBurglarEventGameOver
+  | CatBurglarEventGameStarted
+  | CatBurglarEventGrabbed
+  | CatBurglarEventIdentityChosen
+  | CatBurglarEventNudged
+  | CatBurglarEventOfficersPosted
+  | CatBurglarEventShifted
+  | CatBurglarEventStole
+  | CatBurglarEventSwornIn
+  | CatBurglarEventTurnStarted
+  | CatBurglarEventYouDrew
+  | CatBurglarEventYourIdentity
+
+export interface CatBurglarEventAccused {
+  t: 'accused'
+  seat: Seat
+  target: SuspectId
+  correct: boolean
+}
+
+export interface CatBurglarEventCardsDrawn {
+  t: 'cards_drawn'
+  seat: Seat
+  count: number
+}
+
+export interface CatBurglarEventDisguised {
+  t: 'disguised'
+  seat: Seat
+}
+
+export interface CatBurglarEventDismissed {
+  t: 'dismissed'
+  seat: Seat
+  officer: SuspectId
+}
+
+export interface CatBurglarEventGameOver {
+  t: 'game_over'
+  outcome: Outcome
+  game: Outcome
+  reveal: CatReveal
+  hauls?: number[]
+}
+
+export interface CatBurglarEventGameStarted {
+  t: 'game_started'
+  thief: Seat
+  chief: Seat
+  game?: number
+}
+
+export interface CatBurglarEventGrabbed {
+  t: 'grabbed'
+  seat: Seat
+  from: SuspectId
+  stolen: number
+}
+
+export interface CatBurglarEventIdentityChosen {
+  t: 'identity_chosen'
+  seat: Seat
+}
+
+export interface CatBurglarEventNudged {
+  t: 'nudged'
+  seat: Seat
+}
+
+export interface CatBurglarEventOfficersPosted {
+  t: 'officers_posted'
+  seat: Seat
+  officers: SuspectId[]
+}
+
+export interface CatBurglarEventShifted {
+  t: 'shifted'
+  seat: Seat
+  line: Line
+  by: number
+}
+
+export interface CatBurglarEventStole {
+  t: 'stole'
+  seat: Seat
+  from: SuspectId
+  stolen: number
+}
+
+export interface CatBurglarEventSwornIn {
+  t: 'sworn_in'
+  seat: Seat
+  officer: SuspectId
+}
+
+export interface CatBurglarEventTurnStarted {
+  t: 'turn_started'
+  seat: Seat
+  turn: number
+}
+
+export interface CatBurglarEventYouDrew {
+  t: 'you_drew'
+  cards: SuspectId[]
+}
+
+export interface CatBurglarEventYourIdentity {
+  t: 'your_identity'
+  card: SuspectId
+}
