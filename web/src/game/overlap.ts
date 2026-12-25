@@ -31,18 +31,21 @@ export function coversOf(notes: readonly NoteSize[], gap: number, room: number):
   // How far a mover grows past its top (never the first's) and past its bottom (never the last's).
   const up = (i: number) => (i === count ? notes[i].growth : notes[i].growth / 2)
   const down = (i: number) => (i === 0 ? notes[i].growth : notes[i].growth / 2)
-  // For the note after each one: the least it may slide (a grown mover above pushes it down), the most
-  // that spares the heads, and the most at all.
+  // For the note after each one: the least it may slide (negative: pushed down, so a grown mover clears
+  // its neighbour), the most that spares the heads, and the most at all.
   const lo: number[] = []
   const hi: number[] = []
   const hard: number[] = []
   for (let i = 0; i < count; i++) {
     const note = notes[i]
-    const low = note.mover ? -Math.max(0, down(i) - gap) : 0
-    const most = note.height + gap - MIN_SHOW - up(i + 1)
+    // A mover keeps its grown bottom clear; any other note keeps its head clear of the next note's top,
+    // which reaches higher when that note is a grown mover.
+    const spare = note.mover ? gap - down(i) : note.height + gap - note.head - up(i + 1)
+    const low = Math.min(0, spare)
+    const most = Math.max(low, note.height + gap - MIN_SHOW - up(i + 1))
     lo.push(low)
-    hi.push(note.mover ? low : Math.max(low, note.height + gap - note.head - up(i + 1)))
-    hard.push(Math.max(low, most))
+    hi.push(Math.max(low, Math.min(spare, most)))
+    hard.push(most)
   }
   const total = notes.reduce((sum, n) => sum + n.height, 0) + gap * count
   const covers = [...lo]

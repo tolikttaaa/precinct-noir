@@ -36,14 +36,25 @@ describe('coversOf', () => {
   })
 
   it('never slides a note under the one whose turn it is, until nothing else can give', () => {
-    // 90 must go: the first note gives its 24 of paper, then 66 of its head; the mover none.
-    expect(coversOf([n(100, 86), n(100, 0, true), n(100, 86)], 10, 230)).toEqual([90, 0])
-    // 400 must go: the first gives all it may (290, keeping 20 showing), then the mover the other 110.
+    // 90 must go: the first note gives its 24 of paper and the empty gap under the mover its 10; then
+    // the first note's head the other 56. Nothing goes under the mover itself.
+    expect(coversOf([n(100, 86), n(100, 0, true), n(100, 86)], 10, 230)).toEqual([80, 10])
+    // The gap under a mover goes before any head: every head stays whole here.
+    const agencies = coversOf([n(300, 60), n(300, 60, true), n(300, 60)], 14.4, 664.4)
+    expect(agencies[0]).toBeCloseTo(250)
+    expect(agencies[1]).toBeCloseTo(14.4)
+    // 400 must go: the first gives all it may (290, keeping 20 showing), then the mover the other 100.
     // No note starts above the one before it.
     expect(coversOf([n(300, 60), n(300, 0, true), n(300, 60)], 10, 520)).toEqual([290, 110])
   })
 
+  it('never shows less than a strip of a note, even one without a head', () => {
+    expect(coversOf([n(100, 0), n(100, 0)], 10, 100)).toEqual([90])
+  })
+
   it('keeps a grown mover clear of its neighbours, on the side it grows', () => {
+    // Last and grown 31.2 up, more than the 15.4 below the head before it and the gap: pushed down 15.8.
+    expect(coversOf([n(80, 79), n(260, 40, true, 31.2)], 14.4, 500)[0]).toBeCloseTo(-15.8)
     // First, it grows down 24 into a gap of 10: the next note is pushed down 14.
     expect(coversOf([n(200, 40, true, 24), n(100, 30)], 10, 1000)).toEqual([-14])
     // In the middle it grows 6 each way: 2 more than a gap of 4 below it.
@@ -116,8 +127,9 @@ describe('Stickers', () => {
     const { edge, covers, unmount } = pile('column')
     expect(edge).toHaveClass('case-folder__stickers')
     // 320 in 200. The first note's head reaches 20 + 60 + 6 = 86 down, so the second note may cover only
-    // 100 + 10 - 86 = 24 of it; the third (over a note with no marked head) slides up the other 96.
-    expect(covers()).toEqual(['', '24px', '96px'])
+    // 100 + 10 - 86 = 24 of it; the third (over a note with no marked head) all but 20 of the second,
+    // 90. The 6 still missing comes off the first note's head.
+    expect(covers()).toEqual(['', '30px', '90px'])
     // The edge and every note are watched, and let go of on the way out.
     expect(watched).toHaveLength(4)
     unmount()
@@ -127,10 +139,12 @@ describe('Stickers', () => {
   it('slides nothing under the note whose turn it is, or the agency card holding it', () => {
     vi.stubGlobal('ResizeObserver', undefined)
     measure(300)
-    // 320 in 300: the middle note is moving, so the last note stays clear of it and the second takes all 20.
-    expect(pile('column', '10px', 1).covers()).toEqual(['', '20px', '0px'])
+    // 320 in 300, the middle note moving. Grown 12, 6 each way: the last note may close the gap under it
+    // only to 6 (cover 4), and the first may be covered only 24 - 6 = 18. 16 and 4 make the 20.
+    expect(pile('column', '10px', 1).covers()).toEqual(['', '16px', '4px'])
     cleanup()
-    expect(pile('column', '10px', 1, true).covers()).toEqual(['', '20px', '0px'])
+    // An agency's card holding the mover doesn't grow: the gap under it closes, 10 and 10.
+    expect(pile('column', '10px', 1, true).covers()).toEqual(['', '10px', '10px'])
   })
 
   it('lets every note in the pile be focused, and none in a row', () => {
