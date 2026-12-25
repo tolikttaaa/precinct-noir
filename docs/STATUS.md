@@ -87,7 +87,7 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | O1 | Observers: the VIP's switch, the watch page with every secret (identities, hands, hidden lists, the deck, private lines), the "watching" stamp on every screen (owner's request) | ✅ (live, v0.3.2) | #45 |
 | O2 | Observers: through each player's eyes, and where each player could still be (a switch, as coloured dots) | ✅ | #51 |
 | B1 | Board cards: one size for every card, a slight lean on the TV (`--card-tilt-max`, 3°), straight on players' screens or by a masthead toggle (owner's request, 2026-12-25) | ✅ | #52 |
-| D1 | Case folders on the TV and the players' screens: typed paper, players as coloured sticky notes, names highlighted in the log; on a phone the board comes first | 🟡 (PR open) | — |
+| D1 | Case folders on the TV and the players' screens: typed paper, players as coloured sticky notes, names highlighted in the log; on a phone the board comes first | 🟡 (PR open) | #53 |
 | M8 | Cat Burglar | ⬜ | – |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
@@ -491,6 +491,13 @@ The owner wants to see which version is deployed, and versions tagged on GitHub.
 - ⚠️ **TypeScript 7 and `typescript-eslint`:** Dependabot ignores `typescript` majors (PR #4 was closed). Upgrade both together once `typescript-eslint` supports TS 7.
 - ℹ️ **Turnstile and `style-src`:** the invisible test widget runs without CSP errors locally; confirm with the real widget in production after the M4 merge.
 - ℹ️ **Shift options:** `Shift` lists explicit moves (not `amounts` + `forbidden`); the UI should render from `moves`.
+- ⬜ **Small phones (360×740):** during a turn the action tabs sit partly under the bar at the bottom (390×844
+  fits). Shrinking the board was tried in #53 and turned down by the owner; next idea: move the action
+  switcher into the bottom bar.
+- ⬜ **Phone shift arrows** are under 44px, and the guide (How to play) opens already scrolled down. Both
+  predate #53 (found in its review).
+- ⬜ **A gallery of every screen on every device** for the owner, with each release (screenshots now come from
+  temporary Playwright specs, not committed).
 - ℹ️ **Rendering the rulebook PDFs:** poppler isn't installed. Pages can be rendered with a small Swift/PDFKit script, for mechanics only.
 
 ---
