@@ -14,9 +14,9 @@ const NAME = '.duel-seats__name, .spy-sides__name, .spy-notes__agency'
  * The players' notes stuck down a folder's left edge. They never run off the screen: when the column is
  * taller than the folder, each note slides up over the one before it, like real notes stuck in a pile,
  * and the one under the pointer or keyboard focus (or the one whose turn it is) comes to the front whole.
- * Nothing slides under the note whose turn it is. A note never
- * covers the head of the one before it (the element marked `data-head` and everything above it: the name,
- * and the score where there is one), so every name stays readable on a TV with no pointer.
+ * Nothing slides under the note whose turn it is, and its growth is kept clear. A note never covers the
+ * head of the one before it while the heads fit (the element marked `data-head` and everything above it:
+ * the name, and the score where there is one), so every name stays readable on a TV with no pointer.
  */
 export function Stickers({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -40,28 +40,29 @@ export function Stickers({ children }: { children: ReactNode }) {
       }
       // A note in the pile can be brought to the front from the keyboard too, by focusing it; it is named
       // after the player or agency written on it.
+      // The id follows the note's own key (its seat, or its agency), so it stays right when notes come
+      // and go.
       notes.forEach((note, i) => {
         note.tabIndex = 0
         const name = note.querySelector<HTMLElement>(NAME)
         if (!name) return
-        name.id ||= `${id}-${i}`
+        name.id = `${id}-${note.dataset.note ?? i}`
         note.setAttribute('aria-labelledby', name.id)
       })
       const pad = getComputedStyle(edge)
       const room = edge.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom)
-      const heights = notes.map((note) => note.offsetHeight)
-      const heads = notes.map((note, i) => {
-        // The note whose turn it is (in a team game, its agency's card) lies on top of the pile, whole:
-        // were the next note slid under it, its head would be hidden. So nothing slides under it.
-        if (note.matches('[data-moving]') || note.querySelector('[data-moving]')) return Infinity
+      const sizes = notes.map((note) => {
         const head = note.querySelector<HTMLElement>('[data-head]')
-        const reach = head ? head.offsetTop + head.offsetHeight + HEAD_MARGIN : 0
-        // A grown note whose turn it is reaches up over the note before it: keep that much more showing.
-        const next = notes[i + 1]
-        const grown = next?.matches('[data-moving]') ? next.offsetHeight * MOVER_GROWTH : 0
-        return reach + grown
+        // The note whose turn it is grows; in a team game its agency's card holds it, lying on top unscaled.
+        const grown = note.matches('[data-moving]')
+        return {
+          height: note.offsetHeight,
+          head: head ? head.offsetTop + head.offsetHeight + HEAD_MARGIN : 0,
+          mover: grown || note.querySelector('[data-moving]') !== null,
+          growth: grown ? note.offsetHeight * MOVER_GROWTH : 0,
+        }
       })
-      const covers = coversOf(heights, parseFloat(style.rowGap) || 0, room, heads)
+      const covers = coversOf(sizes, parseFloat(style.rowGap) || 0, room)
       // Each note slides up over the one before it by that one's share.
       covers.forEach((cover, i) => notes[i + 1].style.setProperty('--cover', `${cover}px`))
     }

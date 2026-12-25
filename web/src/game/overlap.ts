@@ -1,45 +1,90 @@
+/** One note in the column, as measured. */
+export interface NoteSize {
+  /** Its height as laid out (transforms aside). */
+  readonly height: number
+  /** How far down it its head reaches (the name, and the score where there is one); 0 if it has none. */
+  readonly head: number
+  /** Whose turn it is (in a team game, the agency's card holding them): it lies on top, whole. */
+  readonly mover: boolean
+  /** How much taller it is drawn than laid out (a mover's scale); 0 for the rest. */
+  readonly growth: number
+}
+
+/** The least of a note left showing above the next when even the heads must give way. */
+export const MIN_SHOW = 20
+
 /**
- * How far each note must slide up over the one before it so a column of notes fits [room] pixels: one
- * number per note after the first, all none while they fit.
+ * How far each note slides up over the one before it so a column of notes fits [room] pixels, one number
+ * per note after the first (negative: pushed down, to clear a grown mover).
  *
- * [heads] are how far down each note its head reaches (the name, and the score where there is one). The
- * shortfall goes first to the notes with the most paper under their head, so no note's head is covered
- * while the heads can all show. When they can't, staying on the screen wins: the heads share what is still
- * missing.
+ * In turn, as evenly as each step allows: the paper below the heads goes; then, if the heads alone overrun,
+ * the heads of all but the mover, down to [MIN_SHOW] of each; then the mover's. Nothing ever slides up past
+ * the top of the note before it, so no note leaves the folder's top; past that the column overruns at the
+ * bottom.
+ *
+ * A mover grows from its top when first, from its bottom when last and from its middle otherwise (as
+ * index.css turns it), and its growth is kept clear of its neighbours.
  */
-export function coversOf(
-  heights: readonly number[],
-  gap: number,
-  room: number,
-  heads: readonly number[],
-): number[] {
-  const gaps = heights.length - 1
-  if (gaps < 1) return []
-  const total = heights.reduce((sum, h) => sum + h, 0) + gap * gaps
-  const short = total - room
-  if (short <= 0) return Array<number>(gaps).fill(0)
-  // A note may be covered down to its head; the last note has nothing sliding over it.
-  const free = heights.slice(0, -1).map((h, i) => Math.max(0, h + gap - (heads[i] ?? 0)))
-  const allFree = free.reduce((sum, f) => sum + f, 0)
-  if (allFree < short) {
-    // Even the heads overrun: all the free paper goes, and the heads share what is still missing. A note
-    // that is all head (the one whose turn it is) never gives way, unless every note is like it.
-    const yielding = heads.slice(0, -1).filter((h) => h !== Infinity).length
-    const more = Math.ceil((short - allFree) / (yielding || gaps))
-    return free.map((f, i) => (heads[i] === Infinity && yielding > 0 ? f : f + more))
+export function coversOf(notes: readonly NoteSize[], gap: number, room: number): number[] {
+  const count = notes.length - 1
+  if (count < 1) return []
+  // How far a mover grows past its top (never the first's) and past its bottom (never the last's).
+  const up = (i: number) => (i === count ? notes[i].growth : notes[i].growth / 2)
+  const down = (i: number) => (i === 0 ? notes[i].growth : notes[i].growth / 2)
+  // For the note after each one: the least it may slide (a grown mover above pushes it down), the most
+  // that spares the heads, and the most at all.
+  const lo: number[] = []
+  const hi: number[] = []
+  const hard: number[] = []
+  for (let i = 0; i < count; i++) {
+    const note = notes[i]
+    const low = note.mover ? -Math.max(0, down(i) - gap) : 0
+    const most = note.height + gap - MIN_SHOW - up(i + 1)
+    lo.push(low)
+    hi.push(note.mover ? low : Math.max(low, note.height + gap - note.head - up(i + 1)))
+    hard.push(Math.max(low, most))
   }
-  // Fill evenly up to a level, each note only as far as its free paper allows.
-  let left = short
-  let open = gaps
-  let level = 0
-  for (const f of [...free].sort((a, b) => a - b)) {
-    // The last note left takes all that is left, whatever the rounding of the sums before.
-    if (f * open >= left || open === 1) {
-      level = Math.ceil(left / open)
+  const total = notes.reduce((sum, n) => sum + n.height, 0) + gap * count
+  const covers = [...lo]
+  let need = total - room - lo.reduce((sum, c) => sum + c, 0)
+  const all = covers.map((_, i) => i)
+  const others = all.filter((i) => !notes[i].mover)
+  const movers = all.filter((i) => notes[i].mover)
+  for (const [which, cap] of [
+    [all, hi],
+    [others, hard],
+    [movers, hard],
+  ] as const) {
+    if (need <= 0) break
+    need -= fill(covers, cap, which, need)
+  }
+  return covers
+}
+
+/** Raises [covers] at [which] toward [cap] by [need] in all, as evenly as the caps allow; returns how much. */
+function fill(
+  covers: number[],
+  cap: readonly number[],
+  which: readonly number[],
+  need: number,
+): number {
+  const room = which.map((i) => Math.max(0, cap[i] - covers[i]))
+  let left = need
+  let open = which.length
+  let level = Infinity
+  for (const r of [...room].sort((a, b) => a - b)) {
+    if (r * open >= left) {
+      level = left / open
       break
     }
-    left -= f
+    left -= r
     open -= 1
   }
-  return free.map((f) => Math.min(f, level))
+  let given = 0
+  which.forEach((i, n) => {
+    const add = Math.min(room[n], level)
+    covers[i] += add
+    given += add
+  })
+  return given
 }

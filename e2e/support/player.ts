@@ -2,6 +2,9 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { allShifts, direction, type Grid, type Place, type Shift } from './grid'
 import { fill, idOf, nameOf, TEXTS, type Language, type Texts } from './texts'
 
+/** Where an element stands on the screen. */
+type Box = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>
+
 export type Role = 'killer' | 'inspector'
 /** A phone (390×844, touch) or a laptop (1440×900, mouse): the game's two player layouts. */
 export type Device = 'phone' | 'laptop'
@@ -142,18 +145,21 @@ export class Player {
     const folder = this.page.locator('.dossier__folder')
     const open = this.page.locator('.dossier__open')
     // The file sits under the turn's actions, so it moves when a turn starts: press only once it stands
-    // still (for a few seconds at most), and press again only if it moved away under the pointer.
+    // still (it must within a few seconds), and press again only if it moved away under the pointer.
+    const same = (a: Box | null, b: Box | null) => JSON.stringify(a) === JSON.stringify(b)
     for (let tries = 0; ; tries++) {
       // To the middle of the screen, clear of the phone's sticky bar at the bottom.
       await folder.evaluate((node) => node.scrollIntoView({ block: 'center' }))
       let box = await folder.boundingBox()
-      for (let wait = 0, still = false; !still && wait < 20; wait++) {
+      let still = false
+      for (let wait = 0; !still && wait < 20; wait++) {
         await this.page.waitForTimeout(150)
         const again = await folder.boundingBox()
-        still = again?.y === box?.y
+        still = same(again, box)
         box = again
       }
       if (!box) throw new Error(`${this.name}'s file isn't on screen`)
+      if (!still) throw new Error(`${this.name}'s file never stood still`)
       await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
       await this.page.mouse.down()
       const opened = await open
@@ -164,7 +170,7 @@ export class Player {
       await this.page.mouse.up()
       // A file that stood still and didn't open is a real bug, not a missed press.
       const after = await folder.boundingBox()
-      if (tries === 2 || after?.y === box.y) throw new Error(`${this.name}'s file didn't open`)
+      if (tries === 2 || same(after, box)) throw new Error(`${this.name}'s file didn't open`)
     }
     expect(await open.boundingBox()).toEqual({ x: 0, y: 0, ...this.page.viewportSize() })
     const label = await open.locator('.dossier__identity .suspect-card').getAttribute('aria-label')

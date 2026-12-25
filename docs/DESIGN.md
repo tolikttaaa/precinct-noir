@@ -391,7 +391,9 @@ file.
   - **Every name and score stays readable without a pointer** (owner's request, 2026-12-25): a TV has
     none. Each note's head (marked `data-head`: the name, and in Spy Ring the score under it) is never
     covered while the heads fit; the paper below the heads goes under the next note, as evenly as it
-    can, and nothing slides under the note whose turn it is (in a team game, its agency's whole card).
+    can, and nothing slides under the note whose turn it is (in a team game, its agency's whole card),
+    whose growth is kept clear on the side it grows. Only if the heads alone overrun do they give way,
+    the mover's last, and never so far that a note starts above the one before it (`game/overlap.ts`).
     In front lies the note under the pointer or keyboard focus, then the note whose turn it is (or its
     agency's card), then the rest in order. On a screen under 800px tall the notes sit tighter.
 - **The case folder's paper** (`.case-folder__sheet`): off-white typed paper with ink. The light

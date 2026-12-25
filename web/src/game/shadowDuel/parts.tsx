@@ -28,6 +28,7 @@ export function DuelSeats({
         <li
           key={s.seat}
           className="duel-seats__seat"
+          data-note={s.seat}
           data-moving={s.seat === moving || undefined}
           style={{ '--note': seatColor(s.seat) } as CSSProperties}
         >

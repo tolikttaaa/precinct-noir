@@ -117,6 +117,7 @@ export function SpyStickers({ room, view, hands, notes }: Omit<SidesProps, 'you'
     <li
       key={seat}
       className="spy-notes__spy"
+      data-note={seat}
       data-moving={seat === moving || undefined}
       data-hand={hands?.has(seat) || undefined}
       style={{ '--note': note } as CSSProperties}
@@ -138,6 +139,7 @@ export function SpyStickers({ room, view, hands, notes }: Omit<SidesProps, 'you'
               <li
                 key={`agency-${i}`}
                 className="spy-notes__file"
+                data-note={`agency-${i}`}
                 style={{ '--agency': agencyColor(view, i) } as CSSProperties}
               >
                 <p className="spy-notes__agency">{agencyName(t, i)}</p>

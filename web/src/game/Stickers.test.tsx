@@ -1,46 +1,63 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { coversOf } from './overlap'
+import { coversOf, type NoteSize } from './overlap'
 import { Stickers } from './Stickers'
+
+/** A note [height] tall with its head [head] down; a mover grown by [growth]. */
+const n = (height: number, head: number, mover = false, growth = 0): NoteSize => ({
+  height,
+  head,
+  mover,
+  growth,
+})
 
 describe('coversOf', () => {
   it('lets notes that fit sit apart', () => {
-    expect(coversOf([], 10, 100, [])).toEqual([])
-    expect(coversOf([500], 10, 100, [50])).toEqual([])
-    expect(coversOf([40, 40], 10, 100, [20, 20])).toEqual([0])
+    expect(coversOf([], 10, 100)).toEqual([])
+    expect(coversOf([n(500, 50)], 10, 100)).toEqual([])
+    expect(coversOf([n(40, 20), n(40, 20)], 10, 100)).toEqual([0])
   })
 
   it('shares the shortfall evenly between notes alike', () => {
     // 3 × 100 + 2 × 10 = 320 in 200: each of the two later notes slides up 60.
-    expect(coversOf([100, 100, 100], 10, 200, [30, 30, 30])).toEqual([60, 60])
+    expect(coversOf([n(100, 30), n(100, 30), n(100, 30)], 10, 200)).toEqual([60, 60])
   })
 
-  it('covers the notes with the most paper under their head first, never a head while the heads fit', () => {
-    // 320 in 220. The first note's head reaches 90 down: only 100 + 10 - 90 = 20 of it may be covered,
-    // so the second note, its head 30 down, takes the other 80, all it has.
-    expect(coversOf([100, 100, 100], 10, 220, [90, 30, 30])).toEqual([20, 80])
-    // A note without a head may be covered whole; the last note's head is never covered anyway.
-    expect(coversOf([100, 100, 100], 10, 200, [90])).toEqual([20, 100])
+  it('covers the paper under the heads first, never a head while the heads fit', () => {
+    // 320 in 220. Only 100 + 10 - 90 = 20 of the first may be covered: the second gives the other 80.
+    expect(coversOf([n(100, 90), n(100, 30), n(100, 30)], 10, 220)).toEqual([20, 80])
   })
 
-  it('keeps the notes on the screen even when the heads alone overrun it', () => {
-    // Only 20 + 20 may be covered, but 120 must be: the heads give way, evenly.
-    expect(coversOf([100, 100, 100], 10, 200, [90, 90, 90])).toEqual([60, 60])
-    // Only 20 + 60 may be covered: all of it goes, and each head gives up 20 of the 40 still missing.
-    expect(coversOf([100, 100, 100], 10, 200, [90, 50, 90])).toEqual([40, 80])
+  it('lets the heads give way evenly when even they overrun, keeping some of each note', () => {
+    // Only 20 + 20 is free paper, but 120 must go: the heads give 40 each, short of 110 - 20 = 90.
+    expect(coversOf([n(100, 90), n(100, 90), n(100, 90)], 10, 200)).toEqual([60, 60])
+    // Never past the top of the note before: 160 can't go, 90 does and the column runs over.
+    expect(coversOf([n(100, 50), n(100, 50)], 10, 50)).toEqual([90])
   })
 
-  it('never slides a note under the one whose turn it is, even when the heads overrun', () => {
-    // Only 24 may be covered of the first and none of the mover, but 90 must be: the first gives it all.
-    expect(coversOf([100, 100, 100], 10, 230, [86, Infinity, 86])).toEqual([90, 0])
-    // Every note is a mover: staying on the screen still wins.
-    expect(coversOf([100, 100], 10, 100, [Infinity, 0])).toEqual([110])
+  it('never slides a note under the one whose turn it is, until nothing else can give', () => {
+    // 90 must go: the first note gives its 24 of paper, then 66 of its head; the mover none.
+    expect(coversOf([n(100, 86), n(100, 0, true), n(100, 86)], 10, 230)).toEqual([90, 0])
+    // 400 must go: the first gives all it may (290, keeping 20 showing), then the mover the other 110.
+    // No note starts above the one before it.
+    expect(coversOf([n(300, 60), n(300, 0, true), n(300, 60)], 10, 520)).toEqual([290, 110])
+  })
+
+  it('keeps a grown mover clear of its neighbours, on the side it grows', () => {
+    // First, it grows down 24 into a gap of 10: the next note is pushed down 14.
+    expect(coversOf([n(200, 40, true, 24), n(100, 30)], 10, 1000)).toEqual([-14])
+    // In the middle it grows 6 each way: 2 more than a gap of 4 below it.
+    expect(coversOf([n(100, 30), n(100, 30, true, 12), n(100, 30)], 4, 1000)).toEqual([0, -2])
+    // Last, it grows up 12 over the note before, which may then be covered only 110 - 30 - 12 = 68.
+    // 140 must go: that note gives 68, the first the other 72.
+    expect(coversOf([n(100, 30), n(100, 30), n(100, 30, true, 12)], 10, 180)).toEqual([72, 68])
   })
 
   it('never loses the shortfall to rounding with a fractional gap', () => {
-    const covers = coversOf([81, 72, 72, 72, 72, 72, 72, 72, 72], 14.4, 480, Array(9).fill(51))
+    const notes = [n(81, 51), ...Array.from({ length: 8 }, () => n(72, 51))]
+    const covers = coversOf(notes, 14.4, 480)
     const total = 81 + 8 * 72 + 8 * 14.4 - covers.reduce((sum, c) => sum + c, 0)
-    expect(total).toBeLessThanOrEqual(480)
+    expect(total).toBeCloseTo(480)
     expect(covers.every((c) => c > 0)).toBe(true)
   })
 })
