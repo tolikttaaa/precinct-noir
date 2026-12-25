@@ -1488,13 +1488,6 @@ button.suspect-card:focus-visible {
   font-size: clamp(0.5rem, 2.4vw, 0.85rem);
 }
 
-/* On a short phone the board gives way, so the turn's actions under it still clear the bar at the foot:
-   about 27rem of the height goes to the masthead, the turn sheet's prompt and tabs, and the bar. It
-   never shrinks past 15rem; below that the page scrolls. */
-.screen--phone .board--phone {
-  width: min(100%, max(15rem, (100dvh - 27rem) * var(--cols) / var(--rows) / var(--cell-ratio)));
-}
-
 .board__label {
   display: grid;
   place-items: center;

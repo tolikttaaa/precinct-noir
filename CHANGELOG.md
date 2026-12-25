@@ -23,8 +23,7 @@ were recorded for: the TV on top, the players' laptops and phones below.
 - **In the case log,** every player's name is marked with a highlighter in their colour.
 - **On a laptop,** the board fills the left and the folder stands on the right with three tabs: Turn,
   The case and More (help and the room buttons). A new turn opens Turn by itself.
-- **On a phone,** the board comes first, so it fits on the first screen; the sheets follow below it. On a
-  small phone the board shrinks a little, so the turn's buttons fit above the bar at the bottom.
+- **On a phone,** the board comes first, so it fits on the first screen; the sheets follow below it.
 
 **Observers, part two:** see the board through each player's eyes, and where everyone could be hiding.
 
