@@ -238,7 +238,8 @@ uniformed officers.
   marked publicly on the board.
   - `MT-1`: the first card drawn is the plainclothes officer.
   - Variant `chiefChoosesOfficers` lets the Chief draw 3 and assign them.
-- The Thief moves first.
+  - The officers are posted before the Thief draws, so the Thief sees the uniforms before picking.
+- The Thief moves first. Roles are random; in a rematch ("Play again") the two players swap roles.
 
 **Thief actions**
 - **Shift.**
@@ -253,13 +254,17 @@ uniformed officers.
   including those officers themselves. The Chief doesn't reveal which officer made the arrest.
   - If it is the Thief's **active** identity, the Chief wins.
   - `MT-2`: cards in the Thief's hand are safe.
+  - `MT-4`: a wrong accusation is just a miss. It is announced and the turn passes; there is no other penalty.
 - **Swear in** (deck not empty):
   1. Draw a card; it becomes a new uniformed officer.
   2. Dismiss one uniformed officer to the discard pile; it may be the new one.
   3. Then the Thief immediately takes **any one** treasure from anywhere.
      `MT-3`: this free grab is not a turn and doesn't reset the shift-undo rule.
 
-**Match play:** optionally play two games with swapped roles; whoever stole more treasure wins.
+**Match play** (lobby switch `matchPlay`, off by default): two games with swapped roles; whoever stole more
+treasure over the two games wins the match. "Play again" after the first game starts the second, and the treasure
+counts for both games stay on the screen. `MT-5`: equal hauls are a draw. Play again after the second game starts a
+new match.
 
 ---
 
@@ -445,6 +450,7 @@ A crew of specialist **thieves** must crack four vaults. One player is the **Sec
 | `forceFreeForAll` | Spy Ring | off |
 | `hitListVisibleToHitman` | The Hit List | off |
 | `chiefChoosesOfficers` | Cat Burglar | off |
+| `matchPlay` | Cat Burglar | off |
 | `fedsNeedOneMore` | Feds vs. Mob | off |
 | `protectionConsumedOnUse` | Feds vs. Mob | off |
 | `officerCount` (3–5) | Casino Heist | 4 |

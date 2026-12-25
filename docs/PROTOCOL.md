@@ -20,7 +20,7 @@ How browsers talk to the server. The Kotlin `@Serializable` types in
 | `POST /api/rooms/{code}/players` `{name}` | `201 {playerId, playerToken}` | `404 room_not_found`, `409 room_locked` (game running), `409 room_full` (9 players), `409 name_taken`, `422 invalid_name`, `400 malformed`, `503 unavailable` |
 | `POST /api/rooms/{code}/observers` (no body) | `201 {observerToken}`: an observer, who sees every secret (§3) | `403 observers_off` (the VIP hasn't allowed observers), `409 observers_full` (8 per room), `404 room_not_found`, `503 unavailable` |
 | `GET /api/rooms/{code}` | `200 {code, status, players, maxPlayers, mode}` | `404 room_not_found` |
-| `GET /api/modes` | `200 [{id, minPlayers, maxPlayers, config}]`: the modes this server offers. A mode whose screens aren't built yet can be held back with `app.hidden-modes` (empty by default) | |
+| `GET /api/modes` | `200 [{id, minPlayers, maxPlayers, config}]`: the modes this server offers. A mode whose screens aren't built yet can be held back with `app.hidden-modes` (`master_thief` by default, until Cat Burglar's screens ship) | |
 | `GET /api/config` | `200 {turnstileSiteKey?, version?, commit?}` (public settings for the web client; `version` is the running release, like `0.1.0`, absent in builds between releases; `commit` is the full commit hash) | |
 
 Any API request can also be refused with `429 rate_limited` (with `Retry-After` in seconds), and a

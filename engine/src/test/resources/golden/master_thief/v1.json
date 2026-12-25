@@ -1,0 +1,312 @@
+{
+    "actionSeq": 16,
+    "rng": {
+        "s": 5475382244658603064
+    },
+    "agenda": {
+        "stack": [],
+        "pending": {
+            "id": 17,
+            "actor": 1,
+            "kind": "turn",
+            "prompt": "turn"
+        },
+        "nextDecisionId": 18
+    },
+    "model": {
+        "config": {
+            "chiefChoosesOfficers": true,
+            "matchPlay": true,
+            "thiefSeat": 1
+        },
+        "thief": 1,
+        "board": {
+            "rows": 5,
+            "cols": 5,
+            "cells": [
+                {
+                    "id": 13,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 11,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 54,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 51,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 44,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 53,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 1,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 24,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "officer": {
+                        "stunned": false
+                    },
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 56,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 7,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 45,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 47,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "officer": {
+                        "stunned": false
+                    },
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 48,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 18,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 8,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 36,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 55,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 33,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 30,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 59,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 32,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 39,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": []
+                },
+                {
+                    "id": 12,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 21,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                },
+                {
+                    "id": 9,
+                    "alive": true,
+                    "exonerated": false,
+                    "arrested": false,
+                    "tokens": [
+                        "treasure"
+                    ]
+                }
+            ],
+            "removed": []
+        },
+        "deck": {
+            "cards": [
+                44,
+                8,
+                33,
+                9,
+                21,
+                39,
+                48,
+                56,
+                18,
+                36,
+                55,
+                12,
+                51,
+                59,
+                32,
+                45
+            ]
+        },
+        "discard": [
+            53,
+            1,
+            30
+        ],
+        "secrets": [
+            {
+                "identity": 13,
+                "hand": []
+            },
+            {
+                "identity": 11,
+                "hand": [
+                    54,
+                    7
+                ]
+            }
+        ],
+        "turn": 9,
+        "leads": {
+            "hunches": [
+                {
+                    "knower": 0,
+                    "target": 1,
+                    "suspects": [
+                        45,
+                        55,
+                        24,
+                        36,
+                        39,
+                        48,
+                        32,
+                        11,
+                        33
+                    ]
+                }
+            ]
+        }
+    }
+}
