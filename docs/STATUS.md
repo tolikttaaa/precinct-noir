@@ -94,7 +94,7 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** M8b, Cat Burglar's screens: show the owner 2–3 mockups of the treasure and officer marks first.
+**Next action:** M8b, Cat Burglar's screens, with the look the owner picked from the mockups.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
 
@@ -436,7 +436,10 @@ two PRs like M6; the board's look gets 2–3 mockups before the screens are buil
 - [x] Server: `app.hidden-modes` defaults to `master_thief` until M8b; the protocol types are generated.
 
 **M8b: screens ⬜**
-- [ ] Mockups of the board marks (treasure, uniformed officers, the haul counter) for the owner to pick from.
+- [x] Mockups of the board marks; the owner's pick (2026-12-25): a small gold money bag with `$` in each card's
+  top-right corner while its treasure is there (not round, so it never looks like an observer's dot, bottom right);
+  a uniformed officer wears a dark-navy frame with brass piping (unlike the light-blue "this is you" frame) and a
+  blue shield badge low on the left; the haul counter is a row of bags.
 - [ ] TV, phones, lobby switches, guide EN/RU, sounds, browser game; `app.hidden-modes` empty again; changelog.
 
 ### M9–M10: remaining modes ⬜
