@@ -2524,7 +2524,7 @@ button.suspect-card:focus-visible {
 
 /* A uniformed officer: a navy "Police" ribbon piped in brass across the card's top-left corner (owner's pick
    after trying a frame: the card keeps its size, nothing reaches the neighbours, and it can't pass for the
-   light-blue "this is you" glow), and a blue shield badge low on the left. Sized by the card's width. */
+   light-blue "this is you" glow). No badge besides: the ribbon says it (owner's call). Sized by the card's width. */
 .board__card {
   container-type: inline-size;
 }
@@ -2556,20 +2556,6 @@ button.suspect-card:focus-visible {
   text-align: center;
   text-transform: uppercase;
   transform: rotate(-45deg);
-}
-
-.board__badge {
-  position: absolute;
-  left: 4%;
-  bottom: 22%;
-  width: 22%;
-  aspect-ratio: 0.86;
-  background:
-    radial-gradient(circle at 50% 45%, var(--brass-light) 0 18%, transparent 19%),
-    linear-gradient(160deg, #3f78b0, var(--evidence-blue) 55%, #1c3c5e);
-  clip-path: polygon(50% 0, 100% 14%, 92% 62%, 50% 100%, 8% 62%, 0 14%);
-  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.7));
-  pointer-events: none;
 }
 
 /* The haul beside the board: one bag per treasure, an empty dashed outline for each one stolen. */

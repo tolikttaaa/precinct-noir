@@ -261,7 +261,7 @@ file.
   top-right corner (`.board__treasure`); it is not round, so it never looks like an observer's dot (bottom right),
   and it moves down when an observer's name tag takes the corner.
 - **A uniformed officer** wears a navy "Police" ribbon piped in brass across the card's top-left corner
-  (`.board__ribbon`, sized by the card's width) and a blue shield badge low on the left (`.board__badge`). The
+  (`.board__ribbon`, sized by the card's width), and nothing else: a shield badge went with it at first and was dropped. The
   owner tried a navy frame first and chose the ribbon (2026-12-25): the card keeps its size, nothing reaches the
   neighbours, and it can't be mistaken for the light-blue "this is you" frame. The plainclothes officer is never marked on the board; only the Chief's file and the observers' File tab name them.
 - **The haul** in the folder: "3 of 25" and a row of 25 bags, the stolen ones as empty outlines; with match play,

@@ -439,7 +439,7 @@ two PRs like M6; the board's look gets 2–3 mockups before the screens are buil
 - [x] Mockups of the board marks; the owner's pick (2026-12-25): a small gold money bag with `$` in each card's
   top-right corner while its treasure is there (not round, so it never looks like an observer's dot, bottom right);
   a uniformed officer wears a navy "Police" ribbon across the card's top-left corner (a frame was tried first and
-  dropped: it grew the card and clashed with the "this is you" frame) and a blue shield badge low on the left;
+  dropped: it grew the card and clashed with the "this is you" frame), with no badge besides;
   the haul counter is a row of bags.
 - [x] TV (`game/catBurglar/CatTv.tsx`) and phones (`CatPhone.tsx`): seats, the haul, the case log, the outcome
   with the reveal and both hauls in match play; tabs Steal, Disguise, Shift and Accuse, Swear in, Shift; the
@@ -502,6 +502,14 @@ The owner wants to see which version is deployed, and versions tagged on GitHub.
   - The browser games pick Shadow Duel this way and check that Spy Ring can't be picked.
 - [x] Fixed on the way: the home page scrolled sideways by a few dozen pixels (the title's shadow pool), in production too.
 - [x] **Settled 2026-11-09:** keep both. The host picks the game on the home screen, and the VIP can still change it in the lobby (`set_mode`).
+
+#### L: case log names point at the board ⬜ (owner's idea, 2026-12-25; after M8)
+- [ ] Every suspect's name in the case log can be clicked or tapped (and reached by keyboard), in every mode and on
+  every screen that shows the log: TV, phones and laptops, the watch page.
+- [ ] Choosing a name brings that suspect's card on the board into view and highlights it (for example a pulsing
+  outline for a few seconds, the same on every screen), so you can see where they are now, even after shifts.
+- [ ] To settle before building: the look of the highlight (mockups first), what happens to a suspect no longer on the
+  board (a body or an arrest), and whether the TV does it on its own (it has no pointer) or only the screens in hand.
 
 ---
 
