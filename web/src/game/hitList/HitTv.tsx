@@ -39,10 +39,14 @@ export function HitTv({
           labels
         />
       </section>
-      <TvSide slot={side}>
-        <HitSeats room={room} view={view} />
+      <TvSide
+        code={room.code}
+        slot={side}
+        stickers={<HitSeats room={room} view={view} notes={marks?.notes} />}
+      >
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
-        <HitListStrip view={view} />
+        {/* Once the round is over the verdict needs the room: the target is named, not shown. */}
+        <HitListStrip view={view} compact={view.outcome !== undefined} />
         {view.outcome ? (
           <HitOutcome room={room} view={view} outcome={view.outcome} />
         ) : (
@@ -52,8 +56,9 @@ export function HitTv({
         )}
         {status && <p className="tv__status">{status}</p>}
         {!view.outcome && <HitCaseLog room={room} events={events} limit={6} publicOnly />}
-        <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>
-        {view.discard.length > 0 && (
+        {/* Once the round is over the verdict needs the room: the deck and face-up cards make way. */}
+        {!view.outcome && <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>}
+        {!view.outcome && view.discard.length > 0 && (
           <p className="hint">
             {t('duel.faceUp')}:{' '}
             {view.discard.map((id) => suspectName(id, i18n.language)).join(', ')}

@@ -1,22 +1,42 @@
-import { useId } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Stamp } from '../../components/Stamp'
 import type { RoomView, ShadowDuelEvent, ShadowDuelView } from '../../protocol/generated'
+import { seatColor } from '../seatColors'
+import { Marked } from '../Marked'
 import { SuspectCard } from '../SuspectCard'
 import { suspectName } from '../suspects'
 import { seatName } from './moves'
 import { caseLog } from './text'
 
 /** Who plays which side, and whose move it is. Roles are public in Shadow Duel. */
-export function DuelSeats({ room, view }: { room: RoomView; view: ShadowDuelView }) {
+export function DuelSeats({
+  room,
+  view,
+  notes,
+}: {
+  room: RoomView
+  view: ShadowDuelView
+  /** An observer's extra lines on each note (see ObserverMarks). */
+  notes?: (seat: number) => ReactNode
+}) {
   const { t } = useTranslation()
   const moving = view.outcome === undefined ? view.pending?.actor : undefined
   return (
     <ul className="duel-seats">
       {view.seats.map((s) => (
-        <li key={s.seat} className="duel-seats__seat" data-moving={s.seat === moving || undefined}>
+        <li
+          key={s.seat}
+          className="duel-seats__seat"
+          data-note={s.seat}
+          data-moving={s.seat === moving || undefined}
+          style={{ '--note': seatColor(s.seat) } as CSSProperties}
+        >
           <Stamp tone={s.role === 'killer' ? 'red' : 'blue'}>{t(`duel.role.${s.role}`)}</Stamp>
-          <span className="duel-seats__name">{seatName(room, s.seat)}</span>
+          <span className="duel-seats__name" data-head="">
+            {seatName(room, s.seat)}
+          </span>
+          {notes?.(s.seat)}
         </li>
       ))}
     </ul>
@@ -55,7 +75,7 @@ interface LogProps {
 export function CaseLog({ room, events, limit, publicOnly = false }: LogProps) {
   const { t, i18n } = useTranslation()
   const titleId = useId()
-  const lines = caseLog(t, i18n.language, room, events, limit, publicOnly)
+  const lines = caseLog(t, i18n.language, room, events, limit, publicOnly, true)
   return (
     <section className="case-log" aria-labelledby={titleId}>
       <h2 id={titleId} className="section-title section-title--minor">
@@ -66,7 +86,9 @@ export function CaseLog({ room, events, limit, publicOnly = false }: LogProps) {
       ) : (
         <ol className="case-log__lines">
           {lines.map((line, i) => (
-            <li key={`${events.length}-${i}`}>{line}</li>
+            <li key={`${events.length}-${i}`}>
+              <Marked text={line} />
+            </li>
           ))}
         </ol>
       )}
@@ -100,7 +122,12 @@ export function Outcome({ room, view, outcome }: OutcomeProps) {
                 <Stamp tone={s.role === 'killer' ? 'red' : 'blue'}>
                   {t(`duel.role.${s.role}`)}
                 </Stamp>
-                <span>{seatName(room, s.seat)}</span>
+                <span
+                  className="reveal__name log-mark"
+                  style={{ '--seat': seatColor(s.seat) } as CSSProperties}
+                >
+                  {seatName(room, s.seat)}
+                </span>
               </p>
               {s.identity === undefined ? (
                 <p className="hint">{t('duel.over.noIdentity')}</p>

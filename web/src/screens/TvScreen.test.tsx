@@ -15,6 +15,7 @@ import {
   stubFetch,
 } from '../test/fixtures'
 import { TvScreen } from './TvScreen'
+import { logLine } from '../test/queries'
 
 const host = { role: 'host' } as const
 
@@ -35,25 +36,49 @@ describe('TvScreen', () => {
     expect(screen.getByRole('link', { name: 'Join as a player' })).toHaveAttribute('href', '/BKTR')
   })
 
+  it('claims no free or full seats while it doesn’t know the game’s size', async () => {
+    stubFetch({
+      'GET /api/modes': () => json(500, {}),
+      'GET /api/config': () => json(200, { version: '0.1.0', commit: '1e96502aaaa' }),
+    })
+    saveCredentials('BKTR', 'host', { token: 'h', clientSeq: 0 })
+    render(<TvScreen code="BKTR" />)
+    serve(host, { t: 'room', room: roomView({ members: [member(1, 'Ann')] }) })
+    expect(await screen.findByText('Waiting for Ann to start the game')).toBeInTheDocument()
+    expect(screen.queryByText(/Every seat is taken/)).toBeNull()
+    expect(screen.queryByText(/more seat/)).toBeNull()
+  })
+
   it('shows the code, how to join and the line-up while people arrive', async () => {
     saveCredentials('BKTR', 'host', { token: 'h', clientSeq: 0 })
     render(<TvScreen code="BKTR" />)
     expect(screen.getByRole('status')).toHaveTextContent('Connecting…')
     const ws = serve(host, { t: 'room', room: roomView({ vip: undefined, members: [] }) })
     expect(ws.sent[0]).toEqual({ t: 'hello', room: 'BKTR', token: 'h' })
-    expect(screen.getByText('BKTR', { selector: '.case-number' })).toBeInTheDocument()
+    expect(screen.getByText('BKTR', { selector: '.code-stamp__code' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Or point a phone camera here' })).toBeInTheDocument()
-    expect(screen.getByText(`Join at ${window.location.host}/BKTR`)).toBeInTheDocument()
+    expect(document.querySelector('.room-spread__address')).toHaveTextContent(
+      `Join at ${window.location.host}/BKTR`,
+    )
+    expect(screen.getByRole('img', { name: 'Room code: B K T R' })).toBeInTheDocument()
     expect(screen.getByText('Waiting for players to join')).toBeInTheDocument()
 
+    // One seat still free: a dashed empty note says so.
+    push(ws, { t: 'room', room: roomView({ members: [member(1, 'Ann')] }) })
+    expect(await screen.findByText('+ 1 more seat')).toBeInTheDocument()
+    expect(screen.getByText('Waiting for Ann to start the game')).toBeInTheDocument()
+
     push(ws, { t: 'room', room: roomView() })
-    expect(await screen.findByText('Waiting for Ann to start the game')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Every seat is taken. Waiting for Ann to start the game'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('+ 1 more seat')).toBeNull()
     expect(screen.getByRole('heading', { name: 'Shadow Duel' })).toBeInTheDocument()
     expect(screen.getByText('Version 0.1.0 · 1e96502')).toBeInTheDocument()
 
     push(ws, { t: 'room', room: roomView({ status: 'in_game', round: 1, seats: [2, 1] }) })
     expect(screen.getByRole('heading', { name: 'Shadow Duel is on' })).toBeInTheDocument()
-    expect(screen.queryByText('BKTR', { selector: '.case-number' })).toBeNull()
+    expect(screen.queryByText('BKTR', { selector: '.code-stamp__code' })).toBeNull()
 
     push(ws, {
       t: 'room',
@@ -75,7 +100,7 @@ describe('TvScreen', () => {
     const ws = serve(host, { t: 'room', room: roomView({ guide: 3 }) })
     expect(screen.getByRole('heading', { name: 'Next to you' })).toBeInTheDocument()
     expect(screen.getByText('Room BKTR')).toBeInTheDocument()
-    expect(screen.queryByText('BKTR', { selector: '.case-number' })).toBeNull()
+    expect(screen.queryByText('BKTR', { selector: '.code-stamp__code' })).toBeNull()
 
     push(
       ws,
@@ -89,7 +114,9 @@ describe('TvScreen', () => {
       },
     )
     expect(screen.getByRole('group', { name: 'The city' })).toBeInTheDocument()
-    expect(screen.getByText('Ann is the killer. Bob is the inspector.')).toBeInTheDocument()
+    expect(
+      screen.getByText(logLine('Ann is the killer. Bob is the inspector.')),
+    ).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Ann to move.')
 
     push(

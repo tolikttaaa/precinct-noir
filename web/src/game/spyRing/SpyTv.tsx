@@ -4,7 +4,7 @@ import type { RoomView } from '../../protocol/generated'
 import { Board, type ObserverMarks } from '../Board'
 import { TvSide, type SideSlot } from '../TvSide'
 import { suspectName } from '../suspects'
-import { SpyCaseLog, SpyOutcome, SpySides } from './parts'
+import { SpyCaseLog, SpyOutcome, SpyStickers } from './parts'
 import { around, lastInterrogation, type SpyGame } from './spy'
 import { spyPromptText } from './text'
 
@@ -58,8 +58,18 @@ export function SpyTv({
           labels
         />
       </section>
-      <TvSide slot={side}>
-        <SpySides room={room} view={view} hands={showing ? new Set(asked.hands) : undefined} />
+      <TvSide
+        code={room.code}
+        slot={side}
+        stickers={
+          <SpyStickers
+            room={room}
+            view={view}
+            hands={showing ? new Set(asked.hands) : undefined}
+            notes={marks?.notes}
+          />
+        }
+      >
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
         {view.outcome ? (
           <SpyOutcome room={room} view={view} />
@@ -69,9 +79,12 @@ export function SpyTv({
           </p>
         )}
         {status && <p className="tv__status">{status}</p>}
-        {!view.outcome && <SpyCaseLog room={room} events={events} limit={6} publicOnly />}
-        <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>
-        {view.discard.length > 0 && (
+        {!view.outcome && (
+          <SpyCaseLog room={room} view={view} events={events} limit={6} publicOnly />
+        )}
+        {/* Once the round is over the verdict needs the room: the deck and face-up cards make way. */}
+        {!view.outcome && <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>}
+        {!view.outcome && view.discard.length > 0 && (
           <p className="hint">
             {t('duel.faceUp')}:{' '}
             {view.discard.map((id) => suspectName(id, i18n.language)).join(', ')}

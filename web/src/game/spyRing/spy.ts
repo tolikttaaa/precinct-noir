@@ -63,8 +63,8 @@ export const spyChoice = {
 }
 
 /**
- * Agencies, in the order the server lists them: each has a ribbon colour (`--agency-N` in the stylesheet)
- * and a code name (`spy.agency.N`). There are at most four (8 spies in pairs).
+ * Agencies, in the order the server lists them: each has a colour (its family of seat colours, see
+ * `colors.ts`) and a code name (`spy.agency.N`). There are at most four (8 spies in pairs).
  */
 export const AGENCIES = 4
 

@@ -1,8 +1,9 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SpyRingEvent, SpyRingView } from '../../protocol/generated'
 import { member, roomView, spyView } from '../../test/fixtures'
 import { HANDS_MS, SpyTv } from './SpyTv'
+import { logLine } from '../../test/queries'
 
 const room = roomView({
   status: 'in_game',
@@ -48,26 +49,51 @@ describe('SpyTv', () => {
       'Waiting',
     )
     expect(screen.getByRole('group', { name: 'The city' })).toBeInTheDocument()
-    expect(screen.getByText('Black Orchid').closest('li')).toHaveTextContent('AnnCy')
-    expect(screen.getByText('Grey Fedora').closest('li')).toHaveTextContent('BobDi')
+    // Each agency is a card with its spies' notes on it, in shades of its colour. Its score sits in its
+    // head, under the code name, so it shows even when the cards pile up.
+    const cards = [...document.querySelectorAll('.spy-notes > li')]
+    expect(cards.map((li) => li.textContent)).toEqual([
+      'Black OrchidTrophies: 1 of 3AnnCyGus',
+      'Grey FedoraTrophies: 0 of 3BobDi',
+    ])
+    expect(cards.every((li) => li.classList.contains('spy-notes__file'))).toBe(true)
+    expect(cards.map((li) => li.querySelector('[data-head]')!.className)).toEqual([
+      'spy-sides__trophies',
+      'spy-sides__trophies',
+    ])
+    const spies = [...document.querySelectorAll<HTMLElement>('.spy-notes__spy')]
+    expect(spies.map((li) => li.textContent)).toEqual(['Ann', 'Cy', 'Bob', 'Di'])
+    expect(spies[1].style.getPropertyValue('--note')).toBe('#ff8a3d')
     expect(screen.getByText('1 of 3')).toBeInTheDocument()
     expect(document.querySelector('.spy-sides__caught')).toHaveTextContent('Gus')
     expect(document.querySelectorAll('.spy-sides__stroke[data-done]')).toHaveLength(1)
     expect(screen.getByText('Ann').closest('li')).toHaveAttribute('data-moving')
     expect(screen.getByRole('status')).toHaveTextContent('Ann to move.')
-    expect(screen.getByText('Bob tried to catch Duke. Nobody answered.')).toBeInTheDocument()
+    expect(
+      screen.getByText(logLine('Bob tried to catch Duke. Nobody answered.')),
+    ).toBeInTheDocument()
+    // In the log Bob's name is highlighted in his note's colour: first of the cool agency, blue.
+    expect(document.querySelector<HTMLElement>('.log-mark')!.style.getPropertyValue('--seat')).toBe(
+      '#3e9bff',
+    )
     expect(screen.queryByText('You are Gloria.')).toBeNull()
     expect(screen.getByText('22 cards left in the deck')).toBeInTheDocument()
     expect(screen.getByText('Face up: Bruno')).toBeInTheDocument()
     expect(screen.getByText('Waiting')).toBeInTheDocument()
-    expect(document.querySelector('.spy-sides')).toHaveAttribute('data-teams')
+    expect(document.querySelector('.spy-notes')).toHaveAttribute('data-teams')
   })
 
   it('lists lone spies without agency names', () => {
     tv(spyView())
     expect(screen.queryByText('Black Orchid')).toBeNull()
     expect(screen.getAllByText('0 of 4')).toHaveLength(3)
-    expect(document.querySelector('.spy-sides')).not.toHaveAttribute('data-teams')
+    expect(document.querySelector('.spy-notes')).not.toHaveAttribute('data-teams')
+    // Alone, each spy's note carries their own trophies, in its head under the name.
+    expect(document.querySelectorAll('.spy-notes__file')).toHaveLength(0)
+    const first = document.querySelector('.spy-notes > li')!
+    expect(first.textContent).toBe('AnnTrophies: 0 of 4')
+    expect(first.querySelectorAll('[data-head]')).toHaveLength(1)
+    expect(first.querySelector('[data-head]')).toHaveClass('spy-sides__trophies')
   })
 
   it('outlines the interrogated square and marks raised hands, for a few seconds', () => {
@@ -81,8 +107,16 @@ describe('SpyTv', () => {
     expect(area.style.gridRow).toBe('3 / 6')
     expect(area.style.gridColumn).toBe('3 / 6')
     expect(document.querySelectorAll('.board__cell[data-focus]')).toHaveLength(1)
-    expect(screen.getByText('Ann').closest('li')).toHaveAttribute('data-hand')
-    expect(screen.getByText('Di').closest('li')).toHaveTextContent('Hand up')
+    expect(
+      within(document.querySelector('.spy-notes') as HTMLElement)
+        .getByText('Ann')
+        .closest('li'),
+    ).toHaveAttribute('data-hand')
+    expect(
+      within(document.querySelector('.spy-notes') as HTMLElement)
+        .getByText('Di')
+        .closest('li'),
+    ).toHaveTextContent('Hand up')
     expect(screen.getByText('Bob').closest('li')).not.toHaveAttribute('data-hand')
     act(() => vi.advanceTimersByTime(HANDS_MS))
     expect(marked()).toHaveLength(0)

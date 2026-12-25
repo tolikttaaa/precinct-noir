@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Opt, SpyMeView, SpyRingEvent, SpyRingView } from '../../protocol/generated'
 import { member, roomView, spyView } from '../../test/fixtures'
 import { SpyPhone } from './SpyPhone'
+import { logLine } from '../../test/queries'
 
 // Ann (seat 0) hides as Gloria (12, the middle of the board); Bob is seat 1, Cy seat 2, Di seat 3.
 const ann: SpyMeView = { seat: 0, side: 0, identity: 12, partners: [] }
@@ -43,7 +44,7 @@ function phone(view: SpyRingView, legal: Opt[] = [], events: SpyRingEvent[] = []
 const bar = () => within(screen.getByRole('contentinfo'))
 const sent = (choice: object, decisionId = 7) => ({ t: 'act', decisionId, choice })
 const tab = (name: string) => screen.getByRole('tab', { name })
-const panel = () => within(screen.getByRole('tabpanel'))
+const panel = () => within(document.getElementById('action-panel') as HTMLElement)
 const lit = () => document.querySelectorAll('.duel-phone__field [data-lit]')
 
 describe('a spy’s phone on their turn', () => {
@@ -138,7 +139,7 @@ describe('a spy’s phone on their turn', () => {
       pending: { id: 7, actor: 0, kind: 'substep', prompt: 'collapse_more' },
     })
     const { send } = phone(view, again)
-    expect(screen.queryByRole('tab')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: 'Actions' })).toBeNull()
     expect(bar().getByRole('button', { name: 'Collapse again' })).toBeEnabled()
     fireEvent.click(bar().getByRole('button', { name: 'Stop' }))
     expect(send).toHaveBeenCalledWith(sent({ t: 'simple', action: 'stop_collapsing' }))
@@ -216,7 +217,9 @@ describe('a spy’s phone the rest of the time', () => {
     expect(screen.getByText('You’re watching this round.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Your file: Hold to look' })).toBeNull()
     expect(screen.queryByText('What can I do now?')).toBeNull()
-    expect(screen.getByText('Bob tried to catch Duke. Nobody answered.')).toBeInTheDocument()
+    expect(
+      screen.getByText(logLine('Bob tried to catch Duke. Nobody answered.')),
+    ).toBeInTheDocument()
   })
 
   it('ends with the verdict at the top and the room’s buttons in the bar', () => {
@@ -230,7 +233,7 @@ describe('a spy’s phone the rest of the time', () => {
     )
     expect(screen.getByText('Ann wins')).toBeInTheDocument()
     expect(bar().getByRole('button', { name: 'End game' })).toBeInTheDocument()
-    expect(window.scrollTo).toHaveBeenCalled()
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
   })
 
   it('explains every action, and opens the rules and comes back', () => {

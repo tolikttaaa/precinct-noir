@@ -35,7 +35,7 @@ screens must read from across a room in English and Russian.
 | `--brass` | `#b8945a` (`#dcbb80` light) | primary buttons, focus ring, VIP |
 | `--card-aspect` | `1.28` | every suspect card's height over its width: one shape for all cards, whatever the name |
 | `--card-tilt-max` | `3deg` | the most a card on the board leans either way (owner's request, 2026-12-25). Change it here; `0deg` lays every card straight |
-| `--agency-0`…`--agency-3` | `#a98bd1` `#b7bec8` `#6fc2b4` `#e08a6a` | Spy Ring agencies (Black Orchid, Grey Fedora, Silver Key, Red Ledger); always with the code name, never colour alone |
+| `--agency-0`…`--agency-3` | `#a98bd1` `#b7bec8` `#6fc2b4` `#e08a6a` | The rules pages' pictures of Spy Ring. In a game an agency's colour is its family of seat colours (`game/spyRing/colors.ts`, below); always with the code name, never colour alone |
 
 The game is dark-only on purpose: it is played in living rooms and on TVs.
 
@@ -218,7 +218,7 @@ file.
   - **Drawn cards** (the inspector's identity, the card to clear) show as a 2×2 pick, with a switch
     to "In the city", where the same cards are lit. A choice made on either shows on both. A card whose
     suspect is dead keeps its X; one who has left the city shows among the cards only.
-- **The player's file** is a slim strip above the board (your side, and "Hold to look"). It holds
+- **The player's file** is a slim strip below the board and the turn's actions (your side, and "Hold to look"). It holds
   the secrets: identity and evidence in hand.
   - Pressed and held (or Space/Enter held), it opens over the whole screen: the identity card, the
     evidence cards, and the city. It closes on release.
@@ -257,31 +257,36 @@ file.
 
 ### 7c. Observers
 - **The watch page** (`/watch/CODE`, `screens/ObserverScreen.tsx`) is watched from a PC or a TV, so it is one
-  screen that doesn't scroll (owner's request, 2026-12-25): the mode's own TV board on the left, with a red name
-  tag on the card each player is hiding as, and a case folder on the right (`game/observer/ObserverFolder.tsx`).
+  screen that doesn't scroll (owner's request, 2026-12-25): the mode's own TV board on the left, with a name
+  tag in the player's colour on the card each player is hiding as, and a case folder on the right
+  (`game/observer/ObserverFolder.tsx`).
   The folder has three manila tabs: **Game** (the TV's own side: turn, case log, teams), **View** (the "Where
   could they be" switch and whose eyes to look through; the tab reads "View: Ann" while a lens is on) and
-  **File** ("The whole truth", `game/observer/XrayFile.tsx`: every player with their side, the suspect they
-  hide as and their hand, then the hit list face down, the first eight deck cards, and every line told in
-  private, each labelled "To Ann"). The sheet is a typed document clipped in the folder: off-white paper with ink on it (the TV's light colours
-  are re-inked by swapping the light tokens inside `.observer-folder__sheet`), and it scrolls inside the
-  folder. Below
-  900 px the board and the folder stack and the page scrolls.
+  **File** ("The whole truth", `game/observer/XrayFile.tsx`: the hit list face down, the next three deck cards,
+  and every line told in private, each labelled "To Ann"; who each player hides as and their hand are on
+  their notes, below). The sheet is a typed document clipped in the folder: off-white paper with ink on it
+  (the TV's light colours are re-inked by swapping the light tokens inside `.case-folder__sheet`), and it
+  scrolls inside the folder. Below 900 px the board and the folder stack and the page scrolls.
 - **Nobody is watched in secret:** while an observer is connected, every room screen (TV, phones, the watch
   page itself) shows a red "👁 1 observer watching" stamp in the masthead.
 - **The VIP's switch** is in the house rules, with the watch address once it's on. During a game the VIP gets
   a "Send observers away" button (tap twice) in the bar.
 - **Through each player's eyes** (owner's request, `game/observer/Leads.tsx`): buttons on the View tab, "The whole
   truth" and "Through Ann's eyes" for every player. A player's tab draws the board from that player's own
-  projection, tags only their card, marks their card and hand as their phone does, and the File tab becomes
-  "What Ann knows": their identity, hand and only the lines told to them (or their agency).
+  projection, tags only their card, marks their card and hand as their phone does, only their note shows
+  their secrets, and the File tab becomes "What Ann knows": only the lines told to them (or their agency).
 - **Where could they be** (a switch, off by default): the suspects each player can't yet rule out as each other
   player, worked out by the engine (`Leads`) from the case log and the player's own cards. In a player's tab
   it's what that player knows; with the whole truth, for each player, every card at least one rival can't rule
   out yet (partners don't count). Each player's colour is a dot on every card they could be on, bottom right
-  above the name strip; the key is a column of sticky notes stuck down the folder's left edge, one per player in their colour
-  ("Ann / 7 places"), slightly askew like real notes. Colours are never the only
-  cue: stickers carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
+  above the name strip; the key is a row of sticky notes on the View tab under the switch, one per player in their
+  colour ("Ann / 7 places"), slightly askew like real notes.
+- **The players' notes** run down the folder's left edge, as on the TV, whatever the tab; on a phone they
+  sit in a row above the sheet. Each note carries that player's secrets in small type: a little spy before
+  who they hide as, a fan of cards before their hand (the words stay for screen readers; owner's request,
+  2026-12-25). So the File tab keeps only the hidden list, the next three cards of the deck and the private
+  lines. A note buried in the pile comes to the front under the pointer or on keyboard focus. Colours are
+  never the only cue: stickers carry names, and each dot group is labelled with the names. (The owner tried "fade the rest" as
   well and chose dots, 2026-12-25.)
 
 ## 8. How to play
@@ -360,17 +365,56 @@ file.
   - Two columns: on the left, the case file with the stamped code, QR and join address; on the right,
     the line-up and status.
   - Names are about 3.6vw tall.
+  - **The lobby** (owner's choice of four layouts, 2026-12-25): the room's case folder lies open like a
+    book, labelled "Case BKTR". The left page is the manila cover with the room code as a real rubber
+    stamp (`components/CodeStamp.tsx`: a double frame, "★ ROOM CODE ★", worn red ink from an SVG
+    filter with fixed seeds), centred on that page, then the QR code and the address (host on one
+    line, the code in red on the next). The right page is a typed sheet held by a paperclip: the
+    players as sticky notes in their seat colours (two columns, three from five players), a dashed
+    empty note for the seats still free ("+ 6 more seats"), what the room waits for ("Every seat is
+    taken." once full), and the game. A walkthrough page or an unknown game keeps the old two columns.
+  - **During a game** (owner's request, 2026-12-25): the city on the left, and beside it a case folder
+    (`game/TvSide.tsx`) with one typed sheet of paper (turn, tally, prompt, case log, deck) and a
+    manila tab that only labels it, "Case BKTR". The players are sticky notes stuck down the folder's
+    left edge, each in the player's own colour (`game/seatColors.ts`, the same colour as their dots
+    and sticker on the watch page), a little askew. Whose turn it is: that note is bigger and glows
+    in its colour. In a Spy Ring team game each agency is a bigger manila card sticking out past the
+    edge (its colour down the spine, code name, trophies, who it caught) with its spies' notes stuck on
+    it. The nine seat colours are dealt out by family (`game/spyRing/colors.ts`, owner's request,
+    2026-12-25): warm for one agency, cool for another, green and yellow for a third, so partners look
+    alike and rivals apart; the agency's colour is its family's. The board's name tags on the watch page
+    wear the same colours.
+  - **The notes never run off the folder** (`game/Stickers.tsx`, owner's request, 2026-12-25): when
+    they don't fit its height, each slides up over the one before it, like notes stuck in a pile. The
+    note under the pointer comes to the front whole, with barely a glow; the one whose turn it is stays
+    the biggest and brightest. Notes at the top and bottom grow inward, never past the folder.
+  - **Every name and score stays readable without a pointer** (owner's request, 2026-12-25): a TV has
+    none. Each note's head (marked `data-head`: the name, and in Spy Ring the score under it) is never
+    covered while the heads fit; the paper below the heads goes under the next note, as evenly as it
+    can, and nothing slides under the note whose turn it is (in a team game, its agency's whole card),
+    whose growth is kept clear on the side it grows. Only if the heads alone overrun do they give way,
+    the mover's last, and never so far that a note starts above the one before it (`game/overlap.ts`).
+    In front lies the note under the pointer or keyboard focus, then the note whose turn it is (or its
+    agency's card), then the rest in order. On a screen under 800px tall the notes sit tighter.
+- **The case folder's paper** (`.case-folder__sheet`): off-white typed paper with ink. The light
+  colours made for the dark slate are re-inked on it by swapping the light tokens inside the sheet.
+  In the case log every player's name is run over with a highlighter in their colour
+  (`game/Marked.tsx`); the words stay the same, so colour is never the only cue.
 - **Phone** (`/CODE`, priority):
   - One column, max 40rem.
   - The main action (Start, Play again, End game) sits in a sticky bar in the thumb zone, with Leave
     under it.
   - Touch targets are at least 44px.
+  - **During a game** (`game/PlayerFolder.tsx`): the field (the board, or the cards to choose from)
+    comes first, at the top, so the board fits on the first screen. Then the folder's typed sheets, one
+    under another, each with its own manila tab: **Turn** (prompt, the action tabs, then the player's file),
+    **The case** (sides or players as sticky notes, the tally, the hit list, the case log) and **More**
+    (what each action does, How to play, the room buttons).
 - **Laptop** (a player's screen at least 1024px wide, in landscape):
-  - The game is one screen with nothing to scroll. The field (the board, or the cards to choose from)
-    fills the left at full height.
-  - On the right, in a column: the prompt, the player's file (always in view), the action tabs, the
-    confirm bar, then the tally, the case log, help and the room buttons. Only that last part scrolls,
-    if ever.
+  - The game is one screen with nothing to scroll. The field fills the left at full height.
+  - On the right, the same case folder with one sheet open at a time behind manila tabs (Turn, The
+    case, More), and the confirm bar under it. A new decision opens the Turn sheet. Only the open sheet
+    scrolls, if ever.
   - The lobby and the other pages keep the phone's column; the TV layout goes to one column under
     900px. The rest of remote-play polish stays for M11.
 

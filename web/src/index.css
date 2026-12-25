@@ -145,6 +145,19 @@ a {
   white-space: nowrap;
 }
 
+/* On a phone the stamp gets a line of its own under the wordmark, so the masthead never widens the page. */
+@media (max-width: 600px) {
+  .masthead {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+
+  .masthead__watching {
+    order: 10;
+    white-space: normal;
+  }
+}
+
 .connection {
   position: sticky;
   top: 0;
@@ -1104,6 +1117,8 @@ select:disabled,
 .action-bar {
   position: sticky;
   bottom: 0;
+  /* Above the players' notes, even the raised one whose turn it is, so its buttons always take the tap. */
+  z-index: 5;
   display: grid;
   gap: 0.5rem;
   padding: 1.5rem 0 calc(0.75rem + env(safe-area-inset-bottom));
@@ -1686,10 +1701,12 @@ button.suspect-card:focus-visible {
   font-size: var(--step-1);
 }
 
+/* Who everyone was: one column per player, all alike. The role stamp above the name, the name on one line
+   in the player's colour, then their card, as wide as the column, so every card is the same size. */
 .reveal {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 1.1rem 0.9rem;
   margin: 0.5rem 0 0;
   padding: 0;
   list-style: none;
@@ -1697,25 +1714,62 @@ button.suspect-card:focus-visible {
 
 .reveal__seat {
   display: grid;
-  gap: 0.5rem;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.45rem;
   align-content: start;
-}
-
-.reveal__seat .suspect-card {
-  max-width: 10rem;
-  font-size: 0.85rem;
-}
-
-.screen--tv .reveal__seat .suspect-card {
-  max-width: 8.5rem;
+  min-width: 0;
 }
 
 .reveal__who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  margin: 0;
   font-weight: 700;
+}
+
+.reveal__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reveal__seat .suspect-card {
+  width: 100%;
+  max-width: 9rem;
+  font-size: 0.85rem;
+}
+
+.reveal__seat .hint {
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+/* On the TV's folder sheet: narrower columns, and from seven players more of them with smaller cards, so
+   every spy's card and what happens next fit on the page. */
+.duel-tv__side .reveal {
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+}
+
+.screen--tv .duel-tv__side .reveal__seat .suspect-card {
+  max-width: 8.5rem;
+}
+
+.duel-tv__side .reveal:has(> :nth-child(7)) {
+  grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr));
+  gap: 0.7rem 0.6rem;
+}
+
+.duel-tv__side .reveal:has(> :nth-child(7)) .reveal__name {
+  font-size: var(--step--1);
+}
+
+@media (max-height: 800px) {
+  .duel-tv__side .reveal:has(> :nth-child(4)) {
+    grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr));
+    gap: 0.5rem;
+  }
 }
 
 /* ---------- The game on a phone ---------- */
@@ -2001,28 +2055,58 @@ button.suspect-card:focus-visible {
   gap: 0.5rem;
 }
 
-/* The game's three parts, top (prompt, file, actions), field (the board, or the cards to choose from)
-   and rest (tally, log, help, room buttons), lay out as one column on a phone, in that order. */
-.duel-phone__top,
-.duel-phone__field,
-.duel-phone__rest {
+/* The game is a case folder (game/PlayerFolder.tsx): the field (the board, or the cards to choose from),
+   then the turn sheet (prompt, file, actions), the case sheet (sides, tally, log) and the more sheet. On
+   a phone they stand in one column in that order, the field at the top; the folder's tabs are hidden,
+   and each sheet wears its own manila tab with its name. */
+.duel-phone__field {
   display: contents;
 }
 
+.duel-phone .duel-phone__tabs {
+  display: none;
+}
+
+.duel-phone .case-folder__sheet {
+  position: relative;
+  margin-top: 1.7rem;
+  overflow: visible;
+  border-width: 6px;
+  border-radius: 0 6px 6px 6px;
+}
+
+.duel-phone .case-folder__sheet::before {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 100%;
+  left: -6px;
+  padding: 0.35rem 1rem 0.2rem;
+  border-radius: 8px 8px 0 0;
+  background: var(--manila);
+  color: var(--ribbon);
+  font: 700 var(--step--1) / 1.1 var(--font-typed);
+}
+
+.duel-phone__more {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
 /* On a laptop (wide and landscape) the game is one screen with nothing to scroll: the field fills the
-   left at full height, and the top, the confirm bar and the rest stand in a column on the right, the
-   player's file always in view. */
+   left at full height, and the case folder stands on the right, one sheet open behind its manila tabs,
+   with the confirm bar under it. Only the open sheet scrolls, if ever. */
 @media (min-width: 64rem) and (orientation: landscape) {
   .screen--phone:has(> .duel-phone) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
-    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     grid-template-areas:
       'head head'
       'notice notice'
-      'field top'
-      'field bar'
-      'field rest';
+      'field tabs'
+      'field sheet'
+      'field bar';
     column-gap: clamp(1.5rem, 3vw, 3.5rem);
     max-width: 100rem;
     height: 100dvh;
@@ -2042,18 +2126,34 @@ button.suspect-card:focus-visible {
     display: contents;
   }
 
-  .duel-phone__top {
-    grid-area: top;
-    display: grid;
-    align-content: start;
-    gap: 1.25rem;
+  .duel-phone .duel-phone__tabs {
+    display: flex;
+    grid-area: tabs;
     padding-top: 0.5rem;
+  }
+
+  .duel-phone .case-folder__sheet {
+    grid-area: sheet;
+    margin: 0;
+    min-height: 0;
+    overflow-y: auto;
+    border-width: 10px;
+    border-top-width: 8px;
+  }
+
+  .duel-phone .case-folder__sheet::before {
+    content: none;
+  }
+
+  .duel-phone .case-folder__sheet[data-shut] {
+    display: none;
   }
 
   .duel-phone__field {
     grid-area: field;
     display: grid;
     align-items: center;
+    justify-items: center;
     min-height: 0;
     padding: 0.5rem 0 1.5rem;
     container-type: size;
@@ -2073,18 +2173,8 @@ button.suspect-card:focus-visible {
   .screen--phone:has(> .duel-phone) > .action-bar {
     grid-area: bar;
     position: static;
-    padding: 0.75rem 0 0;
+    padding: 0.75rem 0 1.25rem;
     background: none;
-  }
-
-  .duel-phone__rest {
-    grid-area: rest;
-    display: grid;
-    align-content: start;
-    gap: 1.5rem;
-    min-height: 0;
-    padding: 1.25rem 0 1.5rem;
-    overflow-y: auto;
   }
 }
 
@@ -2458,6 +2548,11 @@ button.suspect-card:focus-visible {
   color: var(--smoke-light);
 }
 
+.hit-list__line {
+  margin: 0;
+  font: 700 var(--step-0) / 1.3 var(--font-ui);
+}
+
 .hit-list__struck {
   color: var(--smoke-light);
 }
@@ -2490,8 +2585,8 @@ button.suspect-card:focus-visible {
   padding: 0.1rem 0.45rem;
   overflow: hidden;
   border-radius: 3px;
-  background: var(--stamp-red);
-  color: #fff;
+  background: color-mix(in srgb, var(--tag, var(--stamp-red)) 70%, #fbf6e4);
+  color: var(--ribbon);
   font: 700 clamp(0.7rem, 1vw, 1rem) / 1.3 var(--font-typed);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2528,41 +2623,55 @@ button.suspect-card:focus-visible {
   border-radius: 50%;
 }
 
-/* The observer's case folder: the city keeps the screen, the folder sits beside it as tall as the city.
-   Manila tabs stick up from its top edge; only the sheet scrolls. */
-.observer-folder {
+/* The case folder beside the city on the TV and the watch page: the city keeps the screen, the folder
+   stands beside it as tall as the screen allows. Manila tabs stick up from its top edge (on the TV a
+   single label with the room's code); only the sheet scrolls. */
+.case-folder {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
-  height: calc(100dvh - 6vh - 5rem);
+  gap: 0;
+  height: calc(100dvh - 8vh - 5rem);
   min-height: 0;
 }
 
-/* With the hints on, a column of stickers runs down the folder's left edge. */
-.observer-folder[data-stickers] {
+.screen--observer .case-folder {
+  height: calc(100dvh - 6vh - 5rem);
+}
+
+.case-folder__tab--label {
+  display: inline-flex;
+  align-items: center;
+  background: var(--manila);
+  box-shadow: none;
+  cursor: default;
+}
+
+/* The players' notes run in a column down the folder's left edge (the TV and the watch page). */
+.case-folder[data-stickers] {
   grid-template-columns: auto minmax(0, 1fr);
 }
 
-.observer-folder[data-stickers] .observer-folder__tabs,
-.observer-folder[data-stickers] .observer-folder__sheet {
+.case-folder[data-stickers] .case-folder__tabs,
+.case-folder[data-stickers] .case-folder__sheet {
   grid-column: 2;
 }
 
-.observer-folder[data-stickers] .observer-folder__tabs {
+.case-folder[data-stickers] .case-folder__tabs {
   grid-row: 1;
 }
 
-.observer-folder[data-stickers] .observer-folder__sheet {
+.case-folder[data-stickers] .case-folder__sheet {
   grid-row: 2;
 }
 
-.observer-folder__tabs {
+.case-folder__tabs {
   display: flex;
   gap: 0.3rem;
   padding-left: 0.75rem;
 }
 
-.observer-folder__tab {
+.case-folder__tab {
   min-height: 44px;
   padding: 0.45rem 1.1rem 0.35rem;
   border: 0;
@@ -2574,12 +2683,12 @@ button.suspect-card:focus-visible {
   box-shadow: inset 0 -6px 8px -6px rgb(11 15 21 / 0.45);
 }
 
-.observer-folder__tab[aria-selected='true'] {
+.case-folder__tab[aria-selected='true'] {
   background: var(--manila);
   box-shadow: none;
 }
 
-.observer-folder__tab:focus-visible {
+.case-folder__tab:focus-visible {
   outline: 2px solid var(--brass-light);
   outline-offset: 2px;
 }
@@ -2588,7 +2697,7 @@ button.suspect-card:focus-visible {
  * The sheet is a typed document in the manila folder: off-white paper with ink on it. What the TV draws in
  * light colours on its dark slate is re-inked here by swapping the light tokens for dark ones.
  */
-.observer-folder__sheet {
+.case-folder__sheet {
   --fog: var(--ribbon);
   --smoke-light: var(--ribbon-faint);
   --brass-light: #7a4f12;
@@ -2615,38 +2724,269 @@ button.suspect-card:focus-visible {
     0 10px 30px rgb(0 0 0 / 0.45);
 }
 
-.observer-folder__sheet .duel-seats__seat[data-moving] {
-  background: rgb(122 79 18 / 0.1);
+/* On the folder's paper the players are sticky notes: one per player in a duel or the hit list, one
+   per spy or agency in Spy Ring (an agency's note in its colour, with its members on it). They sit a
+   little askew, like notes stuck down by hand; the one whose turn it is lies straight, ringed in ink. */
+.case-folder__sheet .duel-seats,
+.case-folder__sheet .spy-sides,
+.case-folder__stickers .duel-seats,
+.case-folder__stickers .spy-sides,
+.case-folder__stickers .spy-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem 1.1rem;
+  padding: 0.2rem 0.3rem 0.4rem;
 }
 
-.observer-folder__sheet .kill-meter__stroke {
+.case-folder__sheet .duel-seats__seat,
+.case-folder__sheet .spy-sides__side,
+.case-folder__stickers .duel-seats__seat,
+.case-folder__stickers .spy-sides__side,
+.case-folder__stickers .spy-notes__spy {
+  --note: #f3e48a;
+
+  color: var(--ribbon);
+
+  min-width: 8rem;
+  padding: 0.6rem 0.85rem 0.7rem;
+  border: 0;
+  border-radius: 1px 1px 1px 12px;
+  background: color-mix(in srgb, var(--note) 55%, #fbf6e4);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.12),
+    2px 7px 12px -5px rgb(0 0 0 / 0.5);
+  transform: rotate(-1.6deg);
+}
+
+.case-folder__sheet .duel-seats__seat:nth-child(even),
+.case-folder__sheet .spy-sides__side:nth-child(even),
+.case-folder__stickers .duel-seats__seat:nth-child(even),
+.case-folder__stickers .spy-sides__side:nth-child(even),
+.case-folder__stickers .spy-notes > li:nth-child(even) {
+  transform: rotate(1.3deg);
+}
+
+.case-folder__sheet .duel-seats__seat:nth-child(3n),
+.case-folder__sheet .spy-sides__side:nth-child(3n),
+.case-folder__stickers .duel-seats__seat:nth-child(3n),
+.case-folder__stickers .spy-sides__side:nth-child(3n),
+.case-folder__stickers .spy-notes > li:nth-child(3n) {
+  transform: rotate(-0.5deg);
+}
+
+/* On paper a quiet button darkens with a light wash, not the slate's dark fill, so its ink stays readable. */
+.case-folder__sheet .button--quiet:hover:not(:disabled) {
+  border-color: var(--ribbon);
+  background: rgb(42 36 28 / 0.08);
+}
+
+.case-folder__sheet .button--quiet[data-armed]:hover:not(:disabled) {
+  border-color: var(--stamp-red);
+  background: rgb(160 40 36 / 0.08);
+}
+
+/* A raised hand on a note: light type on a dark ink tab, readable on every note colour. */
+.case-folder__sheet .spy-sides__hand,
+.case-folder__stickers .spy-sides__hand {
+  background: var(--ribbon);
+  color: #fbf6e4;
+}
+
+/* An agency's code name is typed in ink on its note, whatever its colour. */
+.case-folder__sheet .spy-sides__agency {
+  color: var(--ribbon);
+}
+
+.case-folder__sheet .spy-sides[data-teams] .spy-sides__side,
+.case-folder__stickers .spy-sides[data-teams] .spy-sides__side {
+  --note: var(--agency);
+
+  padding-left: 0.85rem;
+  border-left: 0;
+}
+
+.case-folder__sheet .duel-seats__seat[data-moving],
+.case-folder__sheet .spy-sides__side:has(.spy-sides__member[data-moving]),
+.case-folder__stickers .duel-seats__seat[data-moving],
+.case-folder__stickers .spy-sides__side:has(.spy-sides__member[data-moving]),
+.case-folder__stickers .spy-notes__spy[data-moving] {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--note) 85%, white),
+    0 0 14px 3px color-mix(in srgb, var(--note) 80%, white),
+    0 0 34px 8px color-mix(in srgb, var(--note) 45%, transparent),
+    2px 10px 16px -6px rgb(0 0 0 / 0.55);
+  transform: scale(1.12);
+}
+
+/* A lone spy's note whose turn it is grows like any other, whatever tilt its place in the column gives. */
+.case-folder__stickers .spy-notes > li.spy-notes__spy[data-moving]:nth-child(n) {
+  transform: scale(1.12);
+}
+
+.case-folder__stickers .spy-sides__member,
+.case-folder__sheet .spy-sides__member {
+  padding: 0.1rem 0;
+}
+
+.case-folder__stickers .spy-sides__member[data-moving],
+.case-folder__sheet .spy-sides__member[data-moving] {
+  background: none;
+}
+
+.case-folder__sheet .kill-meter__stroke {
   background: rgb(42 36 28 / 0.15);
 }
 
-.observer-folder__sheet .kill-meter__stroke[data-done] {
+.case-folder__sheet .kill-meter__stroke[data-done] {
   background: var(--stamp-red);
 }
 
 /* The file is already on a sheet: no second slate inside it. */
-.observer-folder__sheet .xray {
+.case-folder__sheet .xray {
   padding: 0;
   background: none;
   border: 0;
   box-shadow: none;
 }
 
-.observer-folder__sheet .xray__seats {
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-}
-
-.observer-folder__stickers {
+.case-folder__stickers {
   grid-row: 2;
   grid-column: 1;
   z-index: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: visible;
   margin-right: -0.9rem;
   padding: 0.6rem 0.2rem 0.6rem 0.4rem;
+}
+
+/* The spies' notes on the folder's edge: one per spy, the name and an observer's secrets in a column. In a
+   team game each agency is a bigger manila card sticking out past the edge, its colour down the spine, its
+   code name typed on and its spies' notes stuck on it. */
+.spy-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spy-notes__spy {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+}
+
+.case-folder__stickers .spy-notes > .spy-notes__file {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  width: calc(clamp(8rem, 8.5vw, 11rem) + 1.6rem);
+  margin-left: -1.6rem;
+  padding: 0.5rem 0.6rem 0.55rem 0.8rem;
+  border-left: 6px solid var(--agency);
+  border-radius: 2px 6px 6px 2px;
+  background: var(--manila);
+  color: var(--ribbon);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.12),
+    2px 7px 12px -5px rgb(0 0 0 / 0.5);
+  transform: rotate(-0.8deg);
+}
+
+.spy-notes__team {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-folder__stickers .spy-notes__team .spy-notes__spy {
+  padding: 0.4rem 0.6rem 0.45rem;
+}
+
+.case-folder__stickers .spy-notes__team .spy-notes__spy:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.case-folder__stickers .spy-notes__team .spy-notes__spy[data-moving] {
+  transform: scale(1.08);
+}
+
+.spy-notes__agency {
+  margin: 0;
+  font: 700 0.85rem / 1.1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Too many notes for the folder's height: each slides up over the one before it (Stickers works out how
+   far), like notes stuck in a pile. The one under the pointer comes to the front whole. */
+.case-folder__stickers > ul > li {
+  position: relative;
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.case-folder__stickers > ul > li + li {
+  margin-top: calc(-1 * var(--cover, 0px));
+}
+
+/* A note that grows (its turn, or under the pointer) grows into the folder, never past its top or bottom. */
+.case-folder__stickers > ul > li:first-child {
+  transform-origin: top center;
+}
+
+.case-folder__stickers > ul > li:last-child {
+  transform-origin: bottom center;
+}
+
+/* Who is in front: the note under the pointer, then the note whose turn it is (in a team game, its
+   agency's whole card), then the rest in order. */
+.case-folder__stickers .spy-notes > .spy-notes__file:has([data-moving]) {
+  z-index: 1;
+}
+
+/* Lifted to the front with barely a glow; the note whose turn it is stays the biggest and brightest. */
+.case-folder__stickers
+  > ul
+  > li:is(.duel-seats__seat, .spy-sides__side, .spy-notes > li):is(:hover, :focus-visible) {
+  z-index: 3;
+}
+
+/* The keyboard's note wins over the pointer's. */
+.case-folder__stickers
+  > ul
+  > li:is(.duel-seats__seat, .spy-sides__side, .spy-notes > li):focus-visible {
+  z-index: 4;
+}
+
+.case-folder__stickers
+  > ul
+  > li:is(
+    .duel-seats__seat:not([data-moving]),
+    .spy-sides__side:not(:has([data-moving])),
+    .spy-notes > li:not([data-moving])
+  ):is(:hover, :focus-visible) {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--note, var(--agency)) 70%, white),
+    0 0 6px 1px color-mix(in srgb, var(--note, var(--agency)) 40%, transparent),
+    2px 10px 16px -6px rgb(0 0 0 / 0.55);
+  transform: scale(1.03);
+}
+
+/* A short screen (a 720p TV) has room for nine names and scores only if the notes sit tighter. */
+@media (max-height: 800px) {
+  .case-folder__stickers .duel-seats__seat,
+  .case-folder__stickers .spy-notes__spy {
+    padding-block: 0.4rem 0.45rem;
+  }
+
+  .case-folder__stickers .spy-notes__spy {
+    gap: 0.1rem;
+  }
 }
 
 .view-sheet {
@@ -2691,10 +3031,12 @@ button.suspect-card:focus-visible {
   outline-offset: 2px;
 }
 
-/* The hints' key: a sticky note per player, in their colour, stuck on the folder's edge. */
+/* The hints' key on the View sheet: a sticky note per player, in their colour, with how many places
+   they could be. */
 .leads-key {
-  display: grid;
-  gap: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 0.9rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2756,35 +3098,6 @@ button.suspect-card:focus-visible {
   padding: clamp(0.75rem, 1.5vw, 1.5rem);
 }
 
-.xray__seats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.xray__seat {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid rgb(226 207 158 / 0.25);
-  border-radius: 4px;
-}
-
-.xray__who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.xray__name {
-  font: 700 var(--step-1) / 1.1 var(--font-display);
-}
-
 .xray__facts {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -2798,6 +3111,39 @@ button.suspect-card:focus-visible {
 
 .xray__facts dd {
   margin: 0;
+}
+
+/* An observer's lines on a player's note: a little spy before who they hide as, a fan of cards before
+   what they hold, typed small. */
+.seat-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.15rem 0.35rem;
+  margin: 0.3rem 0 0;
+  font: 700 0.8rem / 1.3 var(--font-typed);
+}
+
+.seat-note dt {
+  display: flex;
+  padding-top: 0.05rem;
+}
+
+.seat-note dd {
+  margin: 0;
+  color: var(--ribbon);
+  overflow-wrap: anywhere;
+}
+
+.seat-note__icon {
+  width: 1rem;
+  height: 1rem;
+  fill: var(--ribbon);
+}
+
+.seat-note__none {
+  color: var(--ribbon-faint);
+  font-weight: 400;
 }
 
 /* Every private line reads the same: unlike the case log, the newest isn't set larger. */
@@ -2822,31 +3168,26 @@ button.suspect-card:focus-visible {
   }
 
   /* On a phone the page scrolls: the folder follows the city at its natural height. */
-  .observer-folder,
-  .observer-folder[data-stickers] {
+  .case-folder,
+  .case-folder[data-stickers] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     height: auto;
   }
 
-  .observer-folder[data-stickers] .observer-folder__tabs,
-  .observer-folder[data-stickers] .observer-folder__sheet,
-  .observer-folder__stickers {
+  .case-folder[data-stickers] .case-folder__tabs,
+  .case-folder[data-stickers] .case-folder__sheet,
+  .case-folder__stickers {
     grid-column: 1;
   }
 
-  .observer-folder[data-stickers] .observer-folder__sheet {
+  .case-folder[data-stickers] .case-folder__sheet {
     grid-row: 3;
   }
 
-  .observer-folder__stickers {
+  .case-folder__stickers {
     grid-row: 2;
     margin: 0 0 0.5rem;
-  }
-
-  .leads-key {
-    display: flex;
-    flex-wrap: wrap;
   }
 
   .screen--observer .duel-tv {
@@ -2870,5 +3211,344 @@ button.suspect-card:focus-visible {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* On the TV the players' notes run down the folder's left edge, one under another, ink on paper. */
+.case-folder__stickers .duel-seats,
+.case-folder__stickers .spy-sides,
+.case-folder__stickers .spy-notes {
+  --fog: var(--ribbon);
+  --smoke-light: var(--ribbon-faint);
+  --brass-light: #7a4f12;
+  --evidence-blue-light: var(--evidence-blue);
+
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.9rem;
+  align-items: stretch;
+}
+
+.case-folder__stickers .duel-seats__seat,
+.case-folder__stickers .spy-sides__side,
+.case-folder__stickers .spy-notes > li {
+  width: clamp(8rem, 8.5vw, 11rem);
+  min-width: 0;
+}
+
+.case-folder__stickers .duel-seats__seat {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+}
+
+/* On a phone's watch page the folder follows the city at its natural height, its notes in a row on top. */
+@media (max-width: 900px) {
+  .screen--observer .case-folder {
+    height: auto;
+    align-content: start;
+  }
+
+  /* The notes above the tabs, so the tabs stay on their sheet. */
+  .case-folder__stickers {
+    grid-row: 1;
+    padding: 0.3rem 0 0.4rem;
+  }
+
+  .case-folder[data-stickers] .case-folder__tabs {
+    grid-row: 2;
+  }
+
+  .case-folder__stickers .duel-seats,
+  .case-folder__stickers .spy-sides,
+  .case-folder__stickers .spy-notes {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .case-folder__stickers .duel-seats__seat,
+  .case-folder__stickers .spy-sides__side,
+  .case-folder__stickers .spy-notes > li {
+    width: auto;
+    min-width: 7rem;
+  }
+
+  .case-folder__stickers .spy-notes > .spy-notes__file {
+    width: auto;
+    margin-left: 0;
+  }
+}
+
+/* A player's name in the case log, run over with a highlighter in their colour. */
+.log-mark {
+  padding: 0 0.15em;
+  border-radius: 0.2em 0.35em 0.25em 0.4em;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--seat) 15%, transparent) 0%,
+    color-mix(in srgb, var(--seat) 55%, transparent) 6%,
+    color-mix(in srgb, var(--seat) 45%, transparent) 94%,
+    color-mix(in srgb, var(--seat) 10%, transparent) 100%
+  );
+  color: inherit;
+  box-decoration-break: clone;
+}
+
+.case-folder__stickers .spy-sides__stroke,
+.case-folder__sheet .spy-sides__stroke {
+  background: rgb(42 36 28 / 0.18);
+}
+
+.case-folder__stickers .spy-sides__stroke[data-done],
+.case-folder__sheet .spy-sides__stroke[data-done] {
+  background: var(--ribbon);
+}
+
+/* A role stamp on a coloured note is inked in the ribbon's colour, so it reads on every colour. */
+.case-folder__stickers .stamp,
+.case-folder__sheet .duel-seats .stamp {
+  color: var(--ribbon);
+}
+
+/* The TV's room folder: on its paper the line-up is a row of sticky notes, one per player in their
+   colour, numbered by join order; the watchers stay a plain typed list under it. */
+.case-folder__sheet .lineup__wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.1rem;
+  padding: 0.3rem 0.2rem 0.5rem;
+}
+
+.case-folder__sheet .lineup__wall .suspect {
+  --brass-light: #7a4f12;
+
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 9rem;
+  min-height: 0;
+  padding: 0.55rem 0.9rem 0.7rem;
+  border: 0;
+  border-radius: 1px 1px 1px 12px;
+  background: color-mix(in srgb, var(--note, #f3e48a) 55%, #fbf6e4);
+  color: var(--ribbon);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.12),
+    2px 7px 12px -5px rgb(0 0 0 / 0.5);
+  transform: rotate(-1.6deg);
+}
+
+.case-folder__sheet .lineup__wall .suspect:nth-child(even) {
+  transform: rotate(1.3deg);
+}
+
+.case-folder__sheet .lineup__wall .suspect:nth-child(3n) {
+  transform: rotate(-0.5deg);
+}
+
+.case-folder__sheet .lineup__wall .suspect::before {
+  min-width: 1.8em;
+  background: rgb(42 36 28 / 0.12);
+}
+
+.case-folder__sheet .lineup__wall .stamp {
+  color: var(--ribbon);
+}
+
+.case-folder__sheet .lineup__wall .suspect[data-offline] .suspect__name {
+  color: var(--ribbon-faint);
+}
+
+/* ---------- The TV lobby: the room's case folder, open like a book ----------
+   Left, the manila cover: the room code as a rubber stamp, then the QR code and the address. Right, a
+   typed sheet clipped in: the players as sticky notes in their colours (two columns, three from five
+   players), an empty dashed note for the seats still free, what the room waits for and the game. */
+.tv--spread {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.room-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  justify-self: center;
+  width: 100%;
+  max-width: 112rem;
+  height: calc(100dvh - 8vh - 7.5rem);
+  min-height: 0;
+  margin-top: 2.6rem;
+  border-radius: 6px;
+  background: var(--fibre), linear-gradient(172deg, #ead9ab, var(--manila) 45%, #d8c48f);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.9);
+}
+
+.room-spread__tab {
+  position: absolute;
+  bottom: 100%;
+  left: 3rem;
+}
+
+.room-spread__cover {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5vh;
+  min-width: 0;
+  padding: 3vh 3vw;
+  color: var(--ribbon);
+}
+
+.room-spread__spine {
+  background: linear-gradient(90deg, #c9b27c, #b39a62 45%, #c9b27c);
+  box-shadow:
+    inset 6px 0 8px -6px rgb(0 0 0 / 0.35),
+    inset -6px 0 8px -6px rgb(0 0 0 / 0.35);
+}
+
+.room-spread__join {
+  gap: 2.5rem;
+}
+
+.room-spread__join .hint {
+  color: var(--ribbon-faint);
+}
+
+.room-spread__address span {
+  display: block;
+}
+
+.room-spread__code {
+  color: var(--stamp-red);
+  font: 700 var(--step-3) / 1.05 var(--font-typed);
+  letter-spacing: 0.04em;
+}
+
+/* The sheet never runs past the folder: a long line-up scrolls inside it. */
+.room-spread__sheet {
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+  margin: 3.5vh 2.5vw 3.5vh 1.6vw;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 3px;
+}
+
+/* A paperclip holds the sheet in the folder, near its top right corner (on the folder, so the sheet's
+   scrolling never clips it). */
+.room-spread::after {
+  content: '';
+  position: absolute;
+  top: calc(3.5vh - 2.4rem);
+  right: calc(2.5vw + 4rem);
+  width: 1.7rem;
+  height: 4.8rem;
+  background: var(--paperclip) center / contain no-repeat;
+  pointer-events: none;
+}
+
+.room-spread__sheet .lineup__wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Five players or more (the empty note for free seats doesn't count): three columns. */
+.room-spread__sheet .lineup__wall:has(> :nth-child(5):not(.lineup__open)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.room-spread__sheet .lineup__wall .suspect {
+  min-width: 0;
+}
+
+.room-spread__sheet .lineup__wall:has(> :nth-child(5):not(.lineup__open)) .suspect__name {
+  font-size: clamp(1.8rem, 2.5vw, 3rem);
+}
+
+.lineup__open {
+  display: grid;
+  place-items: center;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 3px dashed rgb(42 36 28 / 0.3);
+  border-radius: 1px 1px 1px 12px;
+  color: var(--ribbon-faint);
+  font: 700 var(--step-1) / 1.1 var(--font-display);
+}
+
+/* The stamp itself: inked in red, worn by the filter in CodeStamp. */
+.code-stamp {
+  width: min(100%, 40rem);
+  height: auto;
+  overflow: visible;
+}
+
+.code-stamp__frame,
+.code-stamp__inner {
+  fill: none;
+  stroke: var(--stamp-red);
+}
+
+.code-stamp__frame {
+  stroke-width: 12;
+}
+
+.code-stamp__inner {
+  stroke-width: 4;
+}
+
+.code-stamp__label {
+  fill: var(--stamp-red);
+  text-transform: uppercase;
+  font: 700 30px var(--font-typed);
+  letter-spacing: 10px;
+}
+
+.code-stamp__code {
+  fill: var(--stamp-red);
+  font: 900 140px var(--font-ui);
+  letter-spacing: 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .code-stamp {
+    animation: code-stamp-in 420ms cubic-bezier(0.2, 1.5, 0.45, 1) both;
+  }
+}
+
+@keyframes code-stamp-in {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .room-spread {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .room-spread__spine {
+    display: none;
+  }
+
+  .room-spread__sheet {
+    margin: 0 1rem 1.5rem;
+    overflow-y: visible;
+  }
+
+  .room-spread::after {
+    display: none;
+  }
+
+  .room-spread__sheet .lineup__wall,
+  .room-spread__sheet .lineup__wall:has(> :nth-child(5):not(.lineup__open)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

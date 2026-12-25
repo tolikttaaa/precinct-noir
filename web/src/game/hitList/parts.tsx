@@ -1,22 +1,42 @@
-import { useId } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Stamp } from '../../components/Stamp'
 import type { HitListEvent, HitListView, RoomView } from '../../protocol/generated'
 import { seatName } from '../shadowDuel/moves'
+import { seatColor } from '../seatColors'
+import { Marked } from '../Marked'
 import { SuspectCard } from '../SuspectCard'
 import { suspectName } from '../suspects'
 import { hitCaseLog, hitReason } from './text'
 
 /** Who plays which side, and whose move it is. Roles are public in The Hit List. */
-export function HitSeats({ room, view }: { room: RoomView; view: HitListView }) {
+export function HitSeats({
+  room,
+  view,
+  notes,
+}: {
+  room: RoomView
+  view: HitListView
+  /** An observer's extra lines on each note (see ObserverMarks). */
+  notes?: (seat: number) => ReactNode
+}) {
   const { t } = useTranslation()
   const moving = view.outcome === undefined ? view.pending?.actor : undefined
   return (
     <ul className="duel-seats">
       {view.seats.map((s) => (
-        <li key={s.seat} className="duel-seats__seat" data-moving={s.seat === moving || undefined}>
+        <li
+          key={s.seat}
+          className="duel-seats__seat"
+          data-note={s.seat}
+          data-moving={s.seat === moving || undefined}
+          style={{ '--note': seatColor(s.seat) } as CSSProperties}
+        >
           <Stamp tone={s.role === 'hitman' ? 'red' : 'blue'}>{t(`hit.role.${s.role}`)}</Stamp>
-          <span className="duel-seats__name">{seatName(room, s.seat)}</span>
+          <span className="duel-seats__name" data-head="">
+            {seatName(room, s.seat)}
+          </span>
+          {notes?.(s.seat)}
         </li>
       ))}
     </ul>
@@ -25,9 +45,10 @@ export function HitSeats({ room, view }: { room: RoomView; view: HitListView }) 
 
 /**
  * The hit list: the current target face up, the cards still to come face down, and the names already
- * crossed off. Nobody sees the face-down cards here, the Hitman included.
+ * crossed off. Nobody sees the face-down cards here, the Hitman included. [compact] names the target in a
+ * line instead of showing its card, so the verdict under it fits the TV's sheet.
  */
-export function HitListStrip({ view }: { view: HitListView }) {
+export function HitListStrip({ view, compact = false }: { view: HitListView; compact?: boolean }) {
   const { t, i18n } = useTranslation()
   const titleId = useId()
   return (
@@ -37,6 +58,10 @@ export function HitListStrip({ view }: { view: HitListView }) {
       </h2>
       {view.target === undefined ? (
         <p className="hint">{t('hit.list.done')}</p>
+      ) : compact ? (
+        <p className="hit-list__line">
+          {t('hit.list.target')}: {suspectName(view.target, i18n.language)}
+        </p>
       ) : (
         <div className="hit-list__cards">
           <div className="hit-list__target">
@@ -88,7 +113,7 @@ interface LogProps {
 export function HitCaseLog({ room, events, limit, publicOnly = false }: LogProps) {
   const { t, i18n } = useTranslation()
   const titleId = useId()
-  const lines = hitCaseLog(t, i18n.language, room, events, limit, publicOnly)
+  const lines = hitCaseLog(t, i18n.language, room, events, limit, publicOnly, true)
   return (
     <section className="case-log" aria-labelledby={titleId}>
       <h2 id={titleId} className="section-title section-title--minor">
@@ -99,7 +124,9 @@ export function HitCaseLog({ room, events, limit, publicOnly = false }: LogProps
       ) : (
         <ol className="case-log__lines">
           {lines.map((line, i) => (
-            <li key={`${events.length}-${i}`}>{line}</li>
+            <li key={`${events.length}-${i}`}>
+              <Marked text={line} />
+            </li>
           ))}
         </ol>
       )}
@@ -135,7 +162,12 @@ export function HitOutcome({ room, view, outcome }: OutcomeProps) {
                   <Stamp tone={s.role === 'hitman' ? 'red' : 'blue'}>
                     {t(`hit.role.${s.role}`)}
                   </Stamp>
-                  <span>{seatName(room, s.seat)}</span>
+                  <span
+                    className="reveal__name log-mark"
+                    style={{ '--seat': seatColor(s.seat) } as CSSProperties}
+                  >
+                    {seatName(room, s.seat)}
+                  </span>
                 </p>
                 {s.identity === undefined ? (
                   <p className="hint">{t('duel.over.noIdentity')}</p>

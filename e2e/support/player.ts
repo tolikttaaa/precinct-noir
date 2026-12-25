@@ -2,6 +2,9 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { allShifts, direction, type Grid, type Place, type Shift } from './grid'
 import { fill, idOf, nameOf, TEXTS, type Language, type Texts } from './texts'
 
+/** Where an element stands on the screen. */
+type Box = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>
+
 export type Role = 'killer' | 'inspector'
 /** A phone (390×844, touch) or a laptop (1440×900, mouse): the game's two player layouts. */
 export type Device = 'phone' | 'laptop'
@@ -68,7 +71,18 @@ export class Player {
   /** What an action's tab says: what it does, or why it can't be done now. */
   async explanation(action: Action): Promise<string> {
     await this.choose(action)
-    return this.page.getByRole('tabpanel').innerText()
+    return this.page.locator('#action-panel').innerText()
+  }
+
+  /**
+   * Opens a sheet of the case folder (turn, case, or more: help and the room buttons). A laptop shows one
+   * sheet at a time behind tabs; a phone shows them all, so there's nothing to open.
+   */
+  async sheet(name: 'turn' | 'case' | 'more'): Promise<void> {
+    const tab = this.page
+      .getByRole('tablist', { name: this.t.game.folder.label })
+      .getByRole('tab', { name: this.t.game.folder[name], exact: true })
+    if (await tab.isVisible()) await tab.click()
   }
 
   private async litOnBoard(): Promise<number[]> {
@@ -129,12 +143,35 @@ export class Player {
    */
   async identity(): Promise<number> {
     const folder = this.page.locator('.dossier__folder')
-    await folder.scrollIntoViewIfNeeded()
-    const box = await folder.boundingBox()
-    if (!box) throw new Error(`${this.name}'s file isn't on screen`)
-    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await this.page.mouse.down()
     const open = this.page.locator('.dossier__open')
+    // The file sits under the turn's actions, so it moves when a turn starts: press only once it stands
+    // still (it must within a few seconds), and press again only if it moved away under the pointer.
+    const same = (a: Box | null, b: Box | null) => JSON.stringify(a) === JSON.stringify(b)
+    for (let tries = 0; ; tries++) {
+      // To the middle of the screen, clear of the phone's sticky bar at the bottom.
+      await folder.evaluate((node) => node.scrollIntoView({ block: 'center' }))
+      let box = await folder.boundingBox()
+      let still = false
+      for (let wait = 0; !still && wait < 20; wait++) {
+        await this.page.waitForTimeout(150)
+        const again = await folder.boundingBox()
+        still = same(again, box)
+        box = again
+      }
+      if (!box) throw new Error(`${this.name}'s file isn't on screen`)
+      if (!still) throw new Error(`${this.name}'s file never stood still`)
+      await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await this.page.mouse.down()
+      const opened = await open
+        .waitFor({ state: 'visible', timeout: 2000 })
+        .then(() => true)
+        .catch(() => false)
+      if (opened) break
+      await this.page.mouse.up()
+      // A file that stood still and didn't open is a real bug, not a missed press.
+      const after = await folder.boundingBox()
+      if (tries === 2 || same(after, box)) throw new Error(`${this.name}'s file didn't open`)
+    }
     expect(await open.boundingBox()).toEqual({ x: 0, y: 0, ...this.page.viewportSize() })
     const label = await open.locator('.dossier__identity .suspect-card').getAttribute('aria-label')
     if (!label) throw new Error(`${this.name} has no identity`)

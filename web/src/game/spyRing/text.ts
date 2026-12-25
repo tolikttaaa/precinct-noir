@@ -3,6 +3,7 @@ import type { RoomView, SpyRingEvent, SpyRingView } from '../../protocol/generat
 import { direction } from '../motion'
 import { genderOf, suspectName } from '../suspects'
 import { seatName } from '../shadowDuel/moves'
+import { seatMark } from '../seatMark'
 
 type Prompt = 'turn' | 'collapse_more'
 
@@ -28,9 +29,12 @@ export function spyLogLine(
   language: string,
   room: RoomView,
   event: SpyRingEvent,
+  /** Tag the players' names for the highlighter (see seatMark). */
+  marked = false,
 ): string | null {
   const name = (id: number) => suspectName(id, language)
-  const player = (seat: number) => seatName(room, seat)
+  const player = (seat: number) =>
+    marked ? seatMark(seat, seatName(room, seat)) : seatName(room, seat)
   switch (event.t) {
     case 'game_started':
       return event.sides.some((side) => side.length > 1)
@@ -85,12 +89,13 @@ export function spyCaseLog(
   events: readonly SpyRingEvent[],
   limit: number,
   publicOnly: boolean,
+  marked = false,
 ): string[] {
   const lines: string[] = []
   for (let i = events.length - 1; i >= 0 && lines.length < limit; i--) {
     const event = events[i]
     if (publicOnly && PRIVATE.has(event.t)) continue
-    const line = spyLogLine(t, language, room, event)
+    const line = spyLogLine(t, language, room, event, marked)
     if (line !== null) lines.push(line)
   }
   return lines

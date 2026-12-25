@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConnectionNotice, Masthead } from '../components/Chrome'
+import { CodeStamp } from '../components/CodeStamp'
 import { Lineup } from '../components/Lineup'
 import { playingIds } from '../components/seats'
 import { Link } from '../components/Link'
@@ -71,7 +72,6 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
   const mode = modes?.find((m) => m.id === room.mode)
   const max = mode?.maxPlayers ?? room.members.length
   const vipName = room.members.find((m) => m.id === room.vip)?.name
-  const address = `${window.location.host}/${code}`
   const duel = duelOf(state, room)
   const rematch = vipName === undefined ? '' : t('game.waitingForRematch', { name: vipName })
 
@@ -105,60 +105,100 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
     )
   }
 
+  const players = playingIds(room.members, room.seats, max)
+  // The typed sheet: the round's result, the players as notes, what the room waits for, the game.
+  const sheet = (
+    <>
+      {room.status === 'finished' && <RoundOver room={room} />}
+      <StoppedEarly room={room} />
+      <Lineup
+        members={room.members}
+        playing={players}
+        vip={room.vip}
+        mode={{ name: modeName(t, room.mode), players: max }}
+        // The free seats and "every seat is taken" only once the game's size is known.
+        openSeats={room.status === 'lobby' && mode ? Math.max(0, max - players.size) : undefined}
+      />
+      <p className="tv__status" role="status">
+        {room.status === 'in_game'
+          ? ''
+          : vipName === undefined
+            ? t('lobby.waitingForPlayers')
+            : room.status === 'lobby'
+              ? `${mode && players.size >= max ? `${t('lobby.allSeats')} ` : ''}${t('lobby.waitingForVip', { name: vipName })}`
+              : rematch}
+      </p>
+      {room.status === 'lobby' && (
+        <div className="tv__mode">
+          <h2 className="section-title">{modeName(t, room.mode)}</h2>
+          <p>{modeSummary(t, room.mode)}</p>
+        </div>
+      )}
+      {room.status === 'lobby' && <Version />}
+    </>
+  )
+  const folderLabel = t('game.folder.tv', { code })
+
+  // A walkthrough page or a game the TV can't draw keeps the left; the sheet stands beside it.
+  if (
+    room.status === 'in_game' ||
+    (room.status === 'lobby' && room.guide !== undefined && hasGuide(room.mode))
+  ) {
+    return (
+      <div className="screen screen--tv">
+        <Masthead music watching={room.watching} />
+        <ConnectionNotice connection={state.connection} />
+        <main className="tv">
+          {room.status === 'in_game' ? (
+            <GameUnderway room={room} />
+          ) : (
+            <GuideBoard mode={room.mode} page={room.guide as number} code={code} />
+          )}
+          <aside className="case-folder tv__side" aria-label={folderLabel}>
+            <div className="case-folder__tabs" aria-hidden="true">
+              <span className="case-folder__tab case-folder__tab--label">{folderLabel}</span>
+            </div>
+            <div className="case-folder__sheet">{sheet}</div>
+          </aside>
+        </main>
+      </div>
+    )
+  }
+
+  // The room's case folder, open like a book: the code stamped on the left with the way in, and on
+  // the right a typed sheet clipped in, with the players stuck on it as notes in their colours.
   return (
     <div className="screen screen--tv">
       <Masthead music watching={room.watching} />
       <ConnectionNotice connection={state.connection} />
-      <main className="tv">
-        {room.status === 'in_game' ? (
-          <GameUnderway room={room} />
-        ) : room.status === 'lobby' && room.guide !== undefined && hasGuide(room.mode) ? (
-          <GuideBoard mode={room.mode} page={room.guide} code={code} />
-        ) : (
-          <section className="folder" aria-labelledby="case-code">
-            <h1 className="folder__tab" id="case-code">
-              <span className="folder__label">{t('lobby.codeLabel')}</span>
+      <main className="tv tv--spread">
+        <section className="room-spread" aria-labelledby="case-code">
+          <span
+            className="case-folder__tab case-folder__tab--label room-spread__tab"
+            aria-hidden="true"
+          >
+            {folderLabel}
+          </span>
+          <div className="room-spread__cover">
+            <h1 id="case-code" className="visually-hidden">
+              {t('lobby.codeLabel')}
             </h1>
-            <div className="folder__front">
-              <p className="case-number" aria-label={code.split('').join(' ')}>
-                {code}
-              </p>
-              <div className="tv__join">
-                <QrCode value={`${window.location.origin}/${code}`} label={t('lobby.scan')} />
-                <div>
-                  <p className="tv__address">{t('lobby.joinAt', { address })}</p>
-                  <p className="hint">{t('lobby.scan')}</p>
-                </div>
+            <CodeStamp code={code} label={t('lobby.codeLabel')} />
+            <div className="tv__join room-spread__join">
+              <QrCode value={`${window.location.origin}/${code}`} label={t('lobby.scan')} />
+              <div>
+                <p className="tv__address room-spread__address">
+                  <span>{t('lobby.joinAt', { address: '' }).trim()}</span>{' '}
+                  <span className="room-spread__host">{window.location.host}/</span>
+                  <span className="room-spread__code">{code}</span>
+                </p>
+                <p className="hint">{t('lobby.scan')}</p>
               </div>
             </div>
-          </section>
-        )}
-        <div className="tv__side slate">
-          {room.status === 'finished' && <RoundOver room={room} />}
-          <StoppedEarly room={room} />
-          <Lineup
-            members={room.members}
-            playing={playingIds(room.members, room.seats, max)}
-            vip={room.vip}
-            mode={{ name: modeName(t, room.mode), players: max }}
-          />
-          <p className="tv__status" role="status">
-            {room.status === 'in_game'
-              ? ''
-              : vipName === undefined
-                ? t('lobby.waitingForPlayers')
-                : room.status === 'lobby'
-                  ? t('lobby.waitingForVip', { name: vipName })
-                  : rematch}
-          </p>
-          {room.status === 'lobby' && (
-            <div className="tv__mode">
-              <h2 className="section-title">{modeName(t, room.mode)}</h2>
-              <p>{modeSummary(t, room.mode)}</p>
-            </div>
-          )}
-          {room.status === 'lobby' && <Version />}
-        </div>
+          </div>
+          <div className="room-spread__spine" aria-hidden="true" />
+          <div className="case-folder__sheet room-spread__sheet">{sheet}</div>
+        </section>
       </main>
     </div>
   )

@@ -40,7 +40,7 @@ const bar = () => within(screen.getByRole('contentinfo'))
 const sent = (choice: object, decisionId = 7) => ({ t: 'act', decisionId, choice })
 
 const tab = (name: string) => screen.getByRole('tab', { name })
-const panel = () => within(screen.getByRole('tabpanel'))
+const panel = () => within(document.getElementById('action-panel') as HTMLElement)
 
 describe('the killer’s phone', () => {
   it('opens on the first kill: the other actions say why they must wait', () => {
@@ -155,7 +155,7 @@ describe('the killer’s phone', () => {
       stop,
     ])
     expect(screen.getByText(/can close up again/)).toBeInTheDocument()
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: 'Actions' })).toBeNull()
     expect(bar().getByText('Ready: one body from each line.')).toBeInTheDocument()
     fireEvent.click(bar().getByRole('button', { name: 'Collapse again' }))
     expect(send).toHaveBeenCalledWith(
@@ -181,7 +181,7 @@ describe('the killer’s phone', () => {
   it('waits during the other player’s turn, with the room buttons out of the way', () => {
     phone(duelView({ me: killer, pending: { id: 8, actor: 1, kind: 'turn', prompt: 'turn' } }))
     expect(screen.getByText('Bob to move.')).toBeInTheDocument()
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: 'Actions' })).toBeNull()
     expect(bar().queryByRole('button')).toBeNull()
     expect(screen.getByRole('main')).toContainElement(
       screen.getByRole('button', { name: 'End game' }),
@@ -213,7 +213,7 @@ describe('the inspector’s phone', () => {
 
   it('picks an identity from the four drawn cards, or on the city by a switch', () => {
     const { send } = choosing([3, 4, 5, 6], 'choose_identity')
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: 'Actions' })).toBeNull()
     expect(bar().getByText('Tap a card to choose it.')).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Cards', checked: true })).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'The city' })).toBeNull()
@@ -423,16 +423,30 @@ describe('around the board', () => {
       pending: undefined,
       outcome: { winners: [0], reason: 'kill_quota' },
     })
+    const scrolled = vi.mocked(Element.prototype.scrollIntoView)
     const { update } = phone(playing)
-    expect(window.scrollTo).not.toHaveBeenCalled()
+    expect(scrolled).not.toHaveBeenCalled()
+    // Reading the case when the round ends: the folder turns back to the turn sheet, verdict in view.
+    fireEvent.click(screen.getByRole('tab', { name: 'The case' }))
     update(over)
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    expect(screen.getByRole('tab', { name: 'Your turn' })).toHaveAttribute('aria-selected', 'true')
+    expect(scrolled).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' })
+    expect(scrolled.mock.contexts.at(-1)).toHaveTextContent('Case closed')
     cleanup()
     const reduce = vi.fn(() => ({ matches: true }) as MediaQueryList)
     vi.stubGlobal('matchMedia', reduce)
     phone(over)
     expect(reduce).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)')
-    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' })
+    expect(scrolled).toHaveBeenLastCalledWith({ block: 'start', behavior: 'auto' })
     vi.unstubAllGlobals()
+  })
+
+  it('puts the players’ notes on the case sheet, the key to the colours in the log', () => {
+    phone(duelView({ me: killer, pending: undefined }))
+    const notes = screen
+      .getByRole('tabpanel', { name: 'The case' })
+      .querySelectorAll<HTMLElement>('.duel-seats__seat')
+    expect(notes).toHaveLength(2)
+    expect(notes[0]).toHaveTextContent('Killer')
   })
 })

@@ -10,6 +10,8 @@ import type {
 import { seatName } from '../shadowDuel/moves'
 import { sideOf } from '../spyRing/spy'
 import { agencyName } from '../spyRing/text'
+import { seatColor } from '../seatColors'
+import type { BoardTag } from '../Board'
 
 /** One player as only an observer sees them. */
 export interface XraySeat {
@@ -85,27 +87,22 @@ export function hitXray(t: TFunction, room: RoomView, view: HitListView): Xray |
   }
 }
 
-/** Name tags for the board: which suspect each player is hiding as. */
-export function identityTags(xray: Xray): Map<number, string> {
-  const tags = new Map<number, string>()
-  for (const seat of xray.seats) {
-    if (seat.identity !== undefined) tags.set(seat.identity, seat.name)
+/** Name tags for the board: which suspect each player (or only [only]) is hiding as, in their note's colour. */
+export function identityTags(
+  xray: Xray,
+  color: (seat: number) => string,
+  only?: XraySeat,
+): Map<number, BoardTag> {
+  const tags = new Map<number, BoardTag>()
+  for (const seat of only ? [only] : xray.seats) {
+    if (seat.identity !== undefined)
+      tags.set(seat.identity, { name: seat.name, color: color(seat.seat) })
   }
   return tags
 }
 
 /** One colour per seat, for the dots on the board and the key beside it. Told apart by name too, never by colour alone. */
-export const SEAT_COLORS = [
-  '#e5484d',
-  '#3e9bff',
-  '#f5c542',
-  '#46c27a',
-  '#c47cff',
-  '#ff8a3d',
-  '#2fd4d4',
-  '#ff6fb5',
-  '#a8b46a',
-] as const
+export { SEAT_COLORS } from '../seatColors'
 
 /** Where one hidden player could be, as the chosen eyes see it. */
 export interface Hunt {
@@ -118,9 +115,13 @@ export interface Hunt {
 /**
  * Where each player could be. Through one player's eyes ([lens] is their seat): where they think each other
  * player could be. With the whole truth ([lens] undefined): for each player, every suspect at least one rival
- * still can't rule out (partners in an agency don't count as rivals).
+ * still can't rule out (partners in an agency don't count as rivals). Each wears [color], their note's.
  */
-export function hunts(xray: Xray, lens?: number): Hunt[] {
+export function hunts(
+  xray: Xray,
+  lens?: number,
+  color: (seat: number) => string = seatColor,
+): Hunt[] {
   const sideOf = (seat: number) => xray.seats.find((s) => s.seat === seat)?.role
   const result: Hunt[] = []
   for (const target of xray.seats) {
@@ -136,7 +137,7 @@ export function hunts(xray: Xray, lens?: number): Hunt[] {
     result.push({
       seat: target.seat,
       name: target.name,
-      color: SEAT_COLORS[target.seat % SEAT_COLORS.length],
+      color: color(target.seat),
       suspects: new Set(about.flatMap((h) => h.suspects)),
     })
   }

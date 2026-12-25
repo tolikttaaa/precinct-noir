@@ -38,8 +38,11 @@ export function DuelTv({
           labels
         />
       </section>
-      <TvSide slot={side}>
-        <DuelSeats room={room} view={view} />
+      <TvSide
+        code={room.code}
+        slot={side}
+        stickers={<DuelSeats room={room} view={view} notes={marks?.notes} />}
+      >
         <p className="duel-tv__turn">{t('duel.turn', { turn: view.turn })}</p>
         <KillMeter view={view} />
         {view.outcome ? (
@@ -52,8 +55,9 @@ export function DuelTv({
         {status && <p className="tv__status">{status}</p>}
         {/* Once the case is closed, the verdict and the reveal fill the panel; the log would push off screen. */}
         {!view.outcome && <CaseLog room={room} events={events} limit={6} publicOnly />}
-        <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>
-        {view.discard.length > 0 && (
+        {/* Once the round is over the verdict needs the room: the deck and face-up cards make way. */}
+        {!view.outcome && <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>}
+        {!view.outcome && view.discard.length > 0 && (
           <p className="hint">
             {t('duel.faceUp')}:{' '}
             {view.discard.map((id) => suspectName(id, i18n.language)).join(', ')}

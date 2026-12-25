@@ -69,6 +69,11 @@ const ru = {
   },
   lobby: {
     codeLabel: 'Код комнаты',
+    openSeats_one: '+ ещё {{count}} место',
+    openSeats_few: '+ ещё {{count}} места',
+    openSeats_many: '+ ещё {{count}} мест',
+    openSeats_other: '+ ещё {{count}} места',
+    allSeats: 'Все места заняты.',
     joinAt: 'Входите на {{address}}',
     scan: 'Или наведите сюда камеру телефона',
     players: 'Игроки',
@@ -175,6 +180,13 @@ const ru = {
   },
   game: {
     inProgress: 'Идёт «{{mode}}»',
+    folder: {
+      label: 'Папка дела',
+      turn: 'Ход',
+      case: 'Дело',
+      more: 'Ещё',
+      tv: 'Дело {{code}}',
+    },
     round: 'Раунд {{round}}',
     boardPending: 'Поле этой игры в этой версии недоступно.',
     seat: 'Вы играете в этом раунде.',

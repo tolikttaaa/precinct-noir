@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConnectionNotice, Masthead } from '../components/Chrome'
 import { Lineup } from '../components/Lineup'
@@ -6,7 +6,7 @@ import { playingIds } from '../components/seats'
 import { hitOf } from '../game/hitList/hit'
 import { HitTv } from '../game/hitList/HitTv'
 import { hitLogLine } from '../game/hitList/text'
-import { XrayFile } from '../game/observer/XrayFile'
+import { SeatNote, XrayFile } from '../game/observer/XrayFile'
 import { LeadsKey, ViewSheet } from '../game/observer/Leads'
 import { ObserverFolder } from '../game/observer/ObserverFolder'
 import type { SideSlot } from '../game/TvSide'
@@ -23,6 +23,8 @@ import {
 import { DuelTv } from '../game/shadowDuel/DuelTv'
 import { duelOf } from '../game/shadowDuel/moves'
 import { logLine } from '../game/shadowDuel/text'
+import { spyNoteColor } from '../game/spyRing/colors'
+import { seatColor } from '../game/seatColors'
 import { spyOf } from '../game/spyRing/spy'
 import { SpyTv } from '../game/spyRing/SpyTv'
 import { spyLogLine } from '../game/spyRing/text'
@@ -102,7 +104,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const { state } = useRoom(code, 'observer', credentials)
   const modes = useModes()
   /** Whose eyes the board is seen through; undefined for the whole truth. */
-  const [lens, setLens] = useState<number>()
+  const [chosen, setLens] = useState<number>()
   const [leadsOn, setLeadsOn] = useState(false)
 
   useEffect(() => {
@@ -113,7 +115,6 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const duel = room && duelOf(state, room)
   const spy = room && spyOf(state, room)
   const hit = room && hitOf(state, room)
-  const seen = through(state, lens)
   const xray: Xray | undefined = room
     ? duel
       ? duelXray(t, room, duel.view)
@@ -123,20 +124,28 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
           ? hitXray(t, room, hit.view)
           : undefined
     : undefined
-  const huntList = useMemo(() => (xray ? hunts(xray, lens) : []), [xray, lens])
-  const own = lens === undefined ? undefined : xray?.seats.find((s) => s.seat === lens)
-  const marks = useMemo((): ObserverMarks | undefined => {
+  // Eyes chosen for a player who is no longer in the game (a new round with fewer) fall back to the truth.
+  const own = chosen === undefined ? undefined : xray?.seats.find((s) => s.seat === chosen)
+  const lens = own?.seat
+  const seen = through(state, lens)
+  // Every mark of a player (note, tag, dots, key) wears the colour of their note.
+  const color = (seat: number) => (spy ? spyNoteColor(spy.view, seat) : seatColor(seat))
+  const huntList = xray ? hunts(xray, lens, color) : []
+  const marks = ((): ObserverMarks | undefined => {
     if (!xray) return undefined
-    const tags = own
-      ? new Map(own.identity === undefined ? [] : [[own.identity, own.name]])
-      : identityTags(xray)
+    // Through one player's eyes, only their own tag shows.
     return {
-      tags,
+      tags: identityTags(xray, color, own),
       mine: own?.identity,
       evidence: own?.hand && new Set(own.hand),
       dots: leadsOn ? huntDots(huntList) : undefined,
+      // Each player's secrets on their note; through one player's eyes, only that player's.
+      notes: (seat) => {
+        const s = xray.seats.find((x) => x.seat === seat)
+        return s && (!own || own.seat === seat) ? <SeatNote seat={s} /> : undefined
+      },
     }
-  }, [xray, own, leadsOn, huntList])
+  })()
 
   if (state.ending) {
     return (
@@ -168,9 +177,10 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const seenDuel = duel && duelOf(seen, room)
   const seenSpy = spy && spyOf(seen, room)
   const seenHit = hit && hitOf(seen, room)
-  // The TV's side panel goes in the folder, under its first tab, beside the view controls and the file.
+  // The TV's side panel goes in the folder, under its first tab, beside the view controls and the file;
+  // the players' notes stay on its edge, and the hints' key goes on the View sheet with the switch.
   const folder: SideSlot | undefined = xray
-    ? (game) => (
+    ? (game, seats) => (
         <ObserverFolder
           game={game}
           viewLabel={
@@ -183,10 +193,12 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
               onLens={setLens}
               on={leadsOn}
               onToggle={setLeadsOn}
-            />
+            >
+              {leadsOn && <LeadsKey hunts={huntList} />}
+            </ViewSheet>
           }
           file={<XrayFile xray={xray} secrets={secrets} only={own} />}
-          stickers={leadsOn ? <LeadsKey hunts={huntList} /> : undefined}
+          stickers={seats}
         />
       )
     : undefined
