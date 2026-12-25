@@ -32,12 +32,12 @@ describe('coversOf', () => {
 })
 
 /** Three notes in a list laid out as [direction], inside the folder's edge, each with a marked head. */
-function pile(direction: 'column' | 'row', rowGap = '10px', moving?: number) {
+function pile(direction: 'column' | 'row', rowGap = '10px') {
   const notes = () => (
     <Stickers>
       <ul style={{ display: 'flex', flexDirection: direction, rowGap }}>
         {[0, 1, 2].map((i) => (
-          <li key={i} data-moving={i === moving || undefined}>
+          <li key={i}>
             <span data-head={i === 0 ? '' : undefined}>Note {i}</span>
           </li>
         ))}
@@ -90,13 +90,6 @@ describe('Stickers', () => {
     expect(watched).toHaveLength(4)
     unmount()
     expect(disconnect).toHaveBeenCalled()
-  })
-
-  it('slides nothing under the note whose turn it is, which lies on top whole', () => {
-    vi.stubGlobal('ResizeObserver', undefined)
-    measure(300)
-    // 320 in 300: the middle note is moving, so the last note stays clear of it and the second takes all 20.
-    expect(pile('column', '10px', 1).covers()).toEqual(['', '20px', '0px'])
   })
 
   it('counts no gap when the list sets none', () => {

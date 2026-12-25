@@ -2931,6 +2931,12 @@ button.suspect-card:focus-visible {
   transform-origin: bottom center;
 }
 
+/* Who is in front: the note under the pointer, then the note whose turn it is (in a team game, its
+   agency's whole card), then the rest in order. */
+.case-folder__stickers .spy-notes > .spy-notes__file:has([data-moving]) {
+  z-index: 1;
+}
+
 /* Lifted to the front with barely a glow; the note whose turn it is stays the biggest and brightest. */
 .case-folder__stickers > ul > li:is(.duel-seats__seat, .spy-sides__side, .spy-notes > li):hover {
   z-index: 3;

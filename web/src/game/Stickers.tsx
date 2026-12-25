@@ -30,9 +30,6 @@ export function Stickers({ children }: { children: ReactNode }) {
       const room = edge.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom)
       const heights = notes.map((note) => note.offsetHeight)
       const heads = notes.map((note) => {
-        // The note whose turn it is lies on top of the pile, whole: were the next note slid under it, its
-        // head would be hidden. So nothing slides under it, as if it were all head.
-        if (note.hasAttribute('data-moving')) return Infinity
         const head = note.querySelector<HTMLElement>('[data-head]')
         return head ? head.offsetTop + head.offsetHeight + HEAD_MARGIN : 0
       })
