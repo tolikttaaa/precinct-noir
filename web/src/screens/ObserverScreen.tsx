@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConnectionNotice, Masthead } from '../components/Chrome'
 import { Lineup } from '../components/Lineup'
@@ -104,7 +104,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const { state } = useRoom(code, 'observer', credentials)
   const modes = useModes()
   /** Whose eyes the board is seen through; undefined for the whole truth. */
-  const [lens, setLens] = useState<number>()
+  const [chosen, setLens] = useState<number>()
   const [leadsOn, setLeadsOn] = useState(false)
 
   useEffect(() => {
@@ -115,7 +115,6 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
   const duel = room && duelOf(state, room)
   const spy = room && spyOf(state, room)
   const hit = room && hitOf(state, room)
-  const seen = through(state, lens)
   const xray: Xray | undefined = room
     ? duel
       ? duelXray(t, room, duel.view)
@@ -125,12 +124,16 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
           ? hitXray(t, room, hit.view)
           : undefined
     : undefined
-  const huntList = useMemo(() => (xray ? hunts(xray, lens) : []), [xray, lens])
-  const own = lens === undefined ? undefined : xray?.seats.find((s) => s.seat === lens)
-  const marks = useMemo((): ObserverMarks | undefined => {
+  // Eyes chosen for a player who is no longer in the game (a new round with fewer) fall back to the truth.
+  const own = chosen === undefined ? undefined : xray?.seats.find((s) => s.seat === chosen)
+  const lens = own?.seat
+  const seen = through(state, lens)
+  // Every mark of a player (note, tag, dots, key) wears the colour of their note.
+  const color = (seat: number) => (spy ? spyNoteColor(spy.view, seat) : seatColor(seat))
+  const huntList = xray ? hunts(xray, lens, color) : []
+  const marks = ((): ObserverMarks | undefined => {
     if (!xray) return undefined
-    // A tag wears its player's note colour; through one player's eyes, only their own tag shows.
-    const color = (seat: number) => (spy ? spyNoteColor(spy.view, seat) : seatColor(seat))
+    // Through one player's eyes, only their own tag shows.
     return {
       tags: identityTags(xray, color, own),
       mine: own?.identity,
@@ -142,7 +145,7 @@ function ObserverRoom({ code, credentials }: { code: string; credentials: Creden
         return s && (!own || own.seat === seat) ? <SeatNote seat={s} /> : undefined
       },
     }
-  }, [xray, own, leadsOn, huntList, spy])
+  })()
 
   if (state.ending) {
     return (

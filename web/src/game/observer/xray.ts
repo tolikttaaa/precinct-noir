@@ -115,9 +115,13 @@ export interface Hunt {
 /**
  * Where each player could be. Through one player's eyes ([lens] is their seat): where they think each other
  * player could be. With the whole truth ([lens] undefined): for each player, every suspect at least one rival
- * still can't rule out (partners in an agency don't count as rivals).
+ * still can't rule out (partners in an agency don't count as rivals). Each wears [color], their note's.
  */
-export function hunts(xray: Xray, lens?: number): Hunt[] {
+export function hunts(
+  xray: Xray,
+  lens?: number,
+  color: (seat: number) => string = seatColor,
+): Hunt[] {
   const sideOf = (seat: number) => xray.seats.find((s) => s.seat === seat)?.role
   const result: Hunt[] = []
   for (const target of xray.seats) {
@@ -133,7 +137,7 @@ export function hunts(xray: Xray, lens?: number): Hunt[] {
     result.push({
       seat: target.seat,
       name: target.name,
-      color: seatColor(target.seat),
+      color: color(target.seat),
       suspects: new Set(about.flatMap((h) => h.suspects)),
     })
   }

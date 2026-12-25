@@ -196,7 +196,12 @@ export function SpyOutcome({ room, view }: { room: RoomView; view: SpyRingView }
           {view.reveal.identities.map((id, seat) => (
             <li key={seat} className="reveal__seat">
               <p className="reveal__who">
-                <span>{seatName(room, seat)}</span>
+                <span
+                  className="reveal__name log-mark"
+                  style={{ '--seat': spyNoteColor(view, seat) } as CSSProperties}
+                >
+                  {seatName(room, seat)}
+                </span>
               </p>
               <SuspectCard id={id} />
             </li>

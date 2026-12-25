@@ -72,6 +72,11 @@ describe('xray', () => {
         [1, [4]],
       ])
       expect(list[0].color).not.toBe(list[1].color)
+      // Given the notes' colours (a team game's), the dots and the key wear the same.
+      expect(hunts(agencies, undefined, (seat) => `note-${seat}`).map((h) => h.color)).toEqual([
+        'note-0',
+        'note-1',
+      ])
     })
 
     it('through one player’s eyes, shows only their own hunches, about everyone else', () => {

@@ -119,7 +119,12 @@ export function Outcome({ room, view, outcome }: OutcomeProps) {
                 <Stamp tone={s.role === 'killer' ? 'red' : 'blue'}>
                   {t(`duel.role.${s.role}`)}
                 </Stamp>
-                <span>{seatName(room, s.seat)}</span>
+                <span
+                  className="reveal__name log-mark"
+                  style={{ '--seat': seatColor(s.seat) } as CSSProperties}
+                >
+                  {seatName(room, s.seat)}
+                </span>
               </p>
               {s.identity === undefined ? (
                 <p className="hint">{t('duel.over.noIdentity')}</p>

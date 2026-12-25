@@ -49,7 +49,11 @@ export function PlayerFolder({
   useEffect(() => {
     if (!over) return
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    turnRef.current?.scrollIntoView?.({ block: 'start', behavior: still ? 'auto' : 'smooth' })
+    // The turn sheet is always in the page, so the ref is set by the time this runs.
+    const turn = turnRef.current as HTMLElement
+    // On a laptop the sheet scrolls inside itself: back to its top, where the verdict is.
+    turn.scrollTop = 0
+    turn.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
   }, [over])
   const onKey = (event: KeyboardEvent) => {
     const at = SHEETS.indexOf(open)
