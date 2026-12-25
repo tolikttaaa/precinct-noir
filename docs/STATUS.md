@@ -4,7 +4,7 @@
 > built, and what is next, so development can resume from any point (a new session, a new agent,
 > or after a break). Update it in every milestone PR.
 >
-> **Last updated:** 2026-12-25. **`v0.4.0` is released** (2026-12-25): observers part two (O2 #51), same-size leaning cards (B1 #52) and case folders on every screen (D1 #53). Before it: `v0.3.2` with observers (O1), Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39, `v0.3.0`). Next: M8, Cat Burglar (M8a engine and server #57, M8b screens in review).
+> **Last updated:** 2026-12-25. **`v0.5.0` is released** (2026-12-25) with **Cat Burglar** (M8a #57, M8b #58). Before it: `v0.4.0` with observers part two (O2 #51), same-size leaning cards (B1 #52) and case folders on every screen (D1 #53); `v0.3.2` with observers (O1), Shadow Duel (M5–M5c), versioning (V), the new home screen (H), the rules as typed pages in a file (P3), music and game sounds (P4), **Spy Ring** (M6, `v0.2.0`) and **The Hit List** (M7 #39, `v0.3.0`). Next: L (case log names point at the board, owner's idea; grill and mockups first), then M9.
 >
 > **Legend:** ✅ done and merged · 🟡 done on a branch / PR open · ⬜ not started · ⚠️ known issue or follow-up
 
@@ -88,13 +88,13 @@ spec) in [RULES.md](RULES.md). This file summarises them and tracks progress aga
 | O2 | Observers: through each player's eyes, and where each player could still be (a switch, as coloured dots) | ✅ | #51 |
 | B1 | Board cards: one size for every card, a slight lean on the TV (`--card-tilt-max`, 3°), straight on players' screens or by a masthead toggle (owner's request, 2026-12-25) | ✅ | #52 |
 | D1 | Case folders on the TV and the players' screens: typed paper, players as coloured sticky notes, names highlighted in the log; on a phone the board comes first | ✅ (`v0.4.0`) | #53 |
-| M8a | Cat Burglar: engine rules, projections, server support (hidden from the home screen) | 🟡 #57 | – |
-| M8b | Cat Burglar: board and phone screens (mockups first, owner's choice), guide EN/RU, browser game; then selectable | 🟡 (this PR) | – |
+| M8a | Cat Burglar: engine rules, projections, server support (hidden from the home screen) | ✅ (`v0.5.0`) | #57 |
+| M8b | Cat Burglar: board and phone screens (mockups first, owner's choice), guide EN/RU, browser game; then selectable → `v0.5.0` | ✅ (`v0.5.0`) | #58 |
 | M9 | Feds vs. Mob | ⬜ | – |
 | M10 | Casino Heist | ⬜ | – |
 | M11 | Hardening & polish, incl. remote-play polish | ⬜ | – |
 
-**Next action:** merge M8a (#57) and M8b; release Cat Burglar; then M9.
+**Next action:** L, clickable case log names (STATUS §5, owner's feature requests): grill, then mockups. Then M9.
 
 **Order of the next steps** (owner's choice, 2026-11-06; changed 2026-11-07): portraits first after all, because the owner asked for an evidence-wall background with the suspects on it, then the playable board. M5 then makes Shadow Duel playable, with the portraits on its case-file cards. Every later mode ships with its own UI in its milestone. TV + phones get the polish first; remote play on one's own device is polished last (M11).
 
@@ -414,11 +414,11 @@ line. The possible cells reflect what the hidden player's **opponents** could de
 - [x] **Spy Ring TV:** the interrogated square is one bright frame, and the suspect asked about has a thinner
   frame of its own (owner's request).
 
-### M8: Cat Burglar 🟡 (two PRs, owner's choice 2026-12-25)
+### M8: Cat Burglar ✅ (two PRs, owner's choice 2026-12-25; `v0.5.0`)
 Owner's answers (2026-12-25): match play is a lobby switch, off by default; a wrong accusation is just a miss;
 two PRs like M6; the board's look gets 2–3 mockups before the screens are built.
 
-**M8a: engine and server 🟡**
+**M8a: engine and server ✅ (#57)**
 - [x] Engine `modes/masterthief/CatBurglar.kt` (`master_thief`): 2 players, 5×5, treasure on every suspect, no deaths
   and no collapse. The Chief's officers are posted first (`MT-1`: the first card is plainclothes; with
   `chiefChoosesOfficers` the Chief draws three and picks), then the Thief draws three and picks the active identity.
@@ -435,7 +435,7 @@ two PRs like M6; the board's look gets 2–3 mockups before the screens are buil
   matches); leak tests; hunches always hold the truth; golden v1 snapshot.
 - [x] Server: `app.hidden-modes` defaults to `master_thief` until M8b; the protocol types are generated.
 
-**M8b: screens 🟡**
+**M8b: screens ✅ (#58)**
 - [x] Mockups of the board marks; the owner's pick (2026-12-25): a small gold money bag with `$` in each card's
   top-right corner while its treasure is there (not round, so it never looks like an observer's dot, bottom right);
   a uniformed officer wears a navy "Police" ribbon across the card's top-left corner (a frame was tried first and
@@ -457,7 +457,7 @@ Each mode follows the same recipe: engine rules + tests (every pinned ID) → pr
 |---|---|---|---|---|---|
 | M6 | Spy Ring (`spy_games`) | 3–6, 8, 9; 5×5 / 6×6 / 7×7 | RULES §3 | `SP-1`, `SP-2`, `SP-3`, `SP-6`; variants `teamsShareIdentities`, `sevenPlayers`, `forceFreeForAll` | agencies (teams), trophies, catch + redraw (`IdentityDraw`), interrogate N[T] |
 | M7 ✅ | The Hit List (`hitman_sleuth`) | 2; 5×5 | RULES §4 | `HS-1`…`HS-7`; variant `hitListVisibleToHitman` | face-down hit list (never projected), escape, expose |
-| M8 🟡 | Cat Burglar (`master_thief`) | 2; 5×5 | RULES §5 | `MT-1`…`MT-5`; variants `chiefChoosesOfficers`, `matchPlay` | treasure tokens, officer markers, quick disguise, FORCED free grab, optional match play |
+| M8 ✅ | Cat Burglar (`master_thief`) | 2; 5×5 | RULES §5 | `MT-1`…`MT-5`; variants `chiefChoosesOfficers`, `matchPlay` | treasure tokens, officer markers, quick disguise, FORCED free grab, optional match play |
 | M9 | Feds vs. Mob (`fbi_mafia`) | 6 or 8; 6×6 / 7×7 | RULES §6 | `FM-1`…`FM-4`, `FM-6`, `FM-8`…`FM-14`; variants `fedsNeedOneMore`, `protectionConsumedOnUse` | 8 roles, team identities, arrests, bomb chains (`ChainNext`), threats, the Protect REACTION, deferred cleanup |
 | M10 | Casino Heist (`heist`) | 5–7; 7×7 | RULES §7 | `HX-1`…`HX-12`; variants `officerCount`, `hiddenThiefRoles`, `shareIdentityUpdates`, `stunBlocksLineShift` | vault/theft-token state, overt/covert cadence, tiered role deck, Security Chief |
 

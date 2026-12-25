@@ -9,10 +9,12 @@ were recorded for: the TV on top, the players' laptops and phones below.
 
 ## Unreleased
 
+## [v0.5.0](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.5.0): Cat Burglar (2026-12-25)
+
 **New game: Cat Burglar,** for two. A cat burglar hides among the suspects and robs the city one treasure at a
 time; the police chief posts officers and tries to make the arrest before all 25 treasures are gone.
 
-![The TV during Cat Burglar: the city with a money bag on every card that still has its treasure, two officers with a blue “Police” ribbon across the corner, and the case folder with the haul](docs/changelog/unreleased/cat-burglar-tv.jpg)
+![The TV during Cat Burglar: the city with a money bag on every card that still has its treasure, two officers with a blue “Police” ribbon across the corner, and the case folder with the haul](docs/changelog/v0.5.0/cat-burglar-tv.jpg)
 
 - **On the board,** every suspect who still has their treasure carries a small gold money bag with `$` in the
   corner of their card. A uniformed officer wears a navy “Police” ribbon across the card's corner.
@@ -24,14 +26,14 @@ time; the police chief posts officers and tries to make the arrest before all 25
   only a miss. Swearing in puts the top card in uniform, the chief sends one officer home, and the burglar gets
   a free grab.
 
-![The cat burglar's turn on a laptop: the suspects they can rob are lit, two officers wear the Police ribbon, and the folder's Steal tab is open](docs/changelog/unreleased/cat-burglar-laptop.jpg)
+![The cat burglar's turn on a laptop: the suspects they can rob are lit, two officers wear the Police ribbon, and the folder's Steal tab is open](docs/changelog/v0.5.0/cat-burglar-laptop.jpg)
 
 - **Two switches in the lobby:** the chief picks the plainclothes officer from three cards, and match play (two
   games, swapping sides; the bigger haul wins the match, and equal hauls are a draw).
 - **How to play** has ten typed pages for Cat Burglar in English and Russian, with little city diagrams.
 - **Observers** see who the burglar is, the officers and the next cards, and where each of them could be.
 
-![The police chief's phone: the Swear in tab explains the move, and one button does it](docs/changelog/unreleased/cat-burglar-phone.jpg)
+![The police chief's phone: the Swear in tab explains the move, and one button does it](docs/changelog/v0.5.0/cat-burglar-phone.jpg)
 
 ## [v0.4.0](https://github.com/tolikttaaa/precinct-noir/releases/tag/v0.4.0): case folders (2026-12-25)
 
