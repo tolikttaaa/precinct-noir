@@ -162,7 +162,12 @@ export function Board(props: Props) {
           <span className="board__treasure" role="img" aria-label={t('board.treasure')} />
         )}
         {tile.officer && (
-          <span className="board__badge" role="img" aria-label={t('board.officer')} />
+          <>
+            <span className="board__ribbon" aria-hidden="true">
+              <span>{t('board.police')}</span>
+            </span>
+            <span className="board__badge" role="img" aria-label={t('board.officer')} />
+          </>
         )}
         {marks?.tags?.has(tile.id) && (
           <span

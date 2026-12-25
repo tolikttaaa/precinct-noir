@@ -716,7 +716,7 @@ const ru = {
       },
     },
   },
-  board: { treasure: 'Сокровище', officer: 'Офицер в форме' },
+  board: { treasure: 'Сокровище', officer: 'Офицер в форме', police: 'Полиция' },
   guide: {
     title: 'Как играть: «{{mode}}»',
     back: 'Назад',

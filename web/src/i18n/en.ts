@@ -679,7 +679,7 @@ const en = {
       },
     },
   },
-  board: { treasure: 'Treasure', officer: 'Officer in uniform' },
+  board: { treasure: 'Treasure', officer: 'Officer in uniform', police: 'Police' },
   guide: {
     title: 'How to play {{mode}}',
     back: 'Back',

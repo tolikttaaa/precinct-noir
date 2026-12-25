@@ -2522,18 +2522,40 @@ button.suspect-card:focus-visible {
   top: 24%;
 }
 
-/* A uniformed officer: a dark-navy frame piped in brass, unlike the light-blue "this is you" glow, and a
-   blue shield badge low on the left, clear of the file number. */
-.board__cell[data-officer] > .board__card::before {
-  content: '';
+/* A uniformed officer: a navy "Police" ribbon piped in brass across the card's top-left corner (owner's pick
+   after trying a frame: the card keeps its size, nothing reaches the neighbours, and it can't pass for the
+   light-blue "this is you" glow), and a blue shield badge low on the left. Sized by the card's width. */
+.board__card {
+  container-type: inline-size;
+}
+
+.board__ribbon {
   position: absolute;
-  inset: -7px;
-  border: 4px solid #2b4a78;
-  border-radius: 5px;
-  box-shadow:
-    inset 0 0 0 2px var(--brass-light),
-    0 0 0 2px var(--brass-light);
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 60%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-top-left-radius: 4px;
   pointer-events: none;
+}
+
+.board__ribbon > span {
+  position: absolute;
+  top: 22%;
+  left: -33%;
+  width: 142%;
+  padding: 2.6cqi 0 1.8cqi;
+  border-block: max(1.5px, 0.9cqi) solid var(--brass-light);
+  color: #f3ecda;
+  background: linear-gradient(#36608f, #22406b);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.6);
+  font: 800 11cqi / 1 var(--font-display);
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-45deg);
 }
 
 .board__badge {

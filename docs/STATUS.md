@@ -438,8 +438,9 @@ two PRs like M6; the board's look gets 2–3 mockups before the screens are buil
 **M8b: screens 🟡**
 - [x] Mockups of the board marks; the owner's pick (2026-12-25): a small gold money bag with `$` in each card's
   top-right corner while its treasure is there (not round, so it never looks like an observer's dot, bottom right);
-  a uniformed officer wears a dark-navy frame with brass piping (unlike the light-blue "this is you" frame) and a
-  blue shield badge low on the left; the haul counter is a row of bags.
+  a uniformed officer wears a navy "Police" ribbon across the card's top-left corner (a frame was tried first and
+  dropped: it grew the card and clashed with the "this is you" frame) and a blue shield badge low on the left;
+  the haul counter is a row of bags.
 - [x] TV (`game/catBurglar/CatTv.tsx`) and phones (`CatPhone.tsx`): seats, the haul, the case log, the outcome
   with the reveal and both hauls in match play; tabs Steal, Disguise, Shift and Accuse, Swear in, Shift; the
   setup choices, the dismissal and the free grab as their own decisions.
