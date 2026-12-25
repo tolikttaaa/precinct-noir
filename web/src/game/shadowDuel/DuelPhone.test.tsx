@@ -423,16 +423,30 @@ describe('around the board', () => {
       pending: undefined,
       outcome: { winners: [0], reason: 'kill_quota' },
     })
+    const scrolled = vi.mocked(Element.prototype.scrollIntoView)
     const { update } = phone(playing)
-    expect(window.scrollTo).not.toHaveBeenCalled()
+    expect(scrolled).not.toHaveBeenCalled()
+    // Reading the case when the round ends: the folder turns back to the turn sheet, verdict in view.
+    fireEvent.click(screen.getByRole('tab', { name: 'The case' }))
     update(over)
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    expect(screen.getByRole('tab', { name: 'Your turn' })).toHaveAttribute('aria-selected', 'true')
+    expect(scrolled).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' })
+    expect(scrolled.mock.contexts.at(-1)).toHaveTextContent('Case closed')
     cleanup()
     const reduce = vi.fn(() => ({ matches: true }) as MediaQueryList)
     vi.stubGlobal('matchMedia', reduce)
     phone(over)
     expect(reduce).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)')
-    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' })
+    expect(scrolled).toHaveBeenLastCalledWith({ block: 'start', behavior: 'auto' })
     vi.unstubAllGlobals()
+  })
+
+  it('puts the players’ notes on the case sheet, the key to the colours in the log', () => {
+    phone(duelView({ me: killer, pending: undefined }))
+    const notes = screen
+      .getByRole('tabpanel', { name: 'The case' })
+      .querySelectorAll<HTMLElement>('.duel-seats__seat')
+    expect(notes).toHaveLength(2)
+    expect(notes[0]).toHaveTextContent('Killer')
   })
 })

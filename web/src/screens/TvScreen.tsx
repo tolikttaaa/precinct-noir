@@ -116,7 +116,8 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
         playing={players}
         vip={room.vip}
         mode={{ name: modeName(t, room.mode), players: max }}
-        openSeats={room.status === 'lobby' ? Math.max(0, max - players.size) : undefined}
+        // The free seats and "every seat is taken" only once the game's size is known.
+        openSeats={room.status === 'lobby' && mode ? Math.max(0, max - players.size) : undefined}
       />
       <p className="tv__status" role="status">
         {room.status === 'in_game'
@@ -124,7 +125,7 @@ function TvRoom({ code, credentials }: { code: string; credentials: Credentials 
           : vipName === undefined
             ? t('lobby.waitingForPlayers')
             : room.status === 'lobby'
-              ? `${players.size >= max ? `${t('lobby.allSeats')} ` : ''}${t('lobby.waitingForVip', { name: vipName })}`
+              ? `${mode && players.size >= max ? `${t('lobby.allSeats')} ` : ''}${t('lobby.waitingForVip', { name: vipName })}`
               : rematch}
       </p>
       {room.status === 'lobby' && (

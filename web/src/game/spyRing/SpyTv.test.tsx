@@ -67,6 +67,10 @@ describe('SpyTv', () => {
     expect(
       screen.getByText(logLine('Bob tried to catch Duke. Nobody answered.')),
     ).toBeInTheDocument()
+    // In the log Bob's name is highlighted in his note's colour: first of the cool agency, blue.
+    expect(document.querySelector<HTMLElement>('.log-mark')!.style.getPropertyValue('--seat')).toBe(
+      '#3e9bff',
+    )
     expect(screen.queryByText('You are Gloria.')).toBeNull()
     expect(screen.getByText('22 cards left in the deck')).toBeInTheDocument()
     expect(screen.getByText('Face up: Bruno')).toBeInTheDocument()

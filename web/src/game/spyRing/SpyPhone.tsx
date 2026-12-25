@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Command } from '../../net/roomSocket'
 import type { Choice, CollapseOption, Line, RoomView } from '../../protocol/generated'
@@ -92,11 +92,6 @@ export function SpyPhone({ room, spy, send, refusalId, footer }: Props) {
   })
   const [guide, setGuide] = useState(false)
   const over = view.outcome !== undefined
-  useEffect(() => {
-    if (!over) return
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })
-  }, [over])
   const mode = intent.key === key ? intent.mode : firstMode(moves, tabs)
   const setMode = (next: Mode) => setIntent({ key, mode: next })
   const name = (id: number) => suspectName(id, i18n.language)
@@ -233,6 +228,7 @@ export function SpyPhone({ room, spy, send, refusalId, footer }: Props) {
       <PlayerFolder
         className="spy-phone"
         reset={decisionId}
+        over={over}
         turn={
           <>
             {view.outcome ? (
@@ -245,26 +241,7 @@ export function SpyPhone({ room, spy, send, refusalId, footer }: Props) {
                 {!me && <p className="hint">{t('duel.watching')}</p>}
               </div>
             )}
-            {me && view.outcome === undefined && (
-              <Dossier
-                role={
-                  view.teamPlay
-                    ? t('spy.youAreAgent', { agency: agencyName(t, me.side) })
-                    : t('spy.youAreSpy')
-                }
-                identity={me.identity}
-                partners={partners}
-                city={
-                  <Board
-                    size="phone"
-                    rows={view.board.rows}
-                    cols={view.board.cols}
-                    tiles={view.board.tiles}
-                    mine={me.identity}
-                  />
-                }
-              />
-            )}
+            {/* The actions come before the file, so a phone shows them on the first screen. */}
             {acting && (
               <section className="actions">
                 {tabs.length > 1 && (
@@ -289,8 +266,9 @@ export function SpyPhone({ room, spy, send, refusalId, footer }: Props) {
                 <div
                   className="actions__panel"
                   id="action-panel"
-                  role="tabpanel"
-                  aria-labelledby={`action-${acting.tab}`}
+                  // With one action there are no tabs: a plain panel, not a tab's.
+                  role={tabs.length > 1 ? 'tabpanel' : undefined}
+                  aria-labelledby={tabs.length > 1 ? `action-${acting.tab}` : undefined}
                   data-off={!open || undefined}
                 >
                   <p>
@@ -313,6 +291,26 @@ export function SpyPhone({ room, spy, send, refusalId, footer }: Props) {
                 </div>
               </section>
             )}
+            {me && view.outcome === undefined && (
+              <Dossier
+                role={
+                  view.teamPlay
+                    ? t('spy.youAreAgent', { agency: agencyName(t, me.side) })
+                    : t('spy.youAreSpy')
+                }
+                identity={me.identity}
+                partners={partners}
+                city={
+                  <Board
+                    size="phone"
+                    rows={view.board.rows}
+                    cols={view.board.cols}
+                    tiles={view.board.tiles}
+                    mine={me.identity}
+                  />
+                }
+              />
+            )}
           </>
         }
         field={
@@ -332,7 +330,7 @@ export function SpyPhone({ room, spy, send, refusalId, footer }: Props) {
         game={
           <>
             <SpySides room={room} view={view} you={me?.seat} />
-            <SpyCaseLog room={room} events={events} limit={4} publicOnly />
+            <SpyCaseLog room={room} view={view} events={events} limit={4} publicOnly />
           </>
         }
         more={

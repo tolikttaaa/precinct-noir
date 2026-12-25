@@ -105,7 +105,7 @@ interface LogProps {
 export function HitCaseLog({ room, events, limit, publicOnly = false }: LogProps) {
   const { t, i18n } = useTranslation()
   const titleId = useId()
-  const lines = hitCaseLog(t, i18n.language, room, events, limit, publicOnly)
+  const lines = hitCaseLog(t, i18n.language, room, events, limit, publicOnly, true)
   return (
     <section className="case-log" aria-labelledby={titleId}>
       <h2 id={titleId} className="section-title section-title--minor">
@@ -117,7 +117,7 @@ export function HitCaseLog({ room, events, limit, publicOnly = false }: LogProps
         <ol className="case-log__lines">
           {lines.map((line, i) => (
             <li key={`${events.length}-${i}`}>
-              <Marked room={room} text={line} />
+              <Marked text={line} />
             </li>
           ))}
         </ol>

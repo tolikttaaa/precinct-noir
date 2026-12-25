@@ -287,7 +287,7 @@ describe('the file and the rest of the screen', () => {
     )
     expect(screen.getByText('Ann wins')).toBeInTheDocument()
     expect(bar().getByRole('button', { name: 'End game' })).toBeInTheDocument()
-    expect(window.scrollTo).toHaveBeenCalled()
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
   })
 
   it('explains every action, and opens the rules and comes back', () => {
@@ -298,5 +298,14 @@ describe('the file and the rest of the screen', () => {
     expect(screen.getByRole('heading', { name: 'A contract in the crowd' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Back to the game' }))
     expect(screen.getByRole('button', { name: 'How to play' })).toBeInTheDocument()
+  })
+
+  it('puts the players’ notes on the case sheet, the key to the colours in the log', () => {
+    phone(hitView({ me: hitman, pending: undefined }))
+    const notes = screen
+      .getByRole('tabpanel', { name: 'The case' })
+      .querySelectorAll<HTMLElement>('.duel-seats__seat')
+    expect(notes).toHaveLength(2)
+    expect(notes[0]).toHaveTextContent('Hitman')
   })
 })

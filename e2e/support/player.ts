@@ -140,7 +140,8 @@ export class Player {
    */
   async identity(): Promise<number> {
     const folder = this.page.locator('.dossier__folder')
-    await folder.scrollIntoViewIfNeeded()
+    // To the middle of the screen, clear of the phone's sticky bar at the bottom.
+    await folder.evaluate((node) => node.scrollIntoView({ block: 'center' }))
     const box = await folder.boundingBox()
     if (!box) throw new Error(`${this.name}'s file isn't on screen`)
     await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

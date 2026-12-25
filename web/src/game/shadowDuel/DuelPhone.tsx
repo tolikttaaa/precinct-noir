@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Command } from '../../net/roomSocket'
 import type {
@@ -18,7 +18,7 @@ import { SuspectCard } from '../SuspectCard'
 import { suspectName } from '../suspects'
 import { Dossier } from './Dossier'
 import { canShift, choice, collapsePicks, readMoves, type DuelGame, type Moves } from './moves'
-import { CaseLog, KillMeter, Outcome } from './parts'
+import { CaseLog, DuelSeats, KillMeter, Outcome } from './parts'
 import { promptText, yourPromptText } from './text'
 
 /** The actions a side has, in the order its tabs show them. */
@@ -127,14 +127,7 @@ export function DuelPhone({ room, duel, send, refusalId, footer }: Props) {
   })
   const [guide, setGuide] = useState(false)
   const [pickView, setPickView] = useState<'cards' | 'city'>('cards')
-  // The round can end while the page is scrolled down to the board (a laptop shows only part of it), so
-  // bring the verdict at the top into view.
   const over = view.outcome !== undefined
-  useEffect(() => {
-    if (!over) return
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })
-  }, [over])
   const mode = intent.key === key ? intent.mode : firstMode(moves, tabs)
   const setMode = (next: Mode) => setIntent({ key, mode: next })
   const name = (id: number) => suspectName(id, i18n.language)
@@ -348,6 +341,7 @@ export function DuelPhone({ room, duel, send, refusalId, footer }: Props) {
           to choose from) fills the left, and the top and the rest stand beside it. */}
       <PlayerFolder
         reset={decisionId}
+        over={over}
         turn={
           <>
             {view.outcome ? (
@@ -360,23 +354,7 @@ export function DuelPhone({ room, duel, send, refusalId, footer }: Props) {
                 {!me && <p className="hint">{t('duel.watching')}</p>}
               </div>
             )}
-            {me && view.outcome === undefined && (
-              <Dossier
-                role={t(`duel.youAre.${me.role}`)}
-                identity={me.identity}
-                hand={me.hand}
-                city={
-                  <Board
-                    size="phone"
-                    rows={view.board.rows}
-                    cols={view.board.cols}
-                    tiles={view.board.tiles}
-                    mine={me.identity}
-                    evidence={new Set(me.hand)}
-                  />
-                }
-              />
-            )}
+            {/* The actions come before the file, so a phone shows them on the first screen. */}
             {acting && (
               <section className="actions">
                 {tabs.length > 1 && (
@@ -401,8 +379,9 @@ export function DuelPhone({ room, duel, send, refusalId, footer }: Props) {
                 <div
                   className="actions__panel"
                   id="action-panel"
-                  role="tabpanel"
-                  aria-labelledby={`action-${acting.tab}`}
+                  // With one action there are no tabs: a plain panel, not a tab's.
+                  role={tabs.length > 1 ? 'tabpanel' : undefined}
+                  aria-labelledby={tabs.length > 1 ? `action-${acting.tab}` : undefined}
                   data-off={!open || undefined}
                 >
                   <p>
@@ -427,12 +406,31 @@ export function DuelPhone({ room, duel, send, refusalId, footer }: Props) {
                 </div>
               </section>
             )}
+            {me && view.outcome === undefined && (
+              <Dossier
+                role={t(`duel.youAre.${me.role}`)}
+                identity={me.identity}
+                hand={me.hand}
+                city={
+                  <Board
+                    size="phone"
+                    rows={view.board.rows}
+                    cols={view.board.cols}
+                    tiles={view.board.tiles}
+                    mine={me.identity}
+                    evidence={new Set(me.hand)}
+                  />
+                }
+              />
+            )}
             {picking && pickSwitch()}
           </>
         }
         field={<>{picking && pickView === 'cards' ? pickCards(picking) : board}</>}
         game={
           <>
+            {/* The players as notes in their colours: the key to the names highlighted in the log. */}
+            <DuelSeats room={room} view={view} />
             <KillMeter view={view} />
             <CaseLog room={room} events={events} limit={4} publicOnly />
           </>

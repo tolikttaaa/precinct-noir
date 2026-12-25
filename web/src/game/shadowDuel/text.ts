@@ -3,6 +3,7 @@ import type { RoomView, ShadowDuelEvent, ShadowDuelView } from '../../protocol/g
 import { direction } from '../motion'
 import { genderOf, suspectName } from '../suspects'
 import { seatName } from './moves'
+import { seatMark } from '../seatMark'
 
 type Prompt = 'opening_kill' | 'choose_identity' | 'turn' | 'exonerate_discard' | 'collapse_more'
 
@@ -15,9 +16,12 @@ export function logLine(
   language: string,
   room: RoomView,
   event: ShadowDuelEvent,
+  /** Tag the players' names for the highlighter (see seatMark). */
+  marked = false,
 ): string | null {
   const name = (id: number) => suspectName(id, language)
-  const player = (seat: number) => seatName(room, seat)
+  const player = (seat: number) =>
+    marked ? seatMark(seat, seatName(room, seat)) : seatName(room, seat)
   switch (event.t) {
     case 'game_started':
       return t('duel.log.game_started', {
@@ -94,12 +98,13 @@ export function caseLog(
   events: readonly ShadowDuelEvent[],
   limit: number,
   publicOnly: boolean,
+  marked = false,
 ): string[] {
   const lines: string[] = []
   for (let i = events.length - 1; i >= 0 && lines.length < limit; i--) {
     const event = events[i]
     if (publicOnly && PRIVATE.has(event.t)) continue
-    const line = logLine(t, language, room, event)
+    const line = logLine(t, language, room, event, marked)
     if (line !== null) lines.push(line)
   }
   return lines

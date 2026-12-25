@@ -36,6 +36,19 @@ describe('TvScreen', () => {
     expect(screen.getByRole('link', { name: 'Join as a player' })).toHaveAttribute('href', '/BKTR')
   })
 
+  it('claims no free or full seats while it doesn’t know the game’s size', async () => {
+    stubFetch({
+      'GET /api/modes': () => json(500, {}),
+      'GET /api/config': () => json(200, { version: '0.1.0', commit: '1e96502aaaa' }),
+    })
+    saveCredentials('BKTR', 'host', { token: 'h', clientSeq: 0 })
+    render(<TvScreen code="BKTR" />)
+    serve(host, { t: 'room', room: roomView({ members: [member(1, 'Ann')] }) })
+    expect(await screen.findByText('Waiting for Ann to start the game')).toBeInTheDocument()
+    expect(screen.queryByText(/Every seat is taken/)).toBeNull()
+    expect(screen.queryByText(/more seat/)).toBeNull()
+  })
+
   it('shows the code, how to join and the line-up while people arrive', async () => {
     saveCredentials('BKTR', 'host', { token: 'h', clientSeq: 0 })
     render(<TvScreen code="BKTR" />)

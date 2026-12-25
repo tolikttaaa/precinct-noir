@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 import type { HitListEvent, HitListView, RoomView } from '../../protocol/generated'
 import { direction } from '../motion'
 import { seatName } from '../shadowDuel/moves'
+import { seatMark } from '../seatMark'
 import { genderOf, suspectName } from '../suspects'
 
 type Prompt =
@@ -18,9 +19,12 @@ export function hitLogLine(
   language: string,
   room: RoomView,
   event: HitListEvent,
+  /** Tag the players' names for the highlighter (see seatMark). */
+  marked = false,
 ): string | null {
   const name = (id: number) => suspectName(id, language)
-  const player = (seat: number) => seatName(room, seat)
+  const player = (seat: number) =>
+    marked ? seatMark(seat, seatName(room, seat)) : seatName(room, seat)
   switch (event.t) {
     case 'game_started':
       return t('hit.log.started', {
@@ -112,12 +116,13 @@ export function hitCaseLog(
   events: readonly HitListEvent[],
   limit: number,
   publicOnly: boolean,
+  marked = false,
 ): string[] {
   const lines: string[] = []
   for (let i = events.length - 1; i >= 0 && lines.length < limit; i--) {
     const event = events[i]
     if (publicOnly && PRIVATE.has(event.t)) continue
-    const line = hitLogLine(t, language, room, event)
+    const line = hitLogLine(t, language, room, event, marked)
     if (line !== null) lines.push(line)
   }
   return lines

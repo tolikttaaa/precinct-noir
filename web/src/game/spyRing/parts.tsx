@@ -149,16 +149,18 @@ export function SpyStickers({ room, view, hands, notes }: Omit<SidesProps, 'you'
 
 interface LogProps {
   readonly room: RoomView
+  /** For the colour of each spy's note, which their name is highlighted in. */
+  readonly view: SpyRingView
   readonly events: readonly SpyRingEvent[]
   readonly limit: number
   readonly publicOnly?: boolean
 }
 
 /** The case log, newest first. */
-export function SpyCaseLog({ room, events, limit, publicOnly = false }: LogProps) {
+export function SpyCaseLog({ room, view, events, limit, publicOnly = false }: LogProps) {
   const { t, i18n } = useTranslation()
   const titleId = useId()
-  const lines = spyCaseLog(t, i18n.language, room, events, limit, publicOnly)
+  const lines = spyCaseLog(t, i18n.language, room, events, limit, publicOnly, true)
   return (
     <section className="case-log" aria-labelledby={titleId}>
       <h2 id={titleId} className="section-title section-title--minor">
@@ -170,7 +172,7 @@ export function SpyCaseLog({ room, events, limit, publicOnly = false }: LogProps
         <ol className="case-log__lines">
           {lines.map((line, i) => (
             <li key={`${events.length}-${i}`}>
-              <Marked room={room} text={line} />
+              <Marked text={line} color={(seat) => spyNoteColor(view, seat)} />
             </li>
           ))}
         </ol>

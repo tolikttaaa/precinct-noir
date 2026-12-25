@@ -79,9 +79,12 @@ export function SpyTv({
           </p>
         )}
         {status && <p className="tv__status">{status}</p>}
-        {!view.outcome && <SpyCaseLog room={room} events={events} limit={6} publicOnly />}
-        <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>
-        {view.discard.length > 0 && (
+        {!view.outcome && (
+          <SpyCaseLog room={room} view={view} events={events} limit={6} publicOnly />
+        )}
+        {/* Once the round is over the verdict needs the room: the deck and face-up cards make way. */}
+        {!view.outcome && <p className="hint">{t('duel.deck', { count: view.deckCount })}</p>}
+        {!view.outcome && view.discard.length > 0 && (
           <p className="hint">
             {t('duel.faceUp')}:{' '}
             {view.discard.map((id) => suspectName(id, i18n.language)).join(', ')}

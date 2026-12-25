@@ -63,7 +63,7 @@ export function CodeStamp({ code, label }: { code: string; label: string }) {
         <text className="code-stamp__code" x="320" y="240" textAnchor="middle">
           {code}
         </text>
-        <line className="code-stamp__inner" x1="70" y1="264" x2="570" y2="264" />
+        <line className="code-stamp__inner" x1="70" y1="272" x2="570" y2="272" />
       </g>
     </svg>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Command } from '../../net/roomSocket'
 import type { Choice, CollapseOption, Line, PickOpt, RoomView } from '../../protocol/generated'
@@ -12,7 +12,7 @@ import { canShift, choice, collapsePicks } from '../shadowDuel/moves'
 import { SuspectCard } from '../SuspectCard'
 import { suspectName } from '../suspects'
 import { hitChoice, readHitMoves, type HitGame, type HitMoves } from './hit'
-import { HitCaseLog, HitListStrip, HitOutcome } from './parts'
+import { HitCaseLog, HitListStrip, HitOutcome, HitSeats } from './parts'
 import { hitPromptText, hitYourPromptText } from './text'
 
 /** The actions a side has, in the order its tabs show them. */
@@ -109,11 +109,6 @@ export function HitPhone({ room, hit, send, refusalId, footer }: Props) {
   const [guide, setGuide] = useState(false)
   const [pickView, setPickView] = useState<'cards' | 'city'>('cards')
   const over = view.outcome !== undefined
-  useEffect(() => {
-    if (!over) return
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })
-  }, [over])
   const mode = intent.key === key ? intent.mode : firstMode(moves, tabs)
   const setMode = (next: Mode) => setIntent({ key, mode: next })
   const name = (id: number) => suspectName(id, i18n.language)
@@ -323,6 +318,7 @@ export function HitPhone({ room, hit, send, refusalId, footer }: Props) {
     <>
       <PlayerFolder
         reset={decisionId}
+        over={over}
         turn={
           <>
             {view.outcome ? (
@@ -335,24 +331,7 @@ export function HitPhone({ room, hit, send, refusalId, footer }: Props) {
                 {!me && <p className="hint">{t('duel.watching')}</p>}
               </div>
             )}
-            {me && view.outcome === undefined && (
-              <Dossier
-                role={t(`hit.youAre.${me.role}`)}
-                identity={me.identity}
-                hand={me.hand}
-                list={view.hitList}
-                city={
-                  <Board
-                    size="phone"
-                    rows={view.board.rows}
-                    cols={view.board.cols}
-                    tiles={view.board.tiles}
-                    mine={me.identity}
-                    evidence={new Set(me.hand)}
-                  />
-                }
-              />
-            )}
+            {/* The actions come before the file, so a phone shows them on the first screen. */}
             {acting && (
               <section className="actions">
                 {tabs.length > 1 && (
@@ -377,8 +356,9 @@ export function HitPhone({ room, hit, send, refusalId, footer }: Props) {
                 <div
                   className="actions__panel"
                   id="action-panel"
-                  role="tabpanel"
-                  aria-labelledby={`action-${acting.tab}`}
+                  // With one action there are no tabs: a plain panel, not a tab's.
+                  role={tabs.length > 1 ? 'tabpanel' : undefined}
+                  aria-labelledby={tabs.length > 1 ? `action-${acting.tab}` : undefined}
                   data-off={!open || undefined}
                 >
                   <p>
@@ -401,12 +381,32 @@ export function HitPhone({ room, hit, send, refusalId, footer }: Props) {
                 </div>
               </section>
             )}
+            {me && view.outcome === undefined && (
+              <Dossier
+                role={t(`hit.youAre.${me.role}`)}
+                identity={me.identity}
+                hand={me.hand}
+                list={view.hitList}
+                city={
+                  <Board
+                    size="phone"
+                    rows={view.board.rows}
+                    cols={view.board.cols}
+                    tiles={view.board.tiles}
+                    mine={me.identity}
+                    evidence={new Set(me.hand)}
+                  />
+                }
+              />
+            )}
             {picking && pickSwitch()}
           </>
         }
         field={<>{picking && pickView === 'cards' ? pickCards(picking) : board}</>}
         game={
           <>
+            {/* The players as notes in their colours: the key to the names highlighted in the log. */}
+            <HitSeats room={room} view={view} />
             <HitListStrip view={view} />
             <HitCaseLog room={room} events={events} limit={4} publicOnly />
           </>

@@ -233,7 +233,7 @@ describe('a spy’s phone the rest of the time', () => {
     )
     expect(screen.getByText('Ann wins')).toBeInTheDocument()
     expect(bar().getByRole('button', { name: 'End game' })).toBeInTheDocument()
-    expect(window.scrollTo).toHaveBeenCalled()
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
   })
 
   it('explains every action, and opens the rules and comes back', () => {

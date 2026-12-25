@@ -59,7 +59,8 @@ describe('DuelTv', () => {
     expect(screen.queryByRole('status')).toBeNull()
     expect(screen.getByText('Waiting for Ann to start the next round')).toBeInTheDocument()
     expect(screen.queryByText('Nothing has happened yet.')).toBeNull()
-    expect(screen.getByText('1 card left in the deck')).toBeInTheDocument()
+    // The verdict needs the room: the deck count makes way.
+    expect(screen.queryByText('1 card left in the deck')).toBeNull()
     expect(document.querySelector('[data-moving]')).toBeNull()
   })
 })
